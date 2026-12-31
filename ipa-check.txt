@@ -1,0 +1,24 @@
+yes signature verifies
+yes bundle ID is com.tyrellpowe.nononsensecal
+yes version is 1.0.0
+yes build is 8
+yes iPhone only
+yes minimum iOS 16.0
+yes portrait only
+yes no non-exempt encryption declared
+yes NSCameraUsageDescription present
+yes NSHealthShareUsageDescription present
+yes NSHealthUpdateUsageDescription present
+yes no photo library permission asked
+yes no App Transport Security exceptions
+yes HealthKit entitlement
+yes not debuggable (get-task-allow off)
+yes profile includes HealthKit
+yes App Store profile (no device list)
+yes privacy manifest: no tracking, only search history (not linked, app functionality)
+yes no StoreKit test file in the app
+yes web app present
+yes no debug code
+yes no test files
+size: .ipa 6.2 MB, app unpacked 11.1 MB
+yes .ipa under 60 MB

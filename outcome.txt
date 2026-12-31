@@ -1,0 +1,3 @@
+archive and export: ok
+ipa check: ok
+upload: ok, version 1.0.0 build 8 sent to TestFlight
