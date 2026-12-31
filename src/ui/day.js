@@ -164,21 +164,6 @@ export function createDay(app, screens) {
   }
   let justTimer = null;
 
-  // When the list runs on under the keys, end it half way through a line, so that it shows.
-  function showFold() {
-    list.style.marginBottom = '';
-    if (list.scrollHeight <= list.clientHeight + 1 || list.scrollTop > 0) return;
-    const top = list.getBoundingClientRect().top, fold = list.clientHeight;
-    let best = null;
-    for (const el of list.querySelectorAll('.line, .row, .macro')) {
-      const name = el.querySelector('.name, .t, span');
-      const r = (name || el).getBoundingClientRect();
-      const middle = r.top - top + Math.min(r.height, 22) / 2;
-      if (middle <= fold) best = middle; else break;
-    }
-    if (best !== null && fold - best < 70) list.style.marginBottom = Math.round(fold - best) + 'px';
-  }
-
   function drawList() {
     const day = app.day(), s = calc.summarize(day, app.state.settings);
     const groups = store.MEALS.map(([id, name]) => {
@@ -202,7 +187,6 @@ export function createDay(app, screens) {
     drawList();
     list.scrollTop = shownList === app.sel ? top : 0;
     shownList = app.sel;
-    showFold();
     banner.hidden = !(app.saveFailed || app.damaged || app.recovered);
     if (app.saveFailed) clear(banner, h('p', null, app.locked ? "Your log couldn't be opened, so nothing will be saved. Close the app and open it again." : "Changes aren't being saved. Free some space on this phone, then add something."));
     else if (app.damaged) clear(banner, h('p', null, "Your saved log couldn't be read, so this one starts empty."),
@@ -223,8 +207,7 @@ export function createDay(app, screens) {
     if (dx > 0) app.go(shift(app.sel, -1));
     else if (app.sel !== todayKey()) app.go(shift(app.sel, 1));
   });
-  addEventListener('resize', () => { refit(num); showFold(); });
-  requestAnimationFrame(showFold);
+  addEventListener('resize', () => refit(num));
   loadFace().then(() => drawBlock(false));
   return { el, render };
 }

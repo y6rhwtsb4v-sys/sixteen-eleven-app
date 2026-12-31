@@ -1,16 +1,14 @@
 // "What did you burn?": a screenshot, Apple Health, or a typed number.
 import { h, fmt, typedNumber } from './dom.js';
-import { row, bigKey, field, numberField, tabs } from './parts.js';
+import { row, bigKey, field, numberField, choices } from './parts.js';
 import { openSheet } from './sheet.js';
 import { readPicture } from './work.js';
-import { readingPage } from './reading.js';
+import { readingPage, KIND_CHOICES } from './reading.js';
 import { badNumber, dayName } from './edit.js';
 import { native, haptic } from '../native.js';
 import { summarize, mergeBurn, kjToKcal } from '../calc.js';
 import { newId, cleanDay } from '../store.js';
 import { toast } from './toast.js';
-
-const KINDS = [['', 'Choose'], ['active', 'Active, whole day'], ['workout', 'One workout'], ['total', 'Total, whole day'], ['resting', 'Resting, whole day']];
 
 export function createBurned(app) {
   async function pick(sheet) {
@@ -48,38 +46,44 @@ export function createBurned(app) {
   function typePage(ctx) {
     ctx.title('Type a number');
     const sheet = ctx.sheet;
-    const kind = field('What it is', { options: KINDS });
+    let chosen = null;
+    const kind = choices('What it is', KIND_CHOICES, chosen, v => { chosen = v; update(); });
+    const resting = numberField('Resting calories, if your tracker shows them');
     const value = numberField('Calories');
     const name = field('Workout name, if you like', { type: 'text', maxlength: 80, enterkeyhint: 'done' });
     let unit = 'kcal';
     const conversion = h('p', { class: 'note' });
-    const units = tabs('Unit', [['kcal', 'cal'], ['kJ', 'kJ']], unit, v => { unit = v; update(); });
+    const units = choices('Unit', [['kcal', 'cal'], ['kJ', 'kJ']], unit, v => { unit = v; update(); }, { inline: true });
     name.el.hidden = true;
     const kcal = () => { const n = typedNumber(value.input.value); return n === null || badNumber(n) ? null : unit === 'kJ' ? kjToKcal(n) : Math.round(n); };
     const apply = day => {
       const v = { v: kcal(), src: 'typed', edited: false, t: Date.now() };
-      if (kind.input.value === 'workout') day.workouts.push({ id: newId(), name: name.input.value.trim() || 'Workout', kind: 'plain', extra: false, ...v });
-      else day.burn = mergeBurn(day.burn, { [kind.input.value]: v });
+      if (chosen === 'workout') day.workouts.push({ id: newId(), name: name.input.value.trim() || 'Workout', kind: 'plain', extra: false, ...v });
+      else {
+        const rest = chosen === 'total' ? typedNumber(resting.input.value) : null;
+        day.burn = mergeBurn(day.burn, { [chosen]: v, ...(rest !== null && !badNumber(rest) ? { resting: { ...v, v: Math.round(rest) } } : {}) });
+      }
     };
     const key = bigKey('-', 'Subtract', save);
     const sum = h('p', { class: 'sum-line', 'aria-live': 'polite' });
     function update() {
-      name.el.hidden = kind.input.value !== 'workout';
+      name.el.hidden = chosen !== 'workout';
+      resting.el.hidden = chosen !== 'total';
       conversion.textContent = unit === 'kJ' && kcal() !== null ? `${value.input.value} kJ \u00f7 4.184 = ${fmt(kcal())} cal` : '';
-      const ready = kind.input.value && kcal() !== null;
-      if (!ready) { key.set('Subtract', true); sum.textContent = ''; return; }
+      const ready = chosen && kcal() !== null;
+      if (!ready) { key.set('Subtract', true); sum.textContent = kcal() === null ? 'Type the calories.' : 'Say what the number is.'; return; }
       const before = summarize(app.day(), app.state.settings);
       const after = cleanDay(app.day());
       apply(after);
       const s = summarize(after, app.state.settings);
       const delta = s.counted - before.counted;
-      key.set(delta === 0 ? 'Save' : delta > 0 && (before.burned === null || kind.input.value === 'workout') ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`, false);
+      key.set(delta === 0 ? 'Save' : delta > 0 && (before.burned === null || chosen === 'workout') ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`, false);
       sum.textContent = s.burned === null || delta === 0 ? "This is saved. It doesn't change what you can eat."
         : s.left === null ? `${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned = ${fmt(s.net)}.`
           : `${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned leaves ${s.left >= 0 ? `${fmt(s.left)}.` : `you ${fmt(-s.left)} over.`}`;
     }
     function save() {
-      if (!kind.input.value || kcal() === null) return;
+      if (!chosen || kcal() === null) return;
       const at = app.sel;
       const before = app.state.days[at] ? JSON.parse(JSON.stringify(app.state.days[at])) : null;
       app.update(at, apply);
@@ -87,13 +91,14 @@ export function createBurned(app) {
       sheet.close();
       toast(`Saved to ${dayName(at)}`, { undo: () => { if (before) app.state.days[at] = before; else delete app.state.days[at]; app.commit({ animate: true }); } });
     }
-    const form = h('form', { novalidate: true }, kind.el, value.el, units, conversion, name.el);
+    const form = h('form', { novalidate: true }, value.el, units, conversion, h('p', { class: 'label' }, 'What it is'), kind, name.el, resting.el);
     form.addEventListener('submit', ev => { ev.preventDefault(); save(); });
     form.addEventListener('input', update);
     form.addEventListener('change', update);
-    ctx.body.append(form, sum);
-    ctx.foot.append(key);
+    ctx.body.append(form);
+    ctx.foot.append(sum, key);
     update();
+    value.input.focus({ preventScroll: true });
   }
 
   return function open() {

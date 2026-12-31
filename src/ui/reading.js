@@ -2,7 +2,7 @@
 // All the careful questions live here: whole day or one workout, a very large workout, a week view,
 // the same picture twice, cal or kJ, plain "Calories", and a picture from another day.
 import { h, fmt, fmtValue, typedNumber } from './dom.js';
-import { bigKey, field, numberField, textButton } from './parts.js';
+import { bigKey, numberField, textButton, choices } from './parts.js';
 import { setNumber, loadFace } from '../number.js';
 import { evidenceCrop, sizeOf } from '../image.js';
 import { BIG_WORKOUT_QUESTION, union } from '../parse-fitness.js';
@@ -13,12 +13,21 @@ import { toast } from './toast.js';
 import { haptic } from '../native.js';
 
 export const PLAIN_QUESTION = 'Is this your active calories, or everything you burned?';
-const KINDS = [['', 'Choose'], ['active', 'Active, whole day'], ['total', 'Total, whole day'], ['resting', 'Resting, whole day'], ['workout', 'One workout']];
-const CAPTION = { active: 'active, whole day', total: 'total, whole day', resting: 'resting, whole day', workout: 'one workout', '': 'calories' };
+// The kinds a person can choose. Choosing one says both what the number is and what the picture shows.
+export const KIND_CHOICES = [['active', 'Active, whole day'], ['workout', 'One workout'], ['total', 'Total for the day, rest included']];
+const RESTING_CHOICE = ['resting', 'Resting, whole day'];
+const NOUN = { active: 'active', total: 'total', resting: 'resting', '': 'calories' };
+// What the number is called, in step with what the picture shows.
+export function captionOf(kind, scope) {
+  if (kind === 'workout') return 'one workout';
+  if (scope === 'workout') return `${NOUN[kind]}, one workout`;
+  if (scope === 'day') return kind ? `${NOUN[kind]}, whole day` : 'calories';
+  return NOUN[kind];
+}
 const ORDER = ['active', 'workout', '', 'total', 'resting'];
 
 function picture(img, box, alt, maxW = 640) {
-  return h('img', { class: 'crop', src: box ? evidenceCrop(img, box, maxW) : shrink(img), alt });
+  return h('img', { class: box ? 'crop' : 'crop whole', src: box ? evidenceCrop(img, box, maxW) : shrink(img), alt });
 }
 function shrink(img) {
   const { w, h: height } = sizeOf(img);
@@ -40,7 +49,7 @@ export function readingPage(app, img, result, hash) {
   }));
   let others = [...result.others];
   let scope = result.scope;
-  let changingScope = false, showWhole = false, showOthers = false;
+  let showWhole = false, showOthers = false;
   const manual = { text: '', kind: '' };
   let restingText = '';
   // A picture of another day: ask, don't guess.
@@ -130,7 +139,7 @@ export function readingPage(app, img, result, hash) {
     function update() {
       const p = plan();
       const unsure = items.filter(i => i.on && !sure(i)).length;
-      let label = 'Subtract', problem = p.problem || (day ? null : 'Choose which day this is for.');
+      let label = 'Subtract', problem = p.problem || (day ? null : 'Say which day this is.');
       let text = problem;
       if (!p.problem) {
         const target = day || app.sel;
@@ -149,7 +158,7 @@ export function readingPage(app, img, result, hash) {
         if (p.workouts.length && s.dayActive !== null) parts.push('The workout is already inside your whole-day number, so it is not added again.');
         text = problem || parts.join(' ');
       }
-      if (!problem && unsure) { problem = 'check'; }
+      if (!problem && unsure) { problem = 'Check the number against the picture.'; text = problem; }
       foot.textContent = text;
       foot.classList.toggle('pending', !!p.problem || !day);
       key.set(label, !!problem);
@@ -169,15 +178,38 @@ export function readingPage(app, img, result, hash) {
       });
     }
 
+    // One choice that sets the kind and the scope together.
+    function choose(it, v) {
+      const next = v === 'workout' ? 'workout' : 'day';
+      if (next !== scope) {
+        scope = next;
+        for (const o of items) {
+          if (o === it) continue;
+          o.touched = false;
+          o.on = false;
+          if (o.parsed === 'plain' && !o.chosen) o.kind = next === 'workout' ? 'workout' : '';
+        }
+      }
+      it.kind = v === 'workout' && it.parsed === 'active' ? 'active' : v;
+      it.chosen = true;
+      it.on = true;
+      it.touched = true;
+      // A day has one of each kind: choosing one drops its rival.
+      if (next === 'day') for (const o of items) if (o !== it && o.on && o.kind === it.kind) { o.on = false; o.touched = true; }
+      preselect();
+      redraw();
+    }
+
     function editor(it) {
       const value = numberField('Calories as they should read', { value: it.text });
       value.input.addEventListener('input', () => { it.text = value.input.value; it.on = true; it.touched = true; update(); });
-      const unit = field('Unit', { options: [...(it.unit ? [] : [['', 'Choose']]), ['kcal', 'cal'], ['kJ', 'kJ']], value: it.unit });
-      unit.input.addEventListener('change', () => { it.unit = unit.input.value; redraw(); });
-      const kind = field('What it is', { options: KINDS, value: it.kind || '' });
-      kind.input.addEventListener('change', () => { it.kind = kind.input.value; it.chosen = true; it.on = !!it.kind; it.touched = true; redraw(); });
+      const unit = h('div', null, h('p', { class: 'label' }, 'Unit'),
+        choices('Unit', [['kcal', 'cal'], ['kJ', 'kJ']], it.unit, v => { it.unit = v; redraw(); }, { inline: true }));
+      const kinds = it.parsed === 'resting' || it.kind === 'resting' ? [...KIND_CHOICES, RESTING_CHOICE] : KIND_CHOICES;
+      const now = scope === 'workout' ? 'workout' : scope === 'day' ? it.kind : null;
+      const kind = h('div', null, h('p', { class: 'label' }, 'What it is'), choices('What it is', kinds, now, v => choose(it, v)));
       const alts = it.r.status !== 'clear' ? it.r.alternatives.filter(a => !Number.isNaN(a)).slice(0, 4) : [];
-      return h('div', { class: 'editor' }, h('div', { class: 'pair' }, value.el, unit.el), kind.el,
+      return h('div', { class: 'editor' }, value.el, unit, kind,
         alts.length ? h('div', { class: 'chips' }, h('span', null, 'It could also be'),
           alts.map(a => h('button', { class: 'chip', type: 'button', onclick: () => { it.text = fmtValue(a); it.confirmed = true; redraw(); } }, fmtValue(a)))) : null,
         h('div', { class: 'ends' }, textButton("Don't add this", () => { it.on = false; it.touched = true; it.open = false; redraw(); }),
@@ -206,7 +238,7 @@ export function readingPage(app, img, result, hash) {
     }
 
     const crop = it => (it.r.box ? picture(img, boxOf(it.r), `The number as it looks in your picture`) : null);
-    const change = it => textButton('Change', () => { it.open = !it.open; redraw(); }, { 'aria-label': `Change ${it.text || 'the number'}, ${CAPTION[it.kind]}`, 'aria-expanded': String(it.open) });
+    const change = it => textButton('Change', () => { it.open = !it.open; redraw(); }, { 'aria-label': `Change ${it.text || 'the number'}, ${captionOf(it.kind, scope)}`, 'aria-expanded': String(it.open) });
 
     const on = items.filter(i => i.on).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
     function primary(it) {
@@ -214,7 +246,7 @@ export function readingPage(app, img, result, hash) {
       const draw = () => { if (num.isConnected) setNumber(num, it.text || '', 0, { height: Math.min(74, Math.max(52, innerHeight * 0.1)) }); };
       queueMicrotask(draw);
       loadFace().then(draw);
-      const caption = `${it.unit === 'kJ' ? 'kJ, ' : ''}${CAPTION[it.kind]}`;
+      const caption = `${it.unit === 'kJ' ? 'kJ, ' : ''}${captionOf(it.kind, scope)}`;
       return h('section', { class: 'reading' }, crop(it), it.text ? num : null,
         h('p', { class: 'sr' }, `${it.text} ${caption}`),
         h('div', { class: 'ends' }, h('span', { class: 'caption', 'aria-hidden': 'true' }, caption), change(it)),
@@ -229,24 +261,17 @@ export function readingPage(app, img, result, hash) {
         checks(it), it.open ? editor(it) : null);
     }
 
-    // ---- whole day or one workout ----
+    // ---- whole day or one workout, asked only while it isn't known ----
     function scopeBlock() {
-      const choose = value => () => {
+      const answerScope = value => () => {
         scope = value;
-        changingScope = false;
         for (const it of items) { it.touched = false; if (it.parsed === 'plain' && !it.chosen) it.kind = value === 'workout' ? 'workout' : ''; }
         preselect();
         redraw();
       };
       const chips = h('div', { class: 'chips' }, [['day', 'My whole day'], ['workout', 'One workout']].map(([v, l]) =>
-        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(scope === v), onclick: choose(v) }, l)));
-      if (!scope) {
-        const big = result.scopeWhy === BIG_WORKOUT_QUESTION;
-        return h('div', { class: 'ask spaced' }, h('p', null, big ? BIG_WORKOUT_QUESTION : 'Does this picture show your whole day or one workout?'), chips);
-      }
-      return h('div', { class: 'reading' }, h('div', { class: 'ends' }, h('span', { class: 't' }, scope === 'day' ? 'Shows your whole day' : 'Shows one workout'),
-        textButton('Change', () => { changingScope = !changingScope; redraw(); }, { 'aria-label': 'Change what the picture shows', 'aria-expanded': String(changingScope) })),
-        changingScope ? chips : null);
+        h('button', { class: 'chip', type: 'button', onclick: answerScope(v) }, l)));
+      return h('div', { class: 'ask spaced' }, h('p', null, result.scopeWhy === BIG_WORKOUT_QUESTION ? BIG_WORKOUT_QUESTION : 'Does this picture show your whole day or one workout?'), chips);
     }
 
     // ---- which day ----
@@ -274,7 +299,7 @@ export function readingPage(app, img, result, hash) {
     const open = showOthers || !on.length;
     const otherList = rest ? h('div', { class: 'reading' },
       h('button', { class: 'txt', type: 'button', 'aria-expanded': String(open), onclick: () => { showOthers = !showOthers; redraw(); } }, `Other numbers in the picture (${rest})`),
-      open ? [...off.map(it => h('div', { class: 'other' }, crop(it), h('div', { class: 'ends' }, h('span', { class: 't' }, `${it.text || 'Not read'}`, h('small', null, CAPTION[it.kind])),
+      open ? [...off.map(it => h('div', { class: 'other' }, crop(it), h('div', { class: 'ends' }, h('span', { class: 't' }, `${it.text || 'Not read'}`, h('small', null, captionOf(it.kind, scope))),
         textButton('Add this', () => {
           it.on = true; it.touched = true;
           // A workout has one calorie figure, and a day has one of each kind: choosing one drops its rival.
@@ -289,14 +314,12 @@ export function readingPage(app, img, result, hash) {
         }, { 'aria-label': `Use ${fmtValue(o.value)}` }))))] : null) : null;
 
     const nothing = !result.readings.length;
-    const askScope = !result.scope;
     let manualBlock = null;
     if (nothing) {
       const value = numberField('Calories', { value: manual.text });
       value.input.addEventListener('input', () => { manual.text = value.input.value; update(); });
-      const kind = field('What it is', { options: KINDS, value: manual.kind });
-      kind.input.addEventListener('change', () => { manual.kind = kind.input.value; update(); });
-      manualBlock = h('div', null, value.el, kind.el);
+      const kind = choices('What it is', KIND_CHOICES, manual.kind, v => { manual.kind = v; update(); });
+      manualBlock = h('div', null, value.el, h('p', { class: 'label' }, 'What it is'), kind);
     }
 
     const onlyTotal = scope === 'day' && items.some(i => i.on && i.kind === 'total') && !items.some(i => i.on && (i.kind === 'active' || i.kind === 'resting'))
@@ -312,16 +335,15 @@ export function readingPage(app, img, result, hash) {
       result.range ? h('div', { class: 'ask spaced', role: 'alert' }, h('p', null, 'This looks like a week or a month. Use a screenshot of a single day.')) : null,
       nothing ? h('div', { class: 'ask spaced', role: 'alert' }, h('p', null, 'No calorie number was found in this picture.')) : null,
       // What has to be answered comes first.
-      askScope ? scopeBlock() : null, otherDay ? dayBlock() : null,
+      !scope ? scopeBlock() : null, otherDay ? dayBlock() : null,
       nothing || showWhole ? picture(img, null, 'Your whole picture') : null,
       manualBlock,
       ...on.map((it, i) => (i === 0 ? primary(it) : secondary(it))),
       restingBlock,
-      askScope ? null : scopeBlock(), otherDay ? null : dayBlock(), otherList,
+      otherDay ? null : dayBlock(), otherList,
       nothing ? null : textButton(showWhole ? 'Hide the whole picture' : 'Show the whole picture', () => { showWhole = !showWhole; redraw(); }, { class: 'txt block-link' }),
-      foot,
     ].filter(Boolean));
-    ctx.foot.append(key);
+    ctx.foot.append(foot, key);
     update();
   };
 }

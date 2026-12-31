@@ -138,7 +138,7 @@ await journey('over the goal and back', { state: one([food('Big dinner', 'dinner
   is(await t.day(), '200 calories over goal today', 'over');
   is(await t.page.locator('html.over').count(), 1, 'red');
   await t.burned(); await t.tap('Type a number', t.sheet());
-  await t.page.getByLabel('What it is').selectOption('active');
+  await t.sheet().getByRole('radio', { name: 'Active, whole day' }).click();
   await t.page.getByLabel('Calories', { exact: true }).fill('512'); await t.tick();
   is(await t.key().innerText(), /Subtract 512/, 'key says the number');
   await t.key().click(); await t.tick();
@@ -148,13 +148,13 @@ await journey('over the goal and back', { state: one([food('Big dinner', 'dinner
 
 await journey('burned in kJ and a workout already inside the day', { state: one([food('Lunch', 'lunch', 600)]) }, async t => {
   await t.burned(); await t.tap('Type a number', t.sheet());
-  await t.page.getByLabel('What it is').selectOption('active');
+  await t.sheet().getByRole('radio', { name: 'Active, whole day' }).click();
   await t.page.getByLabel('Calories', { exact: true }).fill('2092');
   await t.page.getByRole('radio', { name: 'kJ' }).click(); await t.tick();
   await t.key().click(); await t.tick();
   is(await t.day(), '1,900 calories left today', '500 subtracted');
   await t.burned(); await t.tap('Type a number', t.sheet());
-  await t.page.getByLabel('What it is').selectOption('workout');
+  await t.sheet().getByRole('radio', { name: 'One workout' }).click();
   await t.page.getByLabel('Calories', { exact: true }).fill('200'); await t.tick();
   await t.key().click(); await t.tick();
   is(await t.day(), '1,900 calories left today', 'not counted twice');
@@ -223,7 +223,9 @@ await journey('save a backup and a spreadsheet, then erase', { state: evening() 
   [download] = await Promise.all([t.page.waitForEvent('download'), t.sheet().getByRole('button', { name: /spreadsheet/ }).click()]);
   is(download.suggestedFilename(), /\.csv$/, 'csv name');
   await t.tap(/Erase everything/, t.sheet());
-  await t.key().click(); await t.tick();
+  is(await t.key().innerText(), 'Keep my log', 'safe choice on the key');
+  await t.tap('Erase everything', t.sheet());
+  await t.tap('Yes, erase everything', t.sheet());
   is(Object.keys((await t.saved()).days).length, 0, 'erased');
   is(await t.page.evaluate(() => localStorage.getItem('calorie-tracker-2-previous')), null, 'no old copy left');
 });
@@ -306,7 +308,8 @@ await journey('screenshot from another day asks which day', { state: dinner() },
 
 await journey('screenshot of one workout, and change the number', { state: dinner() }, async t => {
   await read(t, 'dark_workout_grid.png');
-  is(await t.sheet().innerText(), /Shows one workout/, 'scope');
+  is(await t.sheet().innerText(), /active, one workout/, 'caption follows the scope');
+  is(await t.sheet().innerText(), /eaten \u2212 263 burned leaves/, 'sum above the key');
   await settle(t);
   is(await t.key().innerText(), /Subtract 263/, 'key');
   await t.tap(/^Change 263/, t.sheet());
@@ -361,7 +364,7 @@ await journey('progress: week, weight, delete and undo', { state: evening() }, a
 
 await journey('small print pages', { state: state() }, async t => {
   await t.tap('Settings');
-  for (const [name, text] of [[/Where the numbers/, /USDA/], [/^Privacy/, /no account/], [/^Licences/, /Open Font License/i], [/Apple Health/, /only reads/]]) {
+  for (const [name, text] of [[/Where the numbers/, /USDA/], [/^Privacy/, /no account/], [/^Licenses/, /Open Font License/i], [/Apple Health/, /only reads/]]) {
     await t.tap(name, t.sheet()); await t.tick();
     is(await t.sheet().innerText(), text, String(name));
     await t.tap('Back', t.sheet());

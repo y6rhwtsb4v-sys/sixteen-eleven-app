@@ -36,7 +36,7 @@ function notices(version) {
   return [
     `${APP_NAME} ${version} uses the following data and software.`,
     'USDA National Nutrient Database for Standard Reference, Release 28 (2015). U.S. Department of Agriculture, Agricultural Research Service. Public domain.',
-    'Open Food Facts: product data used for barcode lookups and brand searches, available under the Open Database Licence (ODbL).',
+    'Open Food Facts: product data used for barcode lookups and brand searches, available under the Open Database License (ODbL).',
     'Tesseract.js, tesseract.js-core and Tesseract, with English language data: Apache License 2.0.',
     'zxing-wasm (MIT License), which contains ZXing-C++ (Apache License 2.0).',
     'Anybody typeface: SIL Open Font License 1.1.',

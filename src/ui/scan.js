@@ -1,6 +1,6 @@
 // A barcode, a nutrition label or a photo of a meal.
 import { h, fmt, fmtValue, typedNumber } from './dom.js';
-import { row, bigKey, field, numberField, textButton, tabs } from './parts.js';
+import { row, bigKey, field, numberField, textButton, choices } from './parts.js';
 import { readPicture } from './work.js';
 import { amountPage, brandModel, usdaModel, stepper, marked } from './amount.js';
 import { lookupBarcode, suggestFoods } from './logic.js';
@@ -119,7 +119,7 @@ export function createScan(app) {
         const v = col[k];
         read[k] = { v, text: fmtValue(v.value), confirmed: false, open: false };
       }
-      model.units = [col.per === 'serving' ? { label: 'servings', serving: '', per: {} } : { grams: true, label: col.per === '100ml' ? 'millilitres' : 'grams', per100: {} }];
+      model.units = [col.per === 'serving' ? { label: 'servings', serving: '', per: {} } : { grams: true, label: col.per === '100ml' ? 'milliliters' : 'grams', per100: {} }];
       model.amount = col.per === 'serving' ? 1 : null;
     }
     load();
@@ -156,7 +156,7 @@ export function createScan(app) {
 
       function value([k, label, unit]) {
         const r = read[k];
-        const crop = r.v.box ? h('img', { class: 'crop', src: evidenceCrop(img, r.v.context || r.v.box), alt: `${label} as it looks on the label` }) : null;
+        const crop = r.v.box ? h('img', { class: k === 'kcal' ? 'crop big' : 'crop macro', src: evidenceCrop(img, r.v.context || r.v.box), alt: `${label} as it looks on the label` }) : null;
         const shown = r.text === '' ? 'not read' : `${r.text}${unit ? ' ' + unit : ''}`;
         let big = null;
         if (k === 'kcal' && r.text) {
@@ -190,18 +190,18 @@ export function createScan(app) {
       if (perServing) {
         const input = field('Serving size', { type: 'text', maxlength: 100, value: serving, enterkeyhint: 'done' });
         input.input.addEventListener('input', () => { serving = input.input.value; });
-        servingBlock = h('section', { class: 'reading' }, s?.box ? h('img', { class: 'crop', src: evidenceCrop(img, s.box, 300), alt: 'Serving size as it looks on the label' }) : null,
+        servingBlock = h('section', { class: 'reading' }, s?.box ? h('img', { class: 'crop macro', src: evidenceCrop(img, s.box, 300), alt: 'Serving size as it looks on the label' }) : null,
           s && s.status !== 'clear' ? h('p', { class: 'note' }, `Check the serving size against the picture.${s.alternatives?.length ? ` The weight could also be ${s.alternatives.map(fmtValue).join(' or ')}.` : ''}`) : null, input.el);
       }
       const columns = result.columns.length > 1
-        ? tabs('Which column', result.columns.map((c, i) => [i, c.per === 'serving' ? 'Per serving' : `Per 100 ${c.per === '100ml' ? 'ml' : 'g'}`]), column, i => { column = i; load(); redraw(); })
+        ? choices('Which column', result.columns.map((c, i) => [i, c.per === 'serving' ? 'Per serving' : `Per 100 ${c.per === '100ml' ? 'ml' : 'g'}`]), column, i => { column = i; load(); redraw(); }, { inline: true })
         : null;
       ctx.body.append(...[
         columns, ...NAMES.map(value), servingBlock,
-        h('h3', { class: 'from' }, perServing ? 'How many servings?' : `How many ${col.per === '100ml' ? 'millilitres' : 'grams'} did you have?`),
-        stepper(Object.assign(model, { plain: true }), update), nameField.el, hint,
+        h('h3', { class: 'from' }, perServing ? 'How many servings?' : `How many ${col.per === '100ml' ? 'milliliters' : 'grams'} did you have?`),
+        stepper(Object.assign(model, { plain: true }), update), nameField.el,
       ].filter(Boolean));
-      ctx.foot.append(key);
+      ctx.foot.append(hint, key);
       update();
     };
   }

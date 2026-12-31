@@ -1,6 +1,6 @@
 // The last seven days, weight, and what you really burn.
 import { h, fmt, typedNumber, plural } from './dom.js';
-import { row, bigKey, numberField, field, tabs, textButton } from './parts.js';
+import { row, bigKey, numberField, field, tabs, textButton, choices } from './parts.js';
 import { openSheet } from './sheet.js';
 import { trend, realBurn, ESTIMATE_NOTE } from './logic.js';
 import * as calc from '../calc.js';
@@ -60,8 +60,9 @@ function weekRows(app, go) {
   const out = [...rows];
   if (w.logged) {
     out.push(h('p', { class: 'note' }, `Solid is what counted after burning. Striped was burned off.${goal ? ' The line is your goal.' : ''}`));
-    if (w.left !== null) out.push(h('p', { class: 'para strong' }, w.left >= 0 ? `${fmt(w.left)} left this week` : `${fmt(-w.left)} over this week`), h('p', { class: 'note' }, `Across the ${plural(w.logged, 'day')} with food logged.`));
-    out.push(h('p', { class: 'para' }, `Average ${fmt(w.average)} over ${plural(w.logged, 'logged day')}`));
+    const span = w.logged === 1 ? 'the day you logged' : `the ${w.logged} days you logged`;
+    out.push(h('p', { class: 'para strong' }, w.left === null ? `${fmt(w.average)} a day on average over ${span}.`
+      : `${fmt(Math.abs(w.left))} ${w.left >= 0 ? 'left over' : 'over across'} ${span}, ${fmt(w.average)} a day on average.`));
   }
   return out;
 }
@@ -103,7 +104,7 @@ export function createProgress(app) {
       ctx.sheet.pop();
     }
     const form = h('form', { novalidate: true }, value.el,
-      tabs('Unit', [['lb', 'lb'], ['kg', 'kg']], unit, v => { unit = v; app.state.settings.units.weight = v; app.commit(); update(); }), date.el);
+      choices('Unit', [['lb', 'lb'], ['kg', 'kg']], unit, v => { unit = v; app.state.settings.units.weight = v; app.commit(); update(); }, { inline: true }), date.el);
     form.addEventListener('submit', ev => { ev.preventDefault(); save(); });
     form.addEventListener('input', update);
     ctx.body.append(form);

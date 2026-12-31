@@ -82,13 +82,13 @@ export function tabs(label, options, value, onchange) {
 }
 
 // One choice out of a few, as a list of full rows.
-export function choices(label, options, value, onchange) {
-  const el = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': label });
+export function choices(label, options, value, onchange, { inline = false } = {}) {
+  const el = h('div', { class: 'choices' + (inline ? ' inline' : ''), role: 'radiogroup', 'aria-label': label });
   let current = value;
   const draw = () => clear(el, options.map(([v, text, sub]) => h('button', {
     class: 'choice', type: 'button', role: 'radio', 'aria-checked': String(v === current),
     onclick: () => { current = v; draw(); el.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }); onchange(v); },
-  }, h('span', { class: 't' }, h('span', { class: 'name' }, text), sub ? h('small', null, sub) : null), h('span', { class: 'tick' }, v === current ? icon('check') : null))));
+  }, h('span', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 't' }, h('span', { class: 'name' }, text), sub ? h('small', null, sub) : null))));
   draw();
   el.get = () => current;
   return el;

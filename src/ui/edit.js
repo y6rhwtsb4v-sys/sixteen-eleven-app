@@ -1,6 +1,6 @@
 // Changing what is already in the log: a food, a burned figure, a workout, or a whole meal.
 import { h, fmt, fmtValue, typedNumber, plural } from './dom.js';
-import { row, field, numberField, textButton, tabs, bigKey } from './parts.js';
+import { row, field, numberField, textButton, tabs, bigKey, choices } from './parts.js';
 import { openSheet } from './sheet.js';
 import { loggedModel, toEntry, stepper, bigFigure, macroLine } from './amount.js';
 import * as calc from '../calc.js';
@@ -20,7 +20,7 @@ export function createEditors(app) {
     const start = { amount: model.amount };
     let meal = old.meal;
     const sheet = openSheet(ctx => {
-      ctx.plain('Edit food');
+      ctx.title('Edit');
       const figure = bigFigure(ctx);
       const macros = h('p', { class: 'note' });
       const name = field('Food', { type: 'text', maxlength: 200, value: old.name, enterkeyhint: 'done' });
@@ -111,7 +111,7 @@ export function createEditors(app) {
       let extra = old.extra;
       const inside = calc.dayActive(app.day(key).burn) !== null;
       editNumber('Workout', [name.el, value.el, inside ? [h('p', { class: 'note' }, "A whole-day number usually includes workouts. Count this one as well only if it isn't in it."),
-        tabs('Counting', [[false, 'Already included'], [true, 'Count it as well']], extra, v => { extra = v; })] : null], () => {
+        choices('Counting', [[false, 'Already included'], [true, 'Count it as well']], extra, v => { extra = v; })] : null], () => {
         const n = typedNumber(value.input.value);
         if (n === null || badNumber(n)) return 'Type the calories, digits only.';
         app.update(key, day => {

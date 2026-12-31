@@ -130,12 +130,7 @@ export function createSettings(app, screens) {
     };
   }
 
-  function erasePage(ctx) {
-    ctx.title('Erase everything');
-    ctx.body.append(h('p', { class: 'para' }, 'This removes every day, weight, saved meal, goal and setting from this phone. It cannot be undone.'),
-      h('p', { class: 'para' }, 'Files you saved or shared, and backups your phone made, are not touched.'),
-      textButton('Keep my log', () => ctx.sheet.pop(), { class: 'txt block-link' }));
-    ctx.foot.append(bigKey(null, 'Erase everything', async () => {
+  async function erase(sheet) {
       app.state = store.emptyState();
       app.localUnits();
       app.state.settings.seenFirstRun = true;
@@ -147,9 +142,22 @@ export function createSettings(app, screens) {
       try { for (const k of ['calorie-tracker-2-barcodes', 'calorie-tracker-2-damaged', 'calorie-tracker-2-previous']) localStorage.removeItem(k); } catch { /* nothing stored there */ }
       app.sel = todayKey();
       app.render();
-      ctx.sheet.close();
+      sheet.close();
       toast('Everything erased');
-    }));
+  }
+
+  // The safe choice is the key under the thumb. Erasing is a row, and it asks once more.
+  function erasePage() {
+    let asked = false;
+    return ctx => {
+      ctx.title('Erase everything');
+      ctx.body.append(...[h('p', { class: 'para' }, 'This removes every day, weight, saved meal, goal and setting from this phone. It cannot be undone.'),
+        h('p', { class: 'para' }, 'Files you saved or shared, and backups your phone made, are not touched.'),
+        asked ? h('p', { class: 'para strong', role: 'alert' }, 'Erase it all? There is no way back.') : null,
+        row(asked ? { title: 'Yes, erase everything', cls: 'action', onclick: () => erase(ctx.sheet) }
+          : { title: 'Erase everything', cls: 'action', onclick: () => { asked = true; ctx.sheet.refresh(); } })].filter(Boolean));
+      ctx.foot.append(bigKey(null, 'Keep my log', () => ctx.sheet.pop()));
+    };
   }
 
   function main(ctx) {
@@ -175,10 +183,10 @@ export function createSettings(app, screens) {
       item('Save a backup', null, { run: () => backup(ctx) }, s.lastBackup ? `Last saved ${shortDate(keyOf(new Date(s.lastBackup)))}` : 'None saved yet'),
       item('Restore a backup', null, { run: () => file.click() }),
       item('Save as a spreadsheet', null, { run: sheetExport }, 'A CSV file of every day'),
-      item('Erase everything', null, erasePage),
+      item('Erase everything', null, erasePage()),
       item('Where the numbers come from', null, sourcesPage),
       item('Privacy', null, privacyPage),
-      item('Licences', null, licencesPage),
+      item('Licenses', null, licencesPage),
       h('div', { class: 'row' }, h('a', { class: 'hit', href: `mailto:official@tyrellpowe.com?subject=${encodeURIComponent(APP_NAME)}` }, h('span', { class: 't' }, h('span', { class: 'name' }, 'Send feedback'), h('small', null, 'official@tyrellpowe.com')))),
       version, file);
   }

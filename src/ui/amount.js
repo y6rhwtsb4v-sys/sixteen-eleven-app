@@ -16,7 +16,7 @@ export function portionText({ label, grams }) {
   const words = label.replace(/^1 (?=\D)/, '');
   return /\d\s*(g|ml)\b/.test(words) ? words : `${words}, ${fmtValue(grams)} g`;
 }
-const gramsUnit = (per100, unit = 'g') => ({ grams: true, label: unit === 'ml' ? 'millilitres' : 'grams', unit, per100 });
+const gramsUnit = (per100, unit = 'g') => ({ grams: true, label: unit === 'ml' ? 'milliliters' : 'grams', unit, per100 });
 const portionUnit = (food, portion) => {
   const label = portionText(portion);
   return { label, serving: label, per: scale(food, portion.grams / 100), weight: portion.grams };

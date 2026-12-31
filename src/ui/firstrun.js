@@ -1,6 +1,6 @@
 // The first screen: one question. And "Work it out for me".
 import { h, clear, fmt, icon, typedNumber } from './dom.js';
-import { bigKey, numberField, choices, tabs, textButton } from './parts.js';
+import { bigKey, numberField, choices, textButton } from './parts.js';
 import { openSheet } from './sheet.js';
 import { setNumber, refit, loadFace, heightFor } from '../number.js';
 import { checkGoal, CM_PER_IN, toKg, GOAL_MIN } from '../calc.js';
@@ -53,7 +53,7 @@ export function createFirstRun(app) {
           ? `Calories at rest, by ${SOURCES.resting.name}. Your active calories are added each day.`
           : `${SOURCES.maintenance.name}. Everyday moving is included, so add only workouts.`),
         h('p', { class: 'note' }, `Rounded to the nearest 10, and never below ${fmt(GOAL_MIN)}. ${ESTIMATE_NOTE}`)));
-      const draw = () => { if (num.isConnected) setNumber(num, fmt(found), 0, { height: 90 }); };
+      const draw = () => { if (num.isConnected) setNumber(num, String(found), 0, { height: 90 }); };
       draw();
       loadFace().then(draw);
       key.set(`Use ${fmt(found)} a day`, false);
@@ -65,12 +65,12 @@ export function createFirstRun(app) {
       close?.();
     }
     const form = h('form', { novalidate: true },
-      h('h3', { class: 'from' }, 'The equations need one of these'),
-      tabs('Sex', [['female', 'Female'], ['male', 'Male']], answers.sex, v => { answers.sex = v; update(); }),
+      h('h3', { class: 'from' }, 'Sex'), h('p', { class: 'note' }, 'The equations differ for women and men.'),
+      choices('Sex', [['female', 'Female'], ['male', 'Male']], answers.sex, v => { answers.sex = v; update(); }),
       age.el, heightBox,
-      tabs('Height unit', [['ft', 'ft and in'], ['cm', 'cm']], units.height, v => { units.height = v; app.commit(); heightUnit(); update(); }),
+      choices('Height unit', [['ft', 'ft and in'], ['cm', 'cm']], units.height, v => { units.height = v; app.commit(); heightUnit(); update(); }, { inline: true }),
       weight.el,
-      tabs('Weight unit', [['lb', 'lb'], ['kg', 'kg']], units.weight, v => { units.weight = v; app.commit(); weight.el.querySelector('label').textContent = `Weight, ${v}`; update(); }),
+      choices('Weight unit', [['lb', 'lb'], ['kg', 'kg']], units.weight, v => { units.weight = v; app.commit(); weight.el.querySelector('label').textContent = `Weight, ${v}`; update(); }, { inline: true }),
       h('h3', { class: 'from' }, 'How will you track what you burn?'),
       choices('How will you track what you burn?', [['all', 'All my active calories, from a watch or phone'], ['workouts', 'Only workouts, or nothing']], answers.track, v => { answers.track = v; update(); }));
     form.addEventListener('submit', ev => ev.preventDefault());
@@ -95,7 +95,7 @@ export function createFirstRun(app) {
       num.hidden = !typed;
       stage.style.minHeight = height() + 'px';
       caret.style.height = height() + 'px';
-      if (typed) setNumber(num, fmt(Number(typed)), 1, { height: height() });
+      if (typed) setNumber(num, typed, 1, { height: height() });
       said.textContent = typed ? `${typed} calories` : '';
       const r = checkGoal(typed);
       hint.textContent = r.ok || !typed || (typed.length < 4 && Number(typed) < GOAL_MIN) ? 'Type your number. You can change it any time.' : r.message;
