@@ -7,26 +7,40 @@ import { setNumber, loadFace } from '../number.js';
 import { parseAmount, lineKcal } from '../calc.js';
 import { MEALS } from '../store.js';
 import { isOldBrandFood, tokens, stem } from '../foods.js';
-import { normalPortion } from './logic.js';
+import { normalPortion, asPortion } from './logic.js';
 
 const cut = v => (v === null || v === undefined ? null : Math.round(v * 100) / 100);
 const scale = (n, k) => ({ kcal: cut(n.kcal * k), p: n.p === null ? null : cut(n.p * k), c: n.c === null ? null : cut(n.c * k), f: n.f === null ? null : cut(n.f * k) });
-const portionText = (amount, desc, grams) => `${amount === 1 ? '' : fmtValue(amount) + ' '}${desc}, ${fmtValue(grams)} g`;
-const gramsUnit = per100 => ({ grams: true, label: 'grams', per100 });
+// "large, 61 g"; a label that is already a weight stays as it is.
+export function portionText({ label, grams }) {
+  const words = label.replace(/^1 (?=\D)/, '');
+  return /\d\s*(g|ml)\b/.test(words) ? words : `${words}, ${fmtValue(grams)} g`;
+}
+const gramsUnit = (per100, unit = 'g') => ({ grams: true, label: unit === 'ml' ? 'millilitres' : 'grams', unit, per100 });
+const portionUnit = (food, portion) => {
+  const label = portionText(portion);
+  return { label, serving: label, per: scale(food, portion.grams / 100), weight: portion.grams };
+};
+// Where a portion stands in the list, adding it when USDA has no line that says just that.
+export function unitFor(model, food, portion) {
+  if (portion.grams === 1 || portion.label === '100 g') return model.units.findIndex(u => u.grams);
+  const at = model.units.findIndex(u => u.weight === portion.grams);
+  if (at >= 0) return at;
+  model.units.unshift(portionUnit(food, portion));
+  return 0;
+}
 
 export function usdaModel(food) {
-  const units = food.portions.map(([amount, desc, grams]) => {
-    const label = portionText(amount, desc, grams);
-    return { label, serving: label, per: scale(food, grams / 100), weight: grams };
-  });
+  const units = food.portions.map(p => portionUnit(food, asPortion(p)));
   units.push(gramsUnit(scale(food, 1)));
-  const normal = normalPortion(food);
-  const at = units.findIndex(u => u.weight === normal.grams);
   const model = {
-    name: food.name, units, unit: at >= 0 ? at : units.length - 1, amount: at >= 0 ? 1 : 100,
+    name: food.name, units, unit: 0, amount: 1,
     src: { type: 'usda', ref: food.id },
     notes: [`USDA food ${food.id}, Standard Reference 28`],
   };
+  const normal = normalPortion(food);
+  model.unit = unitFor(model, food, normal);
+  if (model.units[model.unit].grams) model.amount = 100;
   if (isOldBrandFood(food)) model.notes.push('USDA figure from 2015 or earlier. The recipe may have changed.');
   return model;
 }
@@ -51,19 +65,23 @@ export function loggedModel(food) {
   };
 }
 
-// An item from Open Food Facts: its figures are for `grams` grams.
+// An item from Open Food Facts: its figures are for one `serving`, which weighs `grams` when that is known.
 export function brandModel(item) {
   const per = { kcal: item.kcal, p: item.p ?? null, c: item.c ?? null, f: item.f ?? null };
+  const unit = item.unit === 'ml' ? 'ml' : 'g';
+  const hundred = item.serving === '100 g' && item.grams === 100;
   const units = [];
-  const label = item.grams && item.serving !== '100 g' ? `${item.serving}${/\d\s*g\b/.test(item.serving) ? '' : `, ${fmtValue(item.grams)} g`}` : null;
-  if (label) units.push({ label, serving: label, per, weight: item.grams });
-  if (item.grams) units.push(gramsUnit(scale(per, 1 / item.grams)));
-  else units.push({ label: item.serving || 'serving', serving: item.serving || 'serving', per, weight: null });
+  if (!hundred) {
+    const label = !item.grams || /\d\s*(g|gr|ml|cl)\b/i.test(item.serving) ? item.serving : `${item.serving}, ${fmtValue(item.grams)} ${unit}`;
+    units.push({ label, serving: label, per, weight: item.grams });
+  }
+  if (item.grams) units.push(gramsUnit(scale(per, 1 / item.grams), unit));
   const model = {
     name: [item.name, item.brand].filter(Boolean).join(', '), units, unit: 0, amount: units[0].grams ? item.grams : 1,
     src: { type: 'off', ref: item.code }, notes: [SOURCE.off()],
   };
-  if (item.kcal * 100 / (item.grams || 100) > 900) model.notes.unshift('Check this: more than 900 calories per 100 g is not possible.');
+  if (item.note) model.notes.push(item.note);
+  if (item.check) model.notes.unshift(`Check this against the package: ${item.check}.`);
   return model;
 }
 
@@ -73,7 +91,7 @@ export function toEntry(model) {
   if (n === null || !Number.isFinite(n) || n <= 0 || n > 10000) return null;
   const u = model.units[model.unit];
   const base = { name: model.name, src: { ...model.src } };
-  if (u.grams) return { ...base, serving: `${fmtValue(n)} g`, qty: 1, ...scale(u.per100, n) };
+  if (u.grams) return { ...base, serving: `${fmtValue(n)} ${u.unit || 'g'}`, qty: 1, ...scale(u.per100, n) };
   return { ...base, serving: u.serving, qty: n, ...u.per };
 }
 export const kcalOf = model => { const e = toEntry(model); return e ? lineKcal(e) : null; };
@@ -89,7 +107,7 @@ export const amountText = n => (Number.isInteger(n) ? String(n) : String(Math.ro
 
 // minus, the amount, plus, and the unit.
 export function stepper(model, onchange) {
-  const input = h('input', { class: 'amount', type: 'text', inputmode: 'decimal', enterkeyhint: 'done', 'aria-label': 'Amount', value: amountText(model.amount), autocomplete: 'off' });
+  const input = h('input', { class: 'amount', type: 'text', inputmode: 'decimal', enterkeyhint: 'done', 'aria-label': 'Amount', value: model.amount === null ? '' : amountText(model.amount), autocomplete: 'off' });
   const step = dir => {
     const grams = !!model.units[model.unit].grams;
     const size = grams ? 10 : 0.5;
@@ -115,7 +133,7 @@ export function stepper(model, onchange) {
   });
   const button = (dir, label) => h('button', { class: 'step', type: 'button', 'aria-label': label, onclick: () => step(dir) }, sign(dir > 0 ? '+' : '-'));
   return h('div', { class: 'stepper' }, button(-1, 'Less'), input, button(1, 'More'),
-    h('span', { class: 'selectbox unit' }, select, icon('down')));
+    model.plain ? null : h('span', { class: 'selectbox unit' }, select, icon('down')));
 }
 
 // The big calories figure that follows the amount.

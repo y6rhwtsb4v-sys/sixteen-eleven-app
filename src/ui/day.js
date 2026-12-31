@@ -203,11 +203,13 @@ export function createDay(app, screens) {
     list.scrollTop = shownList === app.sel ? top : 0;
     shownList = app.sel;
     showFold();
-    banner.hidden = !(app.saveFailed || app.damaged);
+    banner.hidden = !(app.saveFailed || app.damaged || app.recovered);
     if (app.saveFailed) clear(banner, h('p', null, app.locked ? "Your log couldn't be opened, so nothing will be saved. Close the app and open it again." : "Changes aren't being saved. Free some space on this phone, then add something."));
     else if (app.damaged) clear(banner, h('p', null, "Your saved log couldn't be read, so this one starts empty."),
       h('button', { class: 'txt', type: 'button', onclick: () => screens.saveDamaged() }, 'Save the old file'),
       h('button', { class: 'txt', type: 'button', onclick: () => { app.damaged = null; app.render(); } }, 'Dismiss'));
+    else if (app.recovered) clear(banner, h('p', null, "Your latest save couldn't be read, so this is the one before it. Check your last entry."),
+      h('button', { class: 'txt', type: 'button', onclick: () => { app.recovered = false; app.render(); } }, 'Dismiss'));
   }
 
   // Swipe sideways for the day before or after.

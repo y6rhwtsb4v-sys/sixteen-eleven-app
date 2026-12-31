@@ -4,7 +4,7 @@ import { row, plusButton, tabs, textButton, servingText } from './parts.js';
 import { openSheet } from './sheet.js';
 import { amountPage, usdaModel, loggedModel, brandModel, marked } from './amount.js';
 import { foodIndex, indexNow } from './foodlist.js';
-import { parseEntry, normalPortion, searchBrands } from './logic.js';
+import { parseEntry, normalPortion, searchBrands, PHOTO_READY, OFF_CREDIT } from './logic.js';
 import * as foods from '../foods.js';
 import { mealForNow, recentFoods, lineKcal, eatenOf } from '../calc.js';
 import { MEALS } from '../store.js';
@@ -48,7 +48,7 @@ export function createAdd(app, screens) {
       function empty() {
         const out = [];
         out.push(row({ lead: 'scan', title: 'Scan a label or barcode', onclick: () => screens.scan(ctx.sheet, mealOf), cls: 'action' }));
-        if (canClassify()) out.push(row({ lead: 'camera', title: 'Photo of a meal', onclick: () => screens.photo(ctx.sheet, mealOf), cls: 'action' }));
+        if (canClassify() && PHOTO_READY()) out.push(row({ lead: 'camera', title: 'Photo of a meal', onclick: () => screens.photo(ctx.sheet, mealOf), cls: 'action' }));
         for (const m of app.state.meals) {
           const kcal = eatenOf(m.foods);
           out.push(row({
@@ -100,11 +100,11 @@ export function createAdd(app, screens) {
         return [
           h('h3', { class: 'from' }, 'From Open Food Facts'),
           ...b.items.map(item => row({
-            title: [item.name, item.brand].filter(Boolean).join(', '), sub: brandModel(item).units[0].serving || 'per gram',
+            title: [item.name, item.brand].filter(Boolean).join(', '), sub: item.check ? `${item.serving}. Check this one` : item.serving,
             value: fmt(item.kcal), onclick: () => portion(brandModel(item)),
           })),
-          b.message ? h('p', { class: 'note', role: 'alert' }, b.message) : null,
-          b.ok ? null : textButton('Try again', () => brands(query)),
+          b.ok ? h('p', { class: 'note' }, OFF_CREDIT) : h('p', { class: 'note', role: 'alert' }, b.message),
+          b.ok || b.reason === 'nothing' ? null : textButton('Try again', () => brands(query)),
         ];
       }
 
