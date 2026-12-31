@@ -1,6 +1,6 @@
 // The one screen: the day's number on its block, the list under it, and the two keys.
-import { h, clear, fmt, fmtG, fmtValue, icon, sign } from './dom.js';
-import { bigKey, row, plusButton } from './parts.js';
+import { h, clear, fmt, fmtG, icon } from './dom.js';
+import { bigKey, row, plusButton, servingText } from './parts.js';
 import { setNumber, refit, shareLeft, loadFace } from '../number.js';
 import * as calc from '../calc.js';
 import * as store from '../store.js';
@@ -12,7 +12,6 @@ export const sourceLine = v => {
   const from = v.src === 'image' ? 'From a screenshot' : v.src === 'health' ? 'From Apple Health' : 'Typed';
   return [from + (v.edited ? ', changed by you' : ''), v.src === 'health' ? '' : timeOf(v.t)].filter(Boolean).join(', ');
 };
-export const foodSub = f => (f.qty === 1 ? f.serving : `${fmtValue(f.qty)} \u00d7 ${f.serving || 'serving'}`);
 export const titleOf = key => {
   const days = Math.round((Date.parse(todayKey()) - Date.parse(key)) / 864e5);
   return days < 7 ? dayTitle(key) : shortDate(key);
@@ -98,7 +97,7 @@ export function createDay(app, screens) {
         h('span', { class: 't' }, name), h('span', { class: 'k' }, total)),
       foods.map(f => {
         const kcal = fmt(calc.lineKcal(f));
-        return line(f.name, foodSub(f), kcal, () => screens.editFood(app.sel, f.id), `${f.name}, ${kcal} calories. Change or delete`);
+        return line(f.name, servingText(f), kcal, () => screens.editFood(app.sel, f.id), `${f.name}, ${kcal} calories. Change or delete`);
       }));
   }
 
@@ -143,17 +142,41 @@ export function createDay(app, screens) {
       m.missing ? h('p', { class: 'note' }, m.missing === 1 ? 'One food has no full figures for these, so they may be higher.' : `${m.missing} foods have no full figures for these, so they may be higher.`) : null);
   }
 
+  // What was just added from "Log again" stays a moment with its tick.
+  let just = null;
   function logAgain() {
     if (app.sel !== todayKey()) return null;
     const meal = calc.mealForNow();
     const again = calc.suggestAgain(app.state.days, app.sel, meal);
+    if (just) again.splice(just.at, 0, just.food);
     if (!again.length) return null;
     return h('section', { class: 'group again', 'aria-label': 'Log again' },
       h('h2', null, 'Log again'),
-      again.map(f => row({
-        title: f.name, sub: foodSub(f), value: fmt(calc.lineKcal(f)),
-        after: plusButton(`Add ${f.name}, ${fmt(calc.lineKcal(f))} calories`, () => app.addFoods(meal, [f])),
+      again.slice(0, 3).map((f, at) => row({
+        title: f.name, sub: servingText(f), value: fmt(calc.lineKcal(f)),
+        after: plusButton(`Add ${f.name}, ${fmt(calc.lineKcal(f))} calories`, () => {
+          just = { food: f, at };
+          clearTimeout(justTimer);
+          justTimer = setTimeout(() => { just = null; app.render(); }, 1100);
+          app.addFoods(meal, [f]);
+        }, { ticked: just?.food === f }),
       })));
+  }
+  let justTimer = null;
+
+  // When the list runs on under the keys, end it half way through a line, so that it shows.
+  function showFold() {
+    list.style.marginBottom = '';
+    if (list.scrollHeight <= list.clientHeight + 1 || list.scrollTop > 0) return;
+    const top = list.getBoundingClientRect().top, fold = list.clientHeight;
+    let best = null;
+    for (const el of list.querySelectorAll('.line, .row, .macro')) {
+      const name = el.querySelector('.name, .t, span');
+      const r = (name || el).getBoundingClientRect();
+      const middle = r.top - top + Math.min(r.height, 22) / 2;
+      if (middle <= fold) best = middle; else break;
+    }
+    if (best !== null && fold - best < 70) list.style.marginBottom = Math.round(fold - best) + 'px';
   }
 
   function drawList() {
@@ -179,6 +202,7 @@ export function createDay(app, screens) {
     drawList();
     list.scrollTop = shownList === app.sel ? top : 0;
     shownList = app.sel;
+    showFold();
     banner.hidden = !(app.saveFailed || app.damaged);
     if (app.saveFailed) clear(banner, h('p', null, app.locked ? "Your log couldn't be opened, so nothing will be saved. Close the app and open it again." : "Changes aren't being saved. Free some space on this phone, then add something."));
     else if (app.damaged) clear(banner, h('p', null, "Your saved log couldn't be read, so this one starts empty."),
@@ -197,7 +221,8 @@ export function createDay(app, screens) {
     if (dx > 0) app.go(shift(app.sel, -1));
     else if (app.sel !== todayKey()) app.go(shift(app.sel, 1));
   });
-  addEventListener('resize', () => refit(num));
+  addEventListener('resize', () => { refit(num); showFold(); });
+  requestAnimationFrame(showFold);
   loadFace().then(() => drawBlock(false));
   return { el, render };
 }

@@ -1,5 +1,5 @@
 // The pieces every screen is made of: keys, rows, fields, choices.
-import { h, icon, sign, nextId, clear } from './dom.js';
+import { h, icon, sign, nextId, clear, fmtValue } from './dom.js';
 import { haptic } from '../native.js';
 
 // A full-width key at the bottom edge. `set(label, disabled)` keeps it in step.
@@ -24,18 +24,34 @@ export function row({ lead, title, sub, value, onclick, label, chevron, cls = ''
   return h('div', { class: 'row ' + cls }, hit, after);
 }
 
-// The square + at the end of a row. Ignores a second tap that follows at once.
-export function plusButton(label, onclick) {
-  const b = h('button', { class: 'plus', type: 'button', 'aria-label': label }, sign('+'));
-  let last = 0;
+// The square + at the end of a row: adds at once, then shows a tick for a second so nobody taps twice.
+export function plusButton(label, onclick, { done = true, ticked = false } = {}) {
+  const b = h('button', { class: 'plus', type: 'button', 'aria-label': label });
+  let until = 0;
+  const rest = () => { b.classList.remove('done'); clear(b, sign('+')); b.setAttribute('aria-label', label); };
+  const tick = () => {
+    b.classList.add('done');
+    clear(b, icon('check'));
+    b.setAttribute('aria-label', 'Added');
+    setTimeout(rest, 1100);
+  };
+  if (ticked) tick(); else rest();
   b.addEventListener('click', () => {
     const now = performance.now();
-    if (now - last < 700) return;
-    last = now;
+    if (now < until || b.classList.contains('done')) return;
+    until = now + 700;
     haptic('light');
+    if (done) tick();
     onclick();
   });
   return b;
+}
+
+// The line under a food's name. "1 serving" says nothing, so it is left out.
+export function servingText({ serving, qty }) {
+  const plain = !serving || serving === '1 serving' || serving === 'serving';
+  if (qty === 1) return plain ? '' : serving;
+  return plain ? `${fmtValue(qty)} servings` : `${fmtValue(qty)} \u00d7 ${serving}`;
 }
 
 export const textButton = (label, onclick, attrs = {}) => h('button', { class: 'txt', type: 'button', onclick, ...attrs }, label);

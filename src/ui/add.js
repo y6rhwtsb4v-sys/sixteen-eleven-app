@@ -1,8 +1,8 @@
 // Add food: one field for a food or a number, the meal, and what can be logged at once.
-import { h, clear, fmt, icon, plural } from './dom.js';
-import { row, plusButton, tabs, textButton } from './parts.js';
+import { h, clear, fmt, icon, plural, typedNumber } from './dom.js';
+import { row, plusButton, tabs, textButton, servingText } from './parts.js';
 import { openSheet } from './sheet.js';
-import { amountPage, usdaModel, loggedModel, brandModel } from './amount.js';
+import { amountPage, usdaModel, loggedModel, brandModel, marked } from './amount.js';
 import { foodIndex, indexNow } from './foodlist.js';
 import { parseEntry, normalPortion, searchBrands } from './logic.js';
 import * as foods from '../foods.js';
@@ -10,16 +10,6 @@ import { mealForNow, recentFoods, lineKcal, eatenOf } from '../calc.js';
 import { MEALS } from '../store.js';
 import { todayKey, shortDate } from '../dates.js';
 import { native, canClassify } from '../native.js';
-
-// Matched words in ink, the rest quieter.
-export function marked(name, query) {
-  const wanted = foods.tokens(query).map(foods.stem);
-  if (!wanted.length) return name;
-  const parts = name.split(/([A-Za-z0-9'’]+)/);
-  const hit = w => { const s = foods.stem(w.toLowerCase().replace(/['’]/g, '')); return wanted.some(q => s.startsWith(q)); };
-  if (!parts.some((p, i) => i % 2 && hit(p))) return name;
-  return h('span', null, parts.map((p, i) => (!p ? null : h('span', { class: i % 2 && hit(p) ? 'hit-word' : /^[,\s]*$/.test(p) ? null : 'rest' }, p))));
-}
 
 const portionSub = p => (/\d\s*g\b/.test(p.label) ? p.label : `${p.label}, ${p.grams} g`);
 
@@ -53,6 +43,7 @@ export function createAdd(app, screens) {
       ctx.body.append(results);
 
       let first = () => {};
+      const openMeal = text => screens.meal(ctx.sheet, mealOf, text, v => { state.meal = v; });
 
       function empty() {
         const out = [];
@@ -70,7 +61,7 @@ export function createAdd(app, screens) {
         for (const f of recent) {
           const kcal = fmt(lineKcal(f));
           out.push(row({
-            title: f.name, sub: f.qty !== 1 ? `${f.qty} \u00d7 ${f.serving || 'serving'}` : f.serving, value: kcal,
+            title: f.name, sub: servingText(f), value: kcal,
             onclick: () => portion(loggedModel(f)),
             after: plusButton(`Add ${f.name}, ${kcal} calories`, () => addHere([f])),
           }));
@@ -87,12 +78,19 @@ export function createAdd(app, screens) {
           return [h('p', { class: 'note' }, 'Loading the food list.')];
         }
         const found = foods.search(index, query, limit);
-        if (!found.length) return [h('p', { class: 'note' }, 'Nothing in the USDA list matches that. Try fewer words, or type the calories first: 320 burrito.')];
+        if (!found.length) return [h('p', { class: 'note' }, 'Nothing in the USDA list matches that. Try fewer words, search brands, or give it a number.'), ownNumber(query)];
         first = () => portion(usdaModel(found[0]));
         return found.map(f => {
           const p = normalPortion(f);
           return row({ title: marked(f.name, query), sub: portionSub(p), value: fmt(f.kcal * p.grams / 100), onclick: () => portion(usdaModel(f)) });
         });
+      }
+
+      function ownNumber(name) {
+        const value = h('input', { class: 'kcal-in', type: 'text', inputmode: 'numeric', enterkeyhint: 'done', placeholder: 'Calories', 'aria-label': `Calories for ${name}`, autocomplete: 'off' });
+        const go = () => { const n = Math.round(typedNumber(value.value) ?? 0); if (n > 0 && n <= 20000) add(quick(n, name)); else value.focus(); };
+        value.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+        return row({ title: `Add \u201c${name}\u201d`, after: [value, plusButton(`Add ${name} with these calories`, go, { done: false })] });
       }
 
       function brandRows(query) {
@@ -140,10 +138,10 @@ export function createAdd(app, screens) {
         }
         if (e.kind === 'meal') {
           const n = e.parts.length;
-          first = () => screens.meal(ctx.sheet, mealOf, text);
+          first = () => openMeal(text);
           const rows = foodRows(text, 8);
-          first = () => screens.meal(ctx.sheet, mealOf, text);
-          return clear(results, row({ title: `Look up ${n} foods`, sub: e.parts.map(p => p.raw).join(', '), onclick: () => screens.meal(ctx.sheet, mealOf, text), chevron: true, cls: 'action' }),
+          first = () => openMeal(text);
+          return clear(results, row({ title: `Look up ${n} foods`, sub: e.parts.map(p => p.raw).join(', '), onclick: () => openMeal(text), chevron: true, cls: 'action' }),
             rows.length > 1 ? rows : null, brandRows(text));
         }
         clear(results, foodRows(e.query || text, 30), brandRows(e.query || text));
@@ -164,7 +162,7 @@ export function createAdd(app, screens) {
         const name = h('input', { class: 'textin', type: 'text', value: m.name, maxlength: 80, 'aria-label': 'Name of this meal', enterkeyhint: 'done' });
         name.addEventListener('change', () => { m.name = name.value.trim() || m.name; name.value = m.name; app.commit(); });
         ctx.body.append(name,
-          ...m.foods.map(f => row({ title: f.name, sub: f.qty !== 1 ? `${f.qty} \u00d7 ${f.serving || 'serving'}` : f.serving, value: fmt(lineKcal(f)) })),
+          ...m.foods.map(f => row({ title: f.name, sub: servingText(f), value: fmt(lineKcal(f)) })),
           textButton('Delete this saved meal', () => {
             const at = app.state.meals.indexOf(m);
             app.state.meals.splice(at, 1);

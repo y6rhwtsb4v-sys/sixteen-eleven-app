@@ -6,7 +6,7 @@ import { bigKey } from './parts.js';
 import { setNumber, loadFace } from '../number.js';
 import { parseAmount, lineKcal } from '../calc.js';
 import { MEALS } from '../store.js';
-import { isOldBrandFood } from '../foods.js';
+import { isOldBrandFood, tokens, stem } from '../foods.js';
 import { normalPortion } from './logic.js';
 
 const cut = v => (v === null || v === undefined ? null : Math.round(v * 100) / 100);
@@ -115,7 +115,7 @@ export function stepper(model, onchange) {
   });
   const button = (dir, label) => h('button', { class: 'step', type: 'button', 'aria-label': label, onclick: () => step(dir) }, sign(dir > 0 ? '+' : '-'));
   return h('div', { class: 'stepper' }, button(-1, 'Less'), input, button(1, 'More'),
-    h('span', { class: 'selectbox unit' + (model.units.some(u => u.label.length > 12) ? ' long' : '') }, select, icon('down')));
+    h('span', { class: 'selectbox unit' }, select, icon('down')));
 }
 
 // The big calories figure that follows the amount.
@@ -140,23 +140,35 @@ export function bigFigure(ctx, unit = 'calories') {
 }
 
 // Name, calories, amount, macros, source, and the key that adds it.
-export function amountPage({ model, meal, verb = 'Add', onAdd, extra }) {
+export function amountPage({ model, meal, onAdd, extra, keyText, sign: mark = '+' }) {
   return ctx => {
     ctx.plain(model.name);
     const figure = bigFigure(ctx);
     const macros = h('p', { class: 'note' });
     const mealName = () => MEALS.find(m => m[0] === meal())[1];
-    const key = bigKey('+', '', () => { const e = toEntry(model); if (e) onAdd(e); });
+    const words = keyText || (kcal => (kcal === null ? `Add to ${mealName()}` : `Add ${fmt(kcal)} to ${mealName()}`));
+    const key = bigKey(mark, '', () => { const e = toEntry(model); if (e) onAdd(e); });
     const update = () => {
       const e = toEntry(model);
       const kcal = e ? lineKcal(e) : null;
       figure.set(kcal);
       macros.textContent = macroLine(e);
-      key.set(e ? `${verb} ${fmt(kcal)} to ${mealName()}` : `${verb} to ${mealName()}`, !e);
+      key.set(words(kcal), !e);
     };
     ctx.body.append(h('h2', { class: 'food-name' }, model.name), figure.el, stepper(model, update), macros,
       ...model.notes.map(n => h('p', { class: 'note' }, n)), extra || '');
     ctx.foot.append(key);
     update();
   };
+}
+
+// Matched words in ink, the rest quieter. A comma goes with the word before it.
+export function marked(name, query) {
+  const wanted = tokens(query).map(stem);
+  if (!wanted.length) return name;
+  const parts = name.match(/[A-Za-z0-9'\u2019]+[^A-Za-z0-9'\u2019]*|[^A-Za-z0-9'\u2019]+/g) || [name];
+  const hit = w => { const s = stem(w.toLowerCase().replace(/[^a-z0-9]/g, '')); return !!s && wanted.some(q => s.startsWith(q)); };
+  const found = parts.map(part => hit(part));
+  if (!found.some(Boolean)) return name;
+  return h('span', null, parts.map((part, i) => h('span', { class: found[i] ? 'hit-word' : 'rest' }, part)));
 }

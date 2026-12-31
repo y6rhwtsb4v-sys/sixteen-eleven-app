@@ -1,7 +1,9 @@
 // The big number. Its height is the share of the day still left; its width stretches to fill the line.
 const FACE = '"NNC Number"';
 const WEIGHT = 900;
-export const WIDTH_MIN = 50;
+// The face goes down to 50, but there the slit inside a zero is 3 px and closes up on a screen.
+// From 54 it stays above 5 px at full height, in the full weight.
+export const WIDTH_MIN = 54;
 export const WIDTH_MAX = 150;
 export const DURATION = 450;
 
