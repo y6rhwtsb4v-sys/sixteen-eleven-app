@@ -1,0 +1,1789 @@
+{
+ "r000": {
+  "mustNot": [
+   99
+  ],
+  "active": 493,
+  "total": 614,
+  "scope": "workout",
+  "info": "DM Sans below none unit:\"\""
+ },
+ "r001": {
+  "mustNot": [],
+  "plain": 828,
+  "scope": "workout",
+  "info": "Lato grid photo unit:\" cal\""
+ },
+ "r002": {
+  "mustNot": [
+   36,
+   6333
+  ],
+  "active": 958,
+  "scope": "day",
+  "info": "DejaVu Sans grid none unit:\" Cal\""
+ },
+ "r003": {
+  "mustNot": [],
+  "active": 148,
+  "resting": 1249,
+  "scope": "day",
+  "info": "Roboto Condensed grid none unit:\" Cal\""
+ },
+ "r004": {
+  "mustNot": [
+   7718,
+   149
+  ],
+  "active": 523,
+  "total": 603,
+  "scope": "workout",
+  "info": "Barlow Condensed rows small unit:\" Cal\""
+ },
+ "r005": {
+  "mustNot": [
+   38,
+   1550
+  ],
+  "active": 828,
+  "total": 1963,
+  "scope": "day",
+  "info": "Roboto Condensed above small unit:\" kcal\""
+ },
+ "r006": {
+  "mustNot": [
+   710,
+   6752
+  ],
+  "active": 817,
+  "total": 862,
+  "scope": "workout",
+  "info": "DM Sans grid photo unit:\" Cal\""
+ },
+ "r007": {
+  "mustNot": [
+   27,
+   11005
+  ],
+  "active": 216,
+  "resting": 2065,
+  "scope": "day",
+  "info": "Barlow Condensed above none unit:\"kcal\""
+ },
+ "r008": {
+  "mustNot": [
+   40
+  ],
+  "active": 1440,
+  "resting": 1334,
+  "scope": "day",
+  "info": "Nunito below none unit:\"kcal\""
+ },
+ "r009": {
+  "mustNot": [
+   128
+  ],
+  "plain": 851,
+  "scope": "workout",
+  "info": "Roboto above photo unit:\"\""
+ },
+ "r010": {
+  "mustNot": [
+   7256,
+   6
+  ],
+  "active": 575,
+  "scope": "day",
+  "info": "Inter above photo unit:\" kcal\""
+ },
+ "r011": {
+  "mustNot": [
+   5506
+  ],
+  "active": 608,
+  "total": 655,
+  "scope": "workout",
+  "info": "Roboto Condensed rows none unit:\"\""
+ },
+ "r012": {
+  "mustNot": [
+   5
+  ],
+  "active": 296,
+  "scope": "day",
+  "info": "Nunito above small unit:\"\""
+ },
+ "r013": {
+  "mustNot": [
+   9
+  ],
+  "active": 170,
+  "resting": 1674,
+  "scope": "day",
+  "info": "DM Sans above none unit:\" Cal\""
+ },
+ "r014": {
+  "mustNot": [],
+  "active": 817,
+  "total": 2164,
+  "resting": 1347,
+  "scope": "day",
+  "info": "Nunito below small unit:\" cal\""
+ },
+ "r015": {
+  "mustNot": [
+   2
+  ],
+  "active": 339,
+  "resting": 1670,
+  "scope": "day",
+  "info": "Open Sans below small unit:\" Cal\""
+ },
+ "r016": {
+  "mustNot": [],
+  "total": 2925,
+  "scope": "day",
+  "info": "Inter above photo unit:\"\""
+ },
+ "r017": {
+  "mustNot": [
+   31
+  ],
+  "active": 845,
+  "resting": 1844,
+  "scope": "day",
+  "info": "Fira Sans cards none unit:\"kcal\""
+ },
+ "r018": {
+  "mustNot": [
+   122
+  ],
+  "plain": 539,
+  "scope": "workout",
+  "info": "Roboto Condensed rows none unit:\"kcal\""
+ },
+ "r019": {
+  "mustNot": [
+   6,
+   11207
+  ],
+  "active": 685,
+  "scope": "day",
+  "info": "Fira Sans rows none unit:\" kcal\""
+ },
+ "r020": {
+  "mustNot": [
+   12116,
+   10
+  ],
+  "active": 1434,
+  "total": 2543,
+  "scope": "day",
+  "info": "Poppins below none unit:\"kcal\""
+ },
+ "r021": {
+  "mustNot": [
+   17032
+  ],
+  "active": 802,
+  "total": 2260,
+  "resting": 1458,
+  "scope": "day",
+  "info": "Montserrat below photo unit:\"CAL\""
+ },
+ "r022": {
+  "mustNot": [
+   23,
+   8194
+  ],
+  "active": 323,
+  "total": 2385,
+  "resting": 2062,
+  "scope": "day",
+  "info": "DM Sans rows none unit:\" cal\""
+ },
+ "r023": {
+  "mustNot": [
+   1649
+  ],
+  "active": 806,
+  "total": 2514,
+  "resting": 1708,
+  "scope": "day",
+  "info": "DM Sans cards photo unit:\" kcal\""
+ },
+ "r024": {
+  "mustNot": [
+   33
+  ],
+  "active": 1118,
+  "scope": "day",
+  "info": "Montserrat above none unit:\"kcal\""
+ },
+ "r025": {
+  "mustNot": [],
+  "plain": 1272,
+  "scope": "workout",
+  "info": "DejaVu Sans above none unit:\" Cal\""
+ },
+ "r026": {
+  "mustNot": [
+   3223,
+   29
+  ],
+  "active": 995,
+  "resting": 1514,
+  "scope": "day",
+  "info": "Open Sans rows small unit:\" Cal\""
+ },
+ "r027": {
+  "mustNot": [
+   22,
+   18410
+  ],
+  "active": 511,
+  "total": 2689,
+  "resting": 2178,
+  "scope": "day",
+  "info": "Poppins above photo unit:\" kcal\""
+ },
+ "r028": {
+  "mustNot": [
+   376
+  ],
+  "active": 257,
+  "total": 435,
+  "scope": "workout",
+  "info": "Nunito below small unit:\"\""
+ },
+ "r029": {
+  "mustNot": [],
+  "plain": 895,
+  "scope": "workout",
+  "info": "Nunito cards none unit:\"CAL\""
+ },
+ "r030": {
+  "mustNot": [
+   18382
+  ],
+  "active": 1071,
+  "total": 2174,
+  "resting": 1103,
+  "scope": "day",
+  "info": "Roboto Condensed above none unit:\" cal\""
+ },
+ "r031": {
+  "mustNot": [
+   6431
+  ],
+  "plain": 566,
+  "scope": "workout",
+  "info": "Poppins grid photo unit:\"CAL\""
+ },
+ "r032": {
+  "mustNot": [
+   20442,
+   26
+  ],
+  "total": 3354,
+  "scope": "day",
+  "info": "Lato cards none unit:\" Cal\""
+ },
+ "r033": {
+  "mustNot": [],
+  "active": 863,
+  "resting": 1516,
+  "scope": "day",
+  "info": "Inter above none unit:\" cal\""
+ },
+ "r034": {
+  "mustNot": [
+   18,
+   8191
+  ],
+  "active": 1008,
+  "total": 2738,
+  "resting": 1730,
+  "scope": "day",
+  "info": "DM Sans grid none unit:\" kcal\""
+ },
+ "r035": {
+  "mustNot": [
+   10
+  ],
+  "active": 181,
+  "resting": 2007,
+  "scope": "day",
+  "info": "DM Sans grid none unit:\"CAL\""
+ },
+ "r036": {
+  "mustNot": [
+   17421
+  ],
+  "active": 662,
+  "total": 1880,
+  "scope": "day",
+  "info": "Roboto Condensed rows small unit:\" cal\""
+ },
+ "r037": {
+  "mustNot": [
+   2
+  ],
+  "active": 858,
+  "total": 2626,
+  "scope": "day",
+  "info": "Inter rows small unit:\"kcal\""
+ },
+ "r038": {
+  "mustNot": [
+   13210
+  ],
+  "active": 1328,
+  "total": 3039,
+  "resting": 1711,
+  "scope": "day",
+  "info": "Roboto Condensed grid small unit:\" cal\""
+ },
+ "r039": {
+  "mustNot": [
+   9,
+   2179
+  ],
+  "active": 1026,
+  "total": 2857,
+  "resting": 1831,
+  "scope": "day",
+  "info": "Lato rows photo unit:\"kcal\""
+ },
+ "r040": {
+  "mustNot": [
+   30
+  ],
+  "active": 596,
+  "total": 2123,
+  "resting": 1527,
+  "scope": "day",
+  "info": "Carlito above small unit:\"CAL\""
+ },
+ "r041": {
+  "mustNot": [
+   8632,
+   14
+  ],
+  "active": 1062,
+  "total": 2211,
+  "resting": 1149,
+  "scope": "day",
+  "info": "Nunito rows small unit:\" Cal\""
+ },
+ "r042": {
+  "mustNot": [
+   6119,
+   19
+  ],
+  "total": 2065,
+  "scope": "day",
+  "info": "Varela Round grid small unit:\" kcal\""
+ },
+ "r043": {
+  "mustNot": [
+   15
+  ],
+  "active": 1055,
+  "scope": "day",
+  "info": "Nunito below small unit:\"\""
+ },
+ "r044": {
+  "mustNot": [
+   678,
+   3740
+  ],
+  "active": 1222,
+  "total": 1365,
+  "scope": "workout",
+  "info": "Fira Sans rows none unit:\"kcal\""
+ },
+ "r045": {
+  "mustNot": [
+   18,
+   1722
+  ],
+  "total": 1680,
+  "scope": "day",
+  "info": "Roboto Condensed above small unit:\" kcal\""
+ },
+ "r046": {
+  "mustNot": [
+   2120,
+   203
+  ],
+  "plain": 1044,
+  "scope": "workout",
+  "info": "Varela Round grid none unit:\" kcal\""
+ },
+ "r047": {
+  "mustNot": [
+   19,
+   7714
+  ],
+  "active": 1022,
+  "scope": "day",
+  "info": "DejaVu Sans above photo unit:\"\""
+ },
+ "r048": {
+  "mustNot": [
+   512,
+   6312
+  ],
+  "active": 871,
+  "total": 985,
+  "scope": "workout",
+  "info": "DejaVu Sans rows none unit:\" Cal\""
+ },
+ "r049": {
+  "mustNot": [
+   18
+  ],
+  "active": 1343,
+  "scope": "day",
+  "info": "DM Sans rows photo unit:\"\""
+ },
+ "r050": {
+  "mustNot": [
+   7725,
+   134
+  ],
+  "plain": 1082,
+  "scope": "workout",
+  "info": "Roboto Condensed cards none unit:\"CAL\""
+ },
+ "r051": {
+  "mustNot": [
+   25
+  ],
+  "total": 2617,
+  "scope": "day",
+  "info": "DM Sans below none unit:\"\""
+ },
+ "r052": {
+  "mustNot": [
+   674,
+   164,
+   6208
+  ],
+  "active": 124,
+  "total": 171,
+  "scope": "workout",
+  "info": "Roboto Condensed below none unit:\" cal\""
+ },
+ "r053": {
+  "mustNot": [],
+  "plain": 1150,
+  "scope": "workout",
+  "info": "Roboto Condensed above none unit:\" Cal\""
+ },
+ "r054": {
+  "mustNot": [
+   3,
+   16496
+  ],
+  "active": 1291,
+  "total": 2956,
+  "scope": "day",
+  "info": "Roboto Condensed rows photo unit:\" Cal\""
+ },
+ "r055": {
+  "mustNot": [
+   7412,
+   39
+  ],
+  "active": 641,
+  "total": 2140,
+  "scope": "day",
+  "info": "Barlow Condensed grid none unit:\"CAL\""
+ },
+ "r056": {
+  "mustNot": [
+   21,
+   19062
+  ],
+  "total": 2921,
+  "scope": "day",
+  "info": "DM Sans below small unit:\" cal\""
+ },
+ "r057": {
+  "mustNot": [
+   620,
+   160
+  ],
+  "plain": 670,
+  "scope": "workout",
+  "info": "Roboto Condensed above none unit:\" Cal\""
+ },
+ "r058": {
+  "mustNot": [
+   5123,
+   574
+  ],
+  "active": 873,
+  "total": 995,
+  "scope": "workout",
+  "info": "Nunito cards small unit:\" kcal\""
+ },
+ "r059": {
+  "mustNot": [
+   129
+  ],
+  "active": 120,
+  "total": 173,
+  "scope": "workout",
+  "info": "DejaVu Sans rows small unit:\" Cal\""
+ },
+ "r060": {
+  "mustNot": [
+   13348
+  ],
+  "active": 531,
+  "scope": "day",
+  "info": "Lato grid small unit:\"CAL\""
+ },
+ "r061": {
+  "mustNot": [
+   14971
+  ],
+  "active": 1044,
+  "total": 2825,
+  "scope": "day",
+  "info": "Roboto grid none unit:\" Cal\""
+ },
+ "r062": {
+  "mustNot": [
+   3276,
+   22
+  ],
+  "active": 270,
+  "resting": 1716,
+  "scope": "day",
+  "info": "Inter below small unit:\"kcal\""
+ },
+ "r063": {
+  "mustNot": [
+   5858,
+   27
+  ],
+  "active": 253,
+  "total": 1952,
+  "scope": "day",
+  "info": "Nunito below photo unit:\" Cal\""
+ },
+ "r064": {
+  "mustNot": [
+   16279,
+   3
+  ],
+  "active": 1364,
+  "total": 2692,
+  "resting": 1328,
+  "scope": "day",
+  "info": "Nunito cards small unit:\"kcal\""
+ },
+ "r065": {
+  "mustNot": [
+   3030,
+   5
+  ],
+  "active": 1478,
+  "scope": "day",
+  "info": "DM Sans rows none unit:\" cal\""
+ },
+ "r066": {
+  "mustNot": [
+   30,
+   14174
+  ],
+  "active": 484,
+  "resting": 1849,
+  "scope": "day",
+  "info": "Barlow Condensed above photo unit:\" cal\""
+ },
+ "r067": {
+  "mustNot": [
+   5153,
+   64
+  ],
+  "active": 960,
+  "total": 1121,
+  "scope": "workout",
+  "info": "DM Sans above none unit:\"\""
+ },
+ "r068": {
+  "mustNot": [
+   26,
+   1535
+  ],
+  "active": 573,
+  "scope": "day",
+  "info": "Varela Round cards small unit:\"kcal\""
+ },
+ "r069": {
+  "mustNot": [
+   100,
+   34
+  ],
+  "plain": 855,
+  "scope": "workout",
+  "info": "Open Sans below none unit:\" cal\""
+ },
+ "r070": {
+  "mustNot": [
+   6117
+  ],
+  "active": 1031,
+  "total": 2401,
+  "scope": "day",
+  "info": "Fira Sans below small unit:\" Cal\""
+ },
+ "r071": {
+  "mustNot": [
+   710
+  ],
+  "active": 1059,
+  "total": 1152,
+  "scope": "workout",
+  "info": "Roboto grid none unit:\" cal\""
+ },
+ "r072": {
+  "mustNot": [
+   681,
+   1447
+  ],
+  "plain": 296,
+  "scope": "workout",
+  "info": "Lato grid none unit:\" cal\""
+ },
+ "r073": {
+  "mustNot": [],
+  "active": 1406,
+  "scope": "day",
+  "info": "Montserrat rows photo unit:\"CAL\""
+ },
+ "r074": {
+  "mustNot": [
+   2
+  ],
+  "total": 1419,
+  "scope": "day",
+  "info": "Lato above small unit:\" Cal\""
+ },
+ "r075": {
+  "mustNot": [
+   5336,
+   32
+  ],
+  "active": 1057,
+  "scope": "day",
+  "info": "Carlito grid none unit:\"kcal\""
+ },
+ "r076": {
+  "mustNot": [
+   8518,
+   40
+  ],
+  "active": 333,
+  "total": 1749,
+  "resting": 1416,
+  "scope": "day",
+  "info": "Varela Round above photo unit:\" cal\""
+ },
+ "r077": {
+  "mustNot": [],
+  "active": 1010,
+  "total": 2233,
+  "resting": 1223,
+  "scope": "day",
+  "info": "DM Sans rows none unit:\" kcal\""
+ },
+ "r078": {
+  "mustNot": [
+   3453,
+   423
+  ],
+  "active": 462,
+  "total": 498,
+  "scope": "workout",
+  "info": "Barlow Condensed rows none unit:\" kcal\""
+ },
+ "r079": {
+  "mustNot": [
+   379
+  ],
+  "plain": 347,
+  "scope": "workout",
+  "info": "DejaVu Sans rows small unit:\"\""
+ },
+ "r080": {
+  "mustNot": [
+   103
+  ],
+  "plain": 268,
+  "scope": "workout",
+  "info": "Poppins grid none unit:\" Cal\""
+ },
+ "r081": {
+  "mustNot": [
+   14787,
+   26
+  ],
+  "active": 242,
+  "total": 1714,
+  "scope": "day",
+  "info": "DejaVu Sans above none unit:\"\""
+ },
+ "r082": {
+  "mustNot": [
+   14369,
+   29
+  ],
+  "total": 2419,
+  "scope": "day",
+  "info": "DM Sans cards none unit:\"kcal\""
+ },
+ "r083": {
+  "mustNot": [
+   4041,
+   736
+  ],
+  "plain": 457,
+  "scope": "workout",
+  "info": "Roboto rows photo unit:\" cal\""
+ },
+ "r084": {
+  "mustNot": [
+   8529,
+   11
+  ],
+  "active": 731,
+  "total": 2564,
+  "resting": 1833,
+  "scope": "day",
+  "info": "Montserrat cards none unit:\"kcal\""
+ },
+ "r085": {
+  "mustNot": [
+   101,
+   73
+  ],
+  "plain": 1086,
+  "scope": "workout",
+  "info": "DM Sans grid none unit:\" kcal\""
+ },
+ "r086": {
+  "mustNot": [],
+  "active": 1474,
+  "total": 2811,
+  "resting": 1337,
+  "scope": "day",
+  "info": "Roboto above none unit:\"CAL\""
+ },
+ "r087": {
+  "mustNot": [
+   4351
+  ],
+  "active": 148,
+  "total": 266,
+  "scope": "workout",
+  "info": "Roboto Condensed cards small unit:\"\""
+ },
+ "r088": {
+  "mustNot": [
+   8044,
+   31
+  ],
+  "total": 2524,
+  "scope": "day",
+  "info": "Carlito rows small unit:\" Cal\""
+ },
+ "r089": {
+  "mustNot": [
+   6038
+  ],
+  "plain": 836,
+  "scope": "workout",
+  "info": "Barlow Condensed below photo unit:\" Cal\""
+ },
+ "r090": {
+  "mustNot": [
+   555
+  ],
+  "plain": 615,
+  "scope": "workout",
+  "info": "Roboto Condensed rows small unit:\" cal\""
+ },
+ "r091": {
+  "mustNot": [
+   7
+  ],
+  "active": 535,
+  "total": 2287,
+  "scope": "day",
+  "info": "Roboto cards none unit:\" kcal\""
+ },
+ "r092": {
+  "mustNot": [],
+  "active": 1157,
+  "total": 1227,
+  "scope": "workout",
+  "info": "Open Sans above none unit:\"CAL\""
+ },
+ "r093": {
+  "mustNot": [
+   33,
+   125,
+   7712
+  ],
+  "plain": 1003,
+  "scope": "workout",
+  "info": "Fira Sans grid none unit:\" Cal\""
+ },
+ "r094": {
+  "mustNot": [
+   8015,
+   32
+  ],
+  "total": 2199,
+  "scope": "day",
+  "info": "Open Sans rows photo unit:\" Cal\""
+ },
+ "r095": {
+  "mustNot": [
+   26
+  ],
+  "active": 202,
+  "total": 1883,
+  "scope": "day",
+  "info": "Nunito cards photo unit:\"CAL\""
+ },
+ "r096": {
+  "mustNot": [],
+  "active": 640,
+  "total": 740,
+  "scope": "workout",
+  "info": "Inter grid small unit:\"kcal\""
+ },
+ "r097": {
+  "mustNot": [
+   11
+  ],
+  "active": 167,
+  "resting": 1920,
+  "scope": "day",
+  "info": "Nunito above photo unit:\" cal\""
+ },
+ "r098": {
+  "mustNot": [
+   4905,
+   15
+  ],
+  "active": 563,
+  "scope": "day",
+  "info": "Nunito grid none unit:\" kcal\""
+ },
+ "r099": {
+  "mustNot": [
+   9809
+  ],
+  "active": 379,
+  "total": 2491,
+  "resting": 2112,
+  "scope": "day",
+  "info": "Poppins above small unit:\"kcal\""
+ },
+ "r100": {
+  "mustNot": [
+   4440
+  ],
+  "plain": 1040,
+  "scope": "workout",
+  "info": "Inter above small unit:\"CAL\""
+ },
+ "r101": {
+  "mustNot": [
+   15566
+  ],
+  "active": 1095,
+  "total": 2177,
+  "scope": "day",
+  "info": "Open Sans below photo unit:\" kcal\""
+ },
+ "r102": {
+  "mustNot": [],
+  "active": 45,
+  "scope": "day",
+  "info": "Poppins below none unit:\" Cal\""
+ },
+ "r103": {
+  "mustNot": [
+   103,
+   635
+  ],
+  "plain": 320,
+  "scope": "workout",
+  "info": "Poppins cards none unit:\"CAL\""
+ },
+ "r104": {
+  "mustNot": [
+   4532,
+   169
+  ],
+  "plain": 464,
+  "scope": "workout",
+  "info": "Nunito cards photo unit:\"\""
+ },
+ "r105": {
+  "mustNot": [
+   5648
+  ],
+  "plain": 192,
+  "scope": "workout",
+  "info": "Montserrat above photo unit:\" kcal\""
+ },
+ "r106": {
+  "mustNot": [],
+  "active": 129,
+  "total": 307,
+  "scope": "workout",
+  "info": "Montserrat below photo unit:\"kcal\""
+ },
+ "r107": {
+  "mustNot": [
+   143
+  ],
+  "plain": 774,
+  "scope": "workout",
+  "info": "Barlow Condensed grid small unit:\"CAL\""
+ },
+ "r108": {
+  "mustNot": [
+   812
+  ],
+  "plain": 799,
+  "scope": "workout",
+  "info": "Inter cards small unit:\" Cal\""
+ },
+ "r109": {
+  "mustNot": [
+   105
+  ],
+  "plain": 279,
+  "scope": "workout",
+  "info": "Roboto below photo unit:\"\""
+ },
+ "r110": {
+  "mustNot": [
+   9306
+  ],
+  "active": 940,
+  "total": 2783,
+  "scope": "day",
+  "info": "Montserrat rows small unit:\"\""
+ },
+ "r111": {
+  "mustNot": [
+   2520
+  ],
+  "active": 900,
+  "total": 1011,
+  "scope": "workout",
+  "info": "DejaVu Sans cards small unit:\"\""
+ },
+ "r112": {
+  "mustNot": [
+   4562
+  ],
+  "active": 975,
+  "resting": 1135,
+  "scope": "day",
+  "info": "Nunito rows none unit:\" Cal\""
+ },
+ "r113": {
+  "mustNot": [
+   18001
+  ],
+  "active": 356,
+  "scope": "day",
+  "info": "Lato above none unit:\" kcal\""
+ },
+ "r114": {
+  "mustNot": [
+   18885
+  ],
+  "total": 1772,
+  "scope": "day",
+  "info": "Roboto rows small unit:\" cal\""
+ },
+ "r115": {
+  "mustNot": [],
+  "active": 742,
+  "resting": 2059,
+  "scope": "day",
+  "info": "Nunito grid photo unit:\" Cal\""
+ },
+ "r116": {
+  "mustNot": [
+   166,
+   4841
+  ],
+  "active": 533,
+  "total": 701,
+  "scope": "workout",
+  "info": "Nunito above photo unit:\"CAL\""
+ },
+ "r117": {
+  "mustNot": [
+   8902
+  ],
+  "plain": 1079,
+  "scope": "workout",
+  "info": "Inter grid small unit:\" cal\""
+ },
+ "r118": {
+  "mustNot": [
+   565
+  ],
+  "plain": 1123,
+  "scope": "workout",
+  "info": "Roboto cards none unit:\"CAL\""
+ },
+ "r119": {
+  "mustNot": [
+   246,
+   9003,
+   98
+  ],
+  "plain": 999,
+  "scope": "workout",
+  "info": "Varela Round cards none unit:\"CAL\""
+ },
+ "r120": {
+  "mustNot": [
+   39
+  ],
+  "active": 52,
+  "scope": "day",
+  "info": "Roboto Condensed grid none unit:\" cal\""
+ },
+ "r121": {
+  "mustNot": [
+   18937,
+   26
+  ],
+  "active": 720,
+  "resting": 1162,
+  "scope": "day",
+  "info": "Open Sans grid photo unit:\"kcal\""
+ },
+ "r122": {
+  "mustNot": [
+   4747
+  ],
+  "plain": 748,
+  "scope": "workout",
+  "info": "Inter rows none unit:\" cal\""
+ },
+ "r123": {
+  "mustNot": [
+   40
+  ],
+  "active": 1037,
+  "total": 2147,
+  "resting": 1110,
+  "scope": "day",
+  "info": "Carlito grid none unit:\" cal\""
+ },
+ "r124": {
+  "mustNot": [
+   14
+  ],
+  "total": 2005,
+  "scope": "day",
+  "info": "Nunito grid none unit:\" Cal\""
+ },
+ "r125": {
+  "mustNot": [],
+  "active": 689,
+  "total": 2707,
+  "resting": 2018,
+  "scope": "day",
+  "info": "Varela Round grid none unit:\"\""
+ },
+ "r126": {
+  "mustNot": [
+   129
+  ],
+  "plain": 50,
+  "scope": "workout",
+  "info": "Poppins cards photo unit:\"CAL\""
+ },
+ "r127": {
+  "mustNot": [],
+  "total": 1685,
+  "scope": "day",
+  "info": "Roboto Condensed grid photo unit:\"kcal\""
+ },
+ "r128": {
+  "mustNot": [
+   38
+  ],
+  "active": 803,
+  "resting": 1131,
+  "scope": "day",
+  "info": "Nunito above none unit:\" kcal\""
+ },
+ "r129": {
+  "mustNot": [
+   5417,
+   135
+  ],
+  "active": 94,
+  "total": 195,
+  "scope": "workout",
+  "info": "Roboto cards none unit:\" Cal\""
+ },
+ "r130": {
+  "mustNot": [
+   7220
+  ],
+  "active": 39,
+  "resting": 1630,
+  "scope": "day",
+  "info": "Inter rows none unit:\" cal\""
+ },
+ "r131": {
+  "mustNot": [
+   30
+  ],
+  "total": 2311,
+  "scope": "day",
+  "info": "Fira Sans below none unit:\"CAL\""
+ },
+ "r132": {
+  "mustNot": [
+   36
+  ],
+  "total": 1997,
+  "scope": "day",
+  "info": "Carlito rows small unit:\" kcal\""
+ },
+ "r133": {
+  "mustNot": [],
+  "active": 895,
+  "total": 2221,
+  "resting": 1326,
+  "scope": "day",
+  "info": "Roboto rows small unit:\" Cal\""
+ },
+ "r134": {
+  "mustNot": [
+   28
+  ],
+  "active": 550,
+  "resting": 1546,
+  "scope": "day",
+  "info": "Carlito cards none unit:\"kcal\""
+ },
+ "r135": {
+  "mustNot": [
+   11,
+   4472
+  ],
+  "active": 537,
+  "total": 2612,
+  "scope": "day",
+  "info": "Roboto below none unit:\" Cal\""
+ },
+ "r136": {
+  "mustNot": [
+   16681
+  ],
+  "active": 1422,
+  "total": 3158,
+  "scope": "day",
+  "info": "Fira Sans above photo unit:\" Cal\""
+ },
+ "r137": {
+  "mustNot": [],
+  "plain": 424,
+  "scope": "workout",
+  "info": "Barlow Condensed below none unit:\"CAL\""
+ },
+ "r138": {
+  "mustNot": [
+   144
+  ],
+  "active": 555,
+  "total": 717,
+  "scope": "workout",
+  "info": "Fira Sans rows photo unit:\"CAL\""
+ },
+ "r139": {
+  "mustNot": [
+   402
+  ],
+  "plain": 508,
+  "scope": "workout",
+  "info": "Barlow Condensed rows small unit:\" Cal\""
+ },
+ "r140": {
+  "mustNot": [
+   9007
+  ],
+  "plain": 883,
+  "scope": "workout",
+  "info": "Inter above small unit:\" Cal\""
+ },
+ "r141": {
+  "mustNot": [
+   7505,
+   166
+  ],
+  "active": 257,
+  "total": 423,
+  "scope": "workout",
+  "info": "Inter below photo unit:\"\""
+ },
+ "r142": {
+  "mustNot": [
+   2350,
+   35
+  ],
+  "active": 1428,
+  "scope": "day",
+  "info": "DM Sans above none unit:\" cal\""
+ },
+ "r143": {
+  "mustNot": [
+   454,
+   152,
+   2437
+  ],
+  "plain": 490,
+  "scope": "workout",
+  "info": "Varela Round grid none unit:\"\""
+ },
+ "r144": {
+  "mustNot": [
+   22,
+   16815
+  ],
+  "active": 1092,
+  "resting": 1581,
+  "scope": "day",
+  "info": "Roboto Condensed grid none unit:\" Cal\""
+ },
+ "r145": {
+  "mustNot": [
+   1,
+   7238
+  ],
+  "active": 1074,
+  "total": 2957,
+  "resting": 1883,
+  "scope": "day",
+  "info": "Varela Round cards small unit:\"CAL\""
+ },
+ "r146": {
+  "mustNot": [
+   8575
+  ],
+  "active": 774,
+  "total": 2188,
+  "resting": 1414,
+  "scope": "day",
+  "info": "Roboto above none unit:\"CAL\""
+ },
+ "r147": {
+  "mustNot": [
+   27
+  ],
+  "active": 912,
+  "scope": "day",
+  "info": "Lato rows photo unit:\" Cal\""
+ },
+ "r148": {
+  "mustNot": [
+   170,
+   502,
+   5633
+  ],
+  "plain": 118,
+  "scope": "workout",
+  "info": "Lato above photo unit:\"CAL\""
+ },
+ "r149": {
+  "mustNot": [],
+  "total": 2635,
+  "scope": "day",
+  "info": "Carlito above photo unit:\"kcal\""
+ },
+ "r150": {
+  "mustNot": [
+   684
+  ],
+  "plain": 111,
+  "scope": "workout",
+  "info": "Lato below none unit:\"\""
+ },
+ "r151": {
+  "mustNot": [
+   9409,
+   5
+  ],
+  "active": 1133,
+  "resting": 1618,
+  "scope": "day",
+  "info": "DM Sans above small unit:\" kcal\""
+ },
+ "r152": {
+  "mustNot": [],
+  "active": 210,
+  "scope": "day",
+  "info": "Varela Round cards small unit:\" Cal\""
+ },
+ "r153": {
+  "mustNot": [
+   15,
+   15345
+  ],
+  "active": 819,
+  "total": 2946,
+  "scope": "day",
+  "info": "Fira Sans rows none unit:\" Cal\""
+ },
+ "r154": {
+  "mustNot": [
+   1593
+  ],
+  "active": 799,
+  "resting": 2188,
+  "scope": "day",
+  "info": "Barlow Condensed grid none unit:\"\""
+ },
+ "r155": {
+  "mustNot": [
+   16686,
+   8
+  ],
+  "active": 254,
+  "total": 1447,
+  "scope": "day",
+  "info": "Inter rows photo unit:\" kcal\""
+ },
+ "r156": {
+  "mustNot": [
+   1631,
+   113
+  ],
+  "active": 442,
+  "total": 595,
+  "scope": "workout",
+  "info": "Varela Round above none unit:\" cal\""
+ },
+ "r157": {
+  "mustNot": [
+   119
+  ],
+  "plain": 660,
+  "scope": "workout",
+  "info": "Roboto Condensed below small unit:\"CAL\""
+ },
+ "r158": {
+  "mustNot": [
+   8875,
+   26
+  ],
+  "active": 1470,
+  "total": 2572,
+  "scope": "day",
+  "info": "Nunito above photo unit:\"kcal\""
+ },
+ "r159": {
+  "mustNot": [
+   8,
+   1985
+  ],
+  "active": 407,
+  "resting": 1593,
+  "scope": "day",
+  "info": "Roboto above none unit:\"kcal\""
+ },
+ "r160": {
+  "mustNot": [
+   9
+  ],
+  "active": 603,
+  "scope": "day",
+  "info": "Carlito grid small unit:\"\""
+ },
+ "r161": {
+  "mustNot": [
+   19039,
+   35
+  ],
+  "active": 606,
+  "total": 2449,
+  "resting": 1843,
+  "scope": "day",
+  "info": "Open Sans grid photo unit:\" cal\""
+ },
+ "r162": {
+  "mustNot": [
+   9,
+   166
+  ],
+  "plain": 1181,
+  "scope": "workout",
+  "info": "Inter below small unit:\" kcal\""
+ },
+ "r163": {
+  "mustNot": [
+   38,
+   3233
+  ],
+  "active": 428,
+  "total": 2137,
+  "scope": "day",
+  "info": "Lato grid none unit:\"kcal\""
+ },
+ "r164": {
+  "mustNot": [
+   9420
+  ],
+  "plain": 204,
+  "scope": "workout",
+  "info": "Inter rows none unit:\"CAL\""
+ },
+ "r165": {
+  "mustNot": [
+   6559
+  ],
+  "plain": 191,
+  "scope": "workout",
+  "info": "DejaVu Sans above photo unit:\"kcal\""
+ },
+ "r166": {
+  "mustNot": [
+   2021
+  ],
+  "plain": 872,
+  "scope": "workout",
+  "info": "Roboto rows photo unit:\" Cal\""
+ },
+ "r167": {
+  "mustNot": [
+   15,
+   7318
+  ],
+  "active": 442,
+  "total": 2306,
+  "scope": "day",
+  "info": "Open Sans above none unit:\" Cal\""
+ },
+ "r168": {
+  "mustNot": [
+   4838
+  ],
+  "plain": 828,
+  "scope": "workout",
+  "info": "DM Sans below small unit:\" Cal\""
+ },
+ "r169": {
+  "mustNot": [
+   672,
+   122
+  ],
+  "plain": 455,
+  "scope": "workout",
+  "info": "Fira Sans below none unit:\"kcal\""
+ },
+ "r170": {
+  "mustNot": [
+   30
+  ],
+  "active": 282,
+  "scope": "day",
+  "info": "Roboto grid none unit:\" cal\""
+ },
+ "r171": {
+  "mustNot": [
+   139
+  ],
+  "plain": 216,
+  "scope": "workout",
+  "info": "Inter grid small unit:\" Cal\""
+ },
+ "r172": {
+  "mustNot": [
+   13469
+  ],
+  "total": 2554,
+  "scope": "day",
+  "info": "Montserrat above small unit:\" cal\""
+ },
+ "r173": {
+  "mustNot": [
+   19616
+  ],
+  "active": 498,
+  "resting": 1435,
+  "scope": "day",
+  "info": "DM Sans cards none unit:\" cal\""
+ },
+ "r174": {
+  "mustNot": [
+   35
+  ],
+  "active": 899,
+  "total": 2784,
+  "resting": 1885,
+  "scope": "day",
+  "info": "Varela Round cards small unit:\" cal\""
+ },
+ "r175": {
+  "mustNot": [
+   9597,
+   15
+  ],
+  "active": 557,
+  "total": 1642,
+  "resting": 1085,
+  "scope": "day",
+  "info": "Inter grid photo unit:\"CAL\""
+ },
+ "r176": {
+  "mustNot": [
+   18275
+  ],
+  "active": 270,
+  "resting": 2166,
+  "scope": "day",
+  "info": "Lato rows small unit:\"\""
+ },
+ "r177": {
+  "mustNot": [
+   29,
+   9576
+  ],
+  "active": 1384,
+  "total": 3399,
+  "scope": "day",
+  "info": "Carlito rows photo unit:\" cal\""
+ },
+ "r178": {
+  "mustNot": [
+   150,
+   585,
+   3342
+  ],
+  "active": 677,
+  "total": 753,
+  "scope": "workout",
+  "info": "Roboto Condensed rows photo unit:\"\""
+ },
+ "r179": {
+  "mustNot": [
+   7,
+   6902
+  ],
+  "active": 1181,
+  "total": 2862,
+  "resting": 1681,
+  "scope": "day",
+  "info": "Carlito grid small unit:\" kcal\""
+ },
+ "r180": {
+  "mustNot": [
+   7296,
+   19
+  ],
+  "active": 1444,
+  "resting": 2173,
+  "scope": "day",
+  "info": "Open Sans rows photo unit:\"CAL\""
+ },
+ "r181": {
+  "mustNot": [
+   6,
+   20790
+  ],
+  "active": 525,
+  "total": 2478,
+  "scope": "day",
+  "info": "Roboto cards small unit:\" cal\""
+ },
+ "r182": {
+  "mustNot": [
+   10890,
+   24
+  ],
+  "active": 774,
+  "scope": "day",
+  "info": "DejaVu Sans rows none unit:\"\""
+ },
+ "r183": {
+  "mustNot": [
+   13
+  ],
+  "active": 678,
+  "resting": 2028,
+  "scope": "day",
+  "info": "Inter below photo unit:\"kcal\""
+ },
+ "r184": {
+  "mustNot": [
+   111
+  ],
+  "active": 824,
+  "total": 982,
+  "scope": "workout",
+  "info": "DM Sans above none unit:\"\""
+ },
+ "r185": {
+  "mustNot": [
+   1418,
+   109
+  ],
+  "active": 1227,
+  "total": 1327,
+  "scope": "workout",
+  "info": "Roboto cards small unit:\" kcal\""
+ },
+ "r186": {
+  "mustNot": [],
+  "active": 1195,
+  "total": 1379,
+  "scope": "workout",
+  "info": "DejaVu Sans rows none unit:\"kcal\""
+ },
+ "r187": {
+  "mustNot": [],
+  "active": 151,
+  "total": 2156,
+  "resting": 2005,
+  "scope": "day",
+  "info": "Fira Sans cards none unit:\" Cal\""
+ },
+ "r188": {
+  "mustNot": [
+   1,
+   19721
+  ],
+  "active": 553,
+  "total": 1858,
+  "resting": 1305,
+  "scope": "day",
+  "info": "Inter cards none unit:\" kcal\""
+ },
+ "r189": {
+  "mustNot": [
+   6822,
+   167,
+   243
+  ],
+  "active": 424,
+  "total": 495,
+  "scope": "workout",
+  "info": "DejaVu Sans below small unit:\" kcal\""
+ },
+ "r190": {
+  "mustNot": [
+   166,
+   27
+  ],
+  "active": 1285,
+  "total": 1379,
+  "scope": "workout",
+  "info": "Barlow Condensed grid none unit:\" Cal\""
+ },
+ "r191": {
+  "mustNot": [
+   568,
+   149
+  ],
+  "active": 1000,
+  "total": 1066,
+  "scope": "workout",
+  "info": "DejaVu Sans below small unit:\" cal\""
+ },
+ "r192": {
+  "mustNot": [
+   2157,
+   263,
+   107
+  ],
+  "active": 690,
+  "total": 782,
+  "scope": "workout",
+  "info": "Open Sans cards small unit:\" kcal\""
+ },
+ "r193": {
+  "mustNot": [
+   7259,
+   21
+  ],
+  "total": 1970,
+  "scope": "day",
+  "info": "DejaVu Sans above none unit:\" Cal\""
+ },
+ "r194": {
+  "mustNot": [
+   7465,
+   23
+  ],
+  "active": 390,
+  "total": 2230,
+  "scope": "day",
+  "info": "Roboto above small unit:\"kcal\""
+ },
+ "r195": {
+  "mustNot": [],
+  "active": 765,
+  "total": 2287,
+  "scope": "day",
+  "info": "Montserrat above none unit:\" cal\""
+ },
+ "r196": {
+  "mustNot": [
+   29,
+   1244
+  ],
+  "active": 1326,
+  "total": 2991,
+  "scope": "day",
+  "info": "Carlito above photo unit:\"kcal\""
+ },
+ "r197": {
+  "mustNot": [
+   7435
+  ],
+  "plain": 859,
+  "scope": "workout",
+  "info": "Roboto Condensed below none unit:\" Cal\""
+ },
+ "r198": {
+  "mustNot": [
+   10,
+   2985
+  ],
+  "active": 1291,
+  "scope": "day",
+  "info": "Nunito grid none unit:\"kcal\""
+ },
+ "r199": {
+  "mustNot": [
+   1733
+  ],
+  "plain": 190,
+  "scope": "workout",
+  "info": "DM Sans rows none unit:\" Cal\""
+ }
+}
