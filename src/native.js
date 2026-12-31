@@ -71,6 +71,9 @@ const web = {
     return { done: true };
   },
   async haptic() { return {}; },
+  // Only the App Store sells anything, so a browser has no prices to show.
+  async tips() { return []; },
+  async tip() { return { result: 'failed' }; },
   async info() { return { version: typeof APP_VERSION === 'string' ? APP_VERSION : '', build: 'web', args: [] }; },
 };
 
@@ -157,5 +160,13 @@ export const native = Object.fromEntries(Object.keys(web).map(name => [name, cal
 // The reading code tells "no internet" by the words, so the phone's OFFLINE code is put into them.
 const getJson = native.getJson;
 native.getJson = args => getJson(args).catch(e => { throw e?.code === 'OFFLINE' ? Object.assign(new Error('offline'), { code: e.code }) : e; });
+
+// A tip that was waiting for approval has gone through. Returns a way to stop listening.
+export function onTipDone(fn) {
+  const p = plugin();
+  if (!p) return globalThis.__nncPhone?.onTipDone?.(fn) || (() => {});
+  const handle = p.addListener?.('tipDone', fn);
+  return () => { Promise.resolve(handle).then(h => h?.remove?.()).catch(() => {}); };
+}
 
 export const haptic = kind => { native.haptic({ kind }).catch(() => {}); };

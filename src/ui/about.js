@@ -25,11 +25,12 @@ export function sourcesPage(ctx) {
 export function privacyPage(ctx) {
   ctx.title('Privacy', { done: 'Done' });
   ctx.body.append(
-    h('p', { class: 'para' }, `${APP_NAME} has no account, no ads, no purchases and no analytics.`),
+    h('p', { class: 'para' }, `${APP_NAME} has no account, no ads and no analytics.`),
     ...part('What stays on your phone', "Your log, weights, saved meals and settings. Screenshots and photos are read on the phone and aren't uploaded or kept in the log. Your phone's own backups may include the app's data."),
     ...part('When it goes online', "Only when you scan or type a barcode, or tap Search brands online. The barcode number or the words you typed are then sent to Open Food Facts. Nothing else about you is sent with them, though any website can see the address your connection comes from. Open Food Facts says it keeps its visit logs, with internet addresses, for up to three years."),
     ...part('Apple Health', 'Only if you connect it. The app reads active and resting energy, workouts and weight, as you allow. It never writes to Health.'),
-    ...part('Backups and spreadsheets', 'A file you save goes only where you send it.'));
+    ...part('Backups and spreadsheets', 'A file you save goes only where you send it.'),
+    ...part('Tips', 'If you leave a tip, Apple handles the payment. We get no name and no payment details.'));
 }
 
 export function licencesPage(ctx) {

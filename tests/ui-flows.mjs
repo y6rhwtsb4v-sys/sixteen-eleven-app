@@ -502,6 +502,42 @@ await journey('a different goal by weekday', { state: state({ '2026-12-29': { fo
   is(await t.day(), '2,000 calories left today', 'cleared');
 });
 
+// ---------- tips, through a pretend store (the prices are made up here and nowhere else) ----------
+const store = tips => `window.__shop = { result: 'done', bought: [], late: null };
+window.__nncPhone = {
+  tips: () => ${tips},
+  tip: ({ id }) => { window.__shop.bought.push(id); return { result: window.__shop.result }; },
+  onTipDone: fn => { window.__shop.late = fn; return () => { window.__shop.late = null; }; },
+};`;
+const three = "['banana', 'coffee', 'burrito'].map((k, i) => ({ id: 'com.tyrellpowe.nononsensecal.tip.' + k, price: ['A$1.49', 'A$4.49', 'A$11.99'][i] }))";
+const openTips = async t => { await t.tap('Settings'); await t.tap(/^Tip sum/, t.sheet()); };
+await journey('tips: prices, cancel, fail, thanks', { state: state(), init: store(three) }, async t => {
+  await openTips(t);
+  is(await t.sheet().innerText(), /A tip unlocks nothing[\s\S]*A coffee\s+A\$4\.49/, 'store prices');
+  const choose = async result => { await t.page.evaluate(r => { window.__shop.result = r; }, result); await t.tap(/A coffee/, t.sheet()); return t.sheet().innerText(); };
+  is(await choose('cancelled'), /A tip unlocks nothing/, 'cancel changes nothing');
+  is(await choose('failed'), /didn't answer\. Nothing was charged/, 'failed');
+  is(await choose('done'), /Thank you\. Really\./, 'thanks');
+  is(await t.page.evaluate(() => window.__shop.bought.at(-1)), 'com.tyrellpowe.nononsensecal.tip.coffee', 'the right product');
+});
+await journey('tips: waiting for approval, then done', { state: state(), init: store(three) }, async t => {
+  await openTips(t);
+  await t.page.evaluate(() => { window.__shop.result = 'pending'; });
+  await t.tap(/A banana/, t.sheet());
+  is(await t.sheet().innerText(), /Waiting for approval\. Thank you already\./, 'pending');
+  await t.page.evaluate(() => window.__shop.late({})); await t.tick();
+  is(await t.sheet().innerText(), /Thank you\. Really\./, 'approved');
+});
+await journey('tips: loading', { state: state(), init: store('new Promise(() => {})') }, async t => {
+  await openTips(t);
+  is(await t.sheet().getByRole('button', { name: /A banana|A coffee|A burrito/ }).count(), 0, 'not tappable');
+  is(await t.sheet().innerText(), /A burrito/, 'rows shown');
+});
+await journey('tips: the store does not answer', { state: state(), init: store('[]') }, async t => {
+  await openTips(t);
+  is(await t.sheet().innerText(), /isn't answering right now/, 'says so');
+});
+
 await browser.close();
 server.close();
 console.log(`\n${passed} checks passed, ${failed.length} journeys failed${failed.length ? ': ' + failed.join('; ') : ''}`);

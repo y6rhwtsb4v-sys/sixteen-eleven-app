@@ -12,6 +12,7 @@ export function month() {
 }
 
 const withDays = () => { const s = month(); s.settings.goalDays = { 0: 2400, 6: 2400 }; return s; };
+const shop = result => `window.__nncPhone = { tips: () => ['banana', 'coffee', 'burrito'].map((k, i) => ({ id: 'com.tyrellpowe.nononsensecal.tip.' + k, price: ['$0.99', '$2.99', '$7.99'][i] })), tip: () => ({ result: '${result}' }) };`;
 const dinner = () => state({ [TODAY]: { foods: [food('Dinner', 'dinner', 1650)], burn: null, workouts: [] } });
 const product = { status: 1, product: { code: '3017620422003', product_name: 'Hazelnut spread', brands: 'Acme', serving_size: '15 g', serving_quantity: 15, nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
 const phone = `window.__nncPhone = { healthAvailable: () => ({ available: true }) };`;
@@ -84,6 +85,9 @@ export const SCREENS = [
   ['goal-by-day', { state: month() }, async t => { await settings(/Daily goal/)(t); await t.sheetBtn(/Different on some days/); }],
   ['goal-by-day-set', { state: withDays() }, async t => { await settings(/Daily goal/)(t); await t.sheetBtn(/Different on some days/); }],
   ['goal-one-day', { state: withDays() }, async t => { await settings(/Daily goal/)(t); await t.sheetBtn(/Different on some days/); await t.sheetBtn(/^Saturday/); }],
+  ['tip', { state: month(), init: shop('done') }, settings(/^Tip sum/)],
+  ['tip-thanks', { state: month(), init: shop('done') }, async t => { await settings(/^Tip sum/)(t); await t.sheetBtn(/A coffee/); }],
+  ['tip-no-store', { state: month() }, settings(/^Tip sum/)],
   ['licences', { state: month() }, settings(/^Licenses/)],
 ];
 

@@ -2,6 +2,7 @@
 import { h, fmt, typedNumber, plural } from './dom.js';
 import { row, bigKey, numberField, choices, textButton } from './parts.js';
 import { openSheet } from './sheet.js';
+import { tipPage } from './tip.js';
 import { sourcesPage, privacyPage, licencesPage } from './about.js';
 import { badNumber } from './edit.js';
 import * as store from '../store.js';
@@ -235,6 +236,7 @@ export function createSettings(app, screens) {
       item('Restore a backup', null, { run: () => file.click() }),
       item('Save as a spreadsheet', null, { run: sheetExport }, 'A CSV file of every day'),
       item('Erase everything', null, erasePage()),
+      item('Tip sum', null, tipPage()),
       item('Where the numbers come from', null, sourcesPage),
       item('Privacy', null, privacyPage),
       item('Licenses', null, licencesPage),
