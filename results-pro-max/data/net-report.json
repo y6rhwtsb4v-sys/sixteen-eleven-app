@@ -1,0 +1,1 @@
+{"ok":{"status":200,"json":{"agent":"EatSum/1.0.0 (official@tyrellpowe.com)","cookie":null}},"again":{"status":200,"json":{"agent":"EatSum/1.0.0 (official@tyrellpowe.com)","cookie":null}},"missing404":{"status":404,"json":{"status":0}},"text":{"json":null,"status":200},"away":{"status":302,"json":null},"secs":12.203,"slow":"TIMEOUT"}

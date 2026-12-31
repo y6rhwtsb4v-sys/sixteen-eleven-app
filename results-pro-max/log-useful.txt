@@ -1,0 +1,78 @@
+** TEST BUILD SUCCEEDED **
+Test Case '-[AppUITests.HealthDenyTests testDontAllow]' passed (57.745 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.745 (57.748) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.745 (57.748) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 57.745 (57.749) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[AppUITests.HealthTests test1_AllowAndNoData]' passed (74.834 seconds).
+Test Case '-[AppUITests.HealthTests test2_WatchAndPhoneAreNotAddedUp]' passed (147.291 seconds).
+Test Case '-[AppUITests.HealthTests test3_OverMidnight]' passed (46.688 seconds).
+Test Case '-[AppUITests.HealthTests test4_WorkoutInsideTheDayTotal]' passed (33.105 seconds).
+Test Case '-[AppUITests.HealthTests test5_Weights]' passed (26.017 seconds).
+Test Case '-[AppUITests.HealthTests test6_RisingTotalAfterComingBack]' passed (28.039 seconds).
+Test Case '-[AppUITests.HealthTests test7_ScreenRefreshesWhenTheAppComesBack]' passed (45.048 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 401.021 (401.029) seconds
+Test Case '-[AppUITests.HomeScreenTests testNameUnderTheIcon]' passed (13.512 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 13.512 (13.513) seconds
+Test Case '-[AppUITests.JourneyTests test01_FirstRunAndGoalKept]' passed (33.781 seconds).
+Test Case '-[AppUITests.JourneyTests test02_TypedNumberNamedNumberAndUndo]' passed (41.261 seconds).
+Test Case '-[AppUITests.JourneyTests test03_FoodFromTheListEditDeleteUndo]' passed (44.285 seconds).
+Test Case '-[AppUITests.JourneyTests test04_ScreenshotToSubtract]' passed (139.160 seconds).
+Test Case '-[AppUITests.JourneyTests test05_ProgressAndSettings]' passed (44.826 seconds).
+Test Case '-[AppUITests.JourneyTests test07_LargeText]' passed (34.247 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 337.561 (337.567) seconds
+Test Case '-[AppUITests.PluginTests test01_LaunchAndInfo]' passed (12.741 seconds).
+Test Case '-[AppUITests.PluginTests test02_SavedState]' passed (23.787 seconds).
+Test Case '-[AppUITests.PluginTests test03_ReadingFixtures]' passed (29.411 seconds).
+Test Case '-[AppUITests.PluginTests test04_Barcodes]' passed (9.969 seconds).
+Test Case '-[AppUITests.PluginTests test05_Classify]' passed (14.209 seconds).
+Test Case '-[AppUITests.PluginTests test06_CameraOnSimulator]' passed (9.716 seconds).
+Test Case '-[AppUITests.PluginTests test07_OnlyOpenFoodFacts]' passed (24.163 seconds).
+Test Case '-[AppUITests.PluginTests test08_FocusOpensKeyboard]' passed (11.743 seconds).
+Test Case '-[AppUITests.PluginTests test09_Share]' passed (22.517 seconds).
+Test Case '-[AppUITests.PluginTests test12_PickABigSidewaysPhoto]' passed (44.881 seconds).
+Test Case '-[AppUITests.PluginTests test13_PickAScreenshotFile]' passed (43.407 seconds).
+Test Case '-[AppUITests.PluginTests test14_ScreenshotFilterAndCancel]' passed (19.826 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 266.369 (266.378) seconds
+Test Case '-[AppUITests.TipsTests test01_List]' passed (11.842 seconds).
+Test Case '-[AppUITests.TipsTests test05_UnknownProduct]' passed (10.304 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 22.146 (22.149) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1040.609 (1040.640) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 1040.609 (1040.643) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[AppUITests.StorePictures test01_DayMorning]' passed (25.759 seconds).
+Test Case '-[AppUITests.StorePictures test02_DayEvening]' passed (16.745 seconds).
+Test Case '-[AppUITests.StorePictures test03_DayWatch]' passed (38.785 seconds).
+Test Case '-[AppUITests.StorePictures test04_AddNumber]' passed (27.331 seconds).
+Test Case '-[AppUITests.StorePictures test05_Meal]' passed (25.735 seconds).
+Test Case '-[AppUITests.StorePictures test06_Label]' passed (90.442 seconds).
+Test Case '-[AppUITests.StorePictures test07_Reading]' passed (42.947 seconds).
+Test Case '-[AppUITests.StorePictures test08_Week]' passed (22.032 seconds).
+Test Case '-[AppUITests.StorePictures test09_Burned]' passed (19.338 seconds).
+Test Case '-[AppUITests.StorePictures test10_FirstRunHealth]' passed (16.179 seconds).
+Test Case '-[AppUITests.StorePictures test11_TipSheet]' passed (28.571 seconds).
+Test Case '-[AppUITests.StorePictures test12_FoodPhoto]' passed (90.052 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 443.916 (443.931) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 443.916 (443.932) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 443.916 (443.933) seconds
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[AppUITests.JourneyTests test06_DarkMode]' passed (35.780 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 35.780 (35.781) seconds
+Test Case '-[AppUITests.PluginTests test15_WebViewFollowsDarkMode]' passed (9.529 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 9.529 (9.530) seconds
+Test Case '-[AppUITests.StoreDarkPictures test01_DayMorning]' passed (15.743 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test02_DayEvening]' passed (18.340 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test03_DayWatch]' passed (20.823 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test04_AddNumber]' passed (25.611 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test05_Meal]' passed (26.380 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test06_Label]' passed (94.078 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test07_Reading]' passed (38.318 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test08_Week]' passed (20.301 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test09_Burned]' passed (18.444 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test10_FirstRunHealth]' passed (15.759 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test11_TipSheet]' passed (20.259 seconds).
+Test Case '-[AppUITests.StoreDarkPictures test12_FoodPhoto]' passed (121.710 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 435.766 (435.777) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 481.075 (481.091) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 481.075 (481.094) seconds
+** TEST EXECUTE SUCCEEDED **

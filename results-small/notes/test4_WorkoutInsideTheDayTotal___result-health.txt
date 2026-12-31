@@ -1,0 +1,1 @@
+RESULT healthSnapshot PASS n=1 {"a":160,"r":1000,"ya":30,"wo":[],"kg":[70.5]}

@@ -1,0 +1,50 @@
+
+added 98 packages in 3s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> no-nonsense-cal@1.0.0 build
+> node tools/build.mjs
+
+▲ [WARNING] Duplicate key "active" in object literal [duplicate-object-key]
+
+    src/ui/app.js:172:99:
+      172 │ ..., total: null, ...day.burn, active: { v: n, src: 'health', edi...
+          ╵                                ~~~~~~
+
+  The original key "active" is here:
+
+    src/ui/app.js:172:44:
+      172 │ ...(key, day => { day.burn = { active: null, resting: null, total...
+          ╵                                ~~~~~~
+
+✔ Adding native Xcode project in ios in 32.07ms
+✔ add in 32.35ms
+✔ Copying web assets from app to ios/App/App/public in 43.57ms
+✔ Creating capacitor.config.json in ios/App/App in 1.72ms
+✔ copy ios in 72.20ms
+✔ Updating iOS plugins in 846.00μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor/keyboard@8.0.7
+       no-nonsense-native@1.0.0
+✔ update ios in 16.40ms
+[success] ios platform added!
+Follow the Developer Workflow guide to get building:
+https://capacitorjs.com/docs/basics/workflow
+project set: 1.0.0 (52), test=1
+✔ Copying web assets from app to ios/App/App/public in 37.18ms
+✔ Creating capacitor.config.json in ios/App/App in 523.67μs
+✔ copy ios in 56.44ms
+✔ Updating iOS plugins in 1.56ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor/keyboard@8.0.7
+       no-nonsense-native@1.0.0
+✔ update ios in 25.47ms
+[info] Sync finished in 0.101s
+iOS project ready: version 1.0.0 (52), test=1

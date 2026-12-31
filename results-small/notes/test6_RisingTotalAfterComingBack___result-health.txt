@@ -1,0 +1,1 @@
+RESULT healthSnapshot PASS n=1 {"a":360,"r":1000,"ya":30,"wo":[["Run",200]],"kg":[70.5,71.2]}

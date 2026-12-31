@@ -1,0 +1,1 @@
+RESULT netLocal PASS status=200 redirect=302 slow=TIMEOUT after 12.7s

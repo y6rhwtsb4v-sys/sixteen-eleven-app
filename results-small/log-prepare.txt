@@ -1,0 +1,50 @@
+
+added 98 packages in 950ms
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> no-nonsense-cal@1.0.0 build
+> node tools/build.mjs
+
+▲ [WARNING] Duplicate key "active" in object literal [duplicate-object-key]
+
+    src/ui/app.js:172:99:
+      172 │ ..., total: null, ...day.burn, active: { v: n, src: 'health', edi...
+          ╵                                ~~~~~~
+
+  The original key "active" is here:
+
+    src/ui/app.js:172:44:
+      172 │ ...(key, day => { day.burn = { active: null, resting: null, total...
+          ╵                                ~~~~~~
+
+✔ Adding native Xcode project in ios in 13.12ms
+✔ add in 13.31ms
+✔ Copying web assets from app to ios/App/App/public in 13.50ms
+✔ Creating capacitor.config.json in ios/App/App in 318.42μs
+✔ copy ios in 20.17ms
+✔ Updating iOS plugins in 672.21μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor/keyboard@8.0.7
+       no-nonsense-native@1.0.0
+✔ update ios in 10.26ms
+[success] ios platform added!
+Follow the Developer Workflow guide to get building:
+https://capacitorjs.com/docs/basics/workflow
+project set: 1.0.0 (52), test=1
+✔ Copying web assets from app to ios/App/App/public in 14.95ms
+✔ Creating capacitor.config.json in ios/App/App in 464.62μs
+✔ copy ios in 21.91ms
+✔ Updating iOS plugins in 572.58μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor/keyboard@8.0.7
+       no-nonsense-native@1.0.0
+✔ update ios in 14.91ms
+[info] Sync finished in 0.045s
+iOS project ready: version 1.0.0 (52), test=1

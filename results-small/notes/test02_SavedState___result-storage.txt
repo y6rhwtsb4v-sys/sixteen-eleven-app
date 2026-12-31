@@ -1,0 +1,1 @@
+RESULT storage PASS protection=NSURLFileProtectionCompleteUntilFirstUserAuthentication excluded=false

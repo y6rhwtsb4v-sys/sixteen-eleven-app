@@ -1,0 +1,1 @@
+RESULT tipList PASS $0.99 $2.99 $4.99

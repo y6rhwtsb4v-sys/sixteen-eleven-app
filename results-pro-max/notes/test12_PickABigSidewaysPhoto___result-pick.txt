@@ -1,0 +1,1 @@
+RESULT pick PASS 2250x3000 jpg lines=2 loaded=true

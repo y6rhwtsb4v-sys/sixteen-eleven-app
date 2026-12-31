@@ -1,0 +1,183 @@
+Optional(Attributes: Application, 0x109a84640, pid: 54880, label: 'Eat Sum'
+Element subtree:
+ →Application, 0x109a84640, pid: 54880, label: 'Eat Sum'
+    Window (Main), 0x109a866c0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x11752a6c0, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x11752a800, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x116ddb5c0, {{-390.0, -844.0}, {1170.0, 2532.0}}
+          WebView, 0x11750bc00, {{0.0, 0.0}, {390.0, 844.0}}
+            WebView, 0x11750b340, {{0.0, 0.0}, {390.0, 844.0}}
+              WebView, 0x11750be80, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x11750ae40, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x11750b840, {{0.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x11750b0c0, {{0.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x11750b200, {{0.0, 0.0}, {390.0, 864.0}}, label: 'Plugin check', Focused
+                        Other, 0x11750b700, {{0.0, 0.0}, {390.0, 213.0}}, label: 'banner', Focused
+                          Other, 0x11750ad00, {{16.0, 55.0}, {358.0, 19.0}}, Focused
+                            StaticText, 0x11750b5c0, {{16.0, 56.0}, {75.0, 17.0}}, label: 'running pick', value: running pick, Focused
+                        Other, 0x11750b980, {{0.0, 213.0}, {390.0, 651.0}}, label: 'main', Focused
+                          Button, 0x11750af80, {{12.0, 225.0}, {132.0, 44.0}}, label: 'tipList', Focused
+                          Button, 0x11750b480, {{151.0, 225.0}, {111.0, 44.0}}, label: 'tipBuy', Focused
+                          Button, 0x11750abc0, {{269.0, 225.0}, {109.0, 44.0}}, label: 'tipBuyAgain', Focused
+                          Button, 0x11750bd40, {{12.0, 277.0}, {132.0, 44.0}}, label: 'tipAsk', Focused
+                          Button, 0x11750bac0, {{151.0, 277.0}, {111.0, 44.0}}, label: 'tipFail', Focused
+                          Button, 0x109b0fc00, {{269.0, 277.0}, {109.0, 44.0}}, label: 'tipUnknown', Focused
+                          Button, 0x109b0e940, {{12.0, 329.0}, {132.0, 44.0}}, label: 'info', Focused
+                          Button, 0x109b0dcc0, {{151.0, 329.0}, {111.0, 44.0}}, label: 'storage', Focused
+                          Button, 0x109b0fac0, {{269.0, 329.0}, {109.0, 44.0}}, label: 'recover', Focused
+                          Button, 0x109b0c280, {{12.0, 381.0}, {132.0, 44.0}}, label: 'saveMarker', Focused
+                          Button, 0x109b0d040, {{151.0, 381.0}, {111.0, 44.0}}, label: 'loadMarker', Focused
+                          Button, 0x109b0e080, {{269.0, 381.0}, {109.0, 44.0}}, label: 'reading', Focused
+                          Button, 0x109b0fd40, {{12.0, 433.0}, {132.0, 44.0}}, label: 'barcodes', Focused
+                          Button, 0x109b0db80, {{151.0, 433.0}, {111.0, 44.0}}, label: 'classify', Focused
+                          Button, 0x109b0cb40, {{269.0, 433.0}, {109.0, 44.0}}, label: 'missingFile', Focused
+                          Button, 0x116da3ac0, {{12.0, 485.0}, {132.0, 44.0}}, label: 'appearance', Focused
+                          Button, 0x116da12c0, {{151.0, 485.0}, {111.0, 44.0}}, label: 'haptic', Focused
+                          Button, 0x116da2bc0, {{269.0, 485.0}, {109.0, 44.0}}, label: 'focus', Focused
+                          Button, 0x116da21c0, {{12.0, 537.0}, {132.0, 44.0}}, label: 'camera', Focused
+                          Button, 0x116da1040, {{151.0, 537.0}, {111.0, 44.0}}, label: 'netRefuses', Focused
+                          Button, 0x116da3480, {{269.0, 537.0}, {109.0, 44.0}}, label: 'netLocal', Focused
+                          Button, 0x116da0640, {{12.0, 589.0}, {132.0, 44.0}}, label: 'share', Focused
+                          Button, 0x116da3980, {{151.0, 589.0}, {111.0, 44.0}}, label: 'healthAsk', Focused
+                          Button, 0x116da0c80, {{269.0, 589.0}, {109.0, 44.0}}, label: 'healthEmpty', Focused
+                          Button, 0x116da2e40, {{12.0, 641.0}, {132.0, 44.0}}, label: 'healthSnapshot', Focused
+                          Button, 0x116de9f40, {{151.0, 641.0}, {111.0, 44.0}}, label: 'pick', Focused
+                          Button, 0x116deb5c0, {{269.0, 641.0}, {109.0, 44.0}}, label: 'pickShots', Focused
+                          Button, 0x116deaa80, {{12.0, 693.0}, {132.0, 44.0}}, label: 'storeMorning', Focused
+                          Button, 0x116dea440, {{151.0, 693.0}, {111.0, 44.0}}, label: 'storeEvening', Focused
+                          Button, 0x116dead00, {{269.0, 693.0}, {109.0, 44.0}}, label: 'storeWatch', Focused
+                          Button, 0x116de8dc0, {{12.0, 745.0}, {132.0, 44.0}}, label: 'storeWeek', Focused
+              Other, 0x116de8a00, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x116de9b80, {{384.0, 50.3}, {3.0, 726.0}}
+              Other, 0x116de88c0, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x116de92c0, {{50.3, 838.0}, {289.3, 3.0}}
+              Other, 0x116de8f00, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x116de9680, {{384.0, 50.3}, {3.0, 726.0}}
+              Other, 0x116deabc0, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x116de8640, {{50.3, 838.0}, {289.3, 3.0}}
+      Other, 0x116de8780, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x116de8c80, {{-390.0, -844.0}, {1170.0, 2532.0}}
+        Other, 0x116dea580, {{0.0, 0.0}, {390.0, 844.0}}
+          Other, 0x116debac0, {{0.0, 0.0}, {390.0, 844.0}}
+            Other, 0x116dea800, {{0.0, 0.0}, {390.0, 844.0}}
+              Other, 0x116dea6c0, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x116deb980, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x116dea300, {{0.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x116de9180, {{0.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x116de97c0, {{0.0, 0.0}, {390.0, 844.0}}
+                        Other, 0x116de9540, {{0.0, 0.0}, {390.0, 844.0}}
+                          Other, 0x116debd40, {{0.0, 57.0}, {390.0, 787.0}}
+                            Image, 0x116debc00, {{-150.0, -93.0}, {690.0, 1087.0}}
+                            Other, 0x116de9900, {{0.0, 57.0}, {390.0, 787.0}}
+                              Other, 0x11752c000, {{0.0, 57.0}, {390.0, 787.0}}
+                                Other, 0x11752c140, {{0.0, 57.0}, {390.0, 787.0}}
+                                  Other, 0x11752c280, {{0.0, 57.0}, {390.0, 787.0}}
+                                    Other, 0x11752c3c0, {{0.0, 57.0}, {390.0, 787.0}}
+                                      Other, 0x11752c500, {{0.0, 57.0}, {390.0, 787.0}}
+                                        Other, 0x11752c640, {{0.0, 57.0}, {390.0, 787.0}}
+                                          Other, 0x11752c780, {{0.0, 57.0}, {390.0, 787.0}}
+                                            Other, 0x11752c8c0, {{0.0, 57.0}, {390.0, 787.0}}
+                                              NavigationBar, 0x11752ca00, {{0.0, 73.0}, {390.0, 62.0}}, identifier: 'Photos'
+                                                Button, 0x11752cb40, {{20.0, 77.0}, {36.0, 36.0}}, identifier: 'Cancel', label: 'Cancel'
+                                                SegmentedControl, 0x11752cc80, {{100.0, 71.0}, {190.0, 48.0}}, label: 'Photos'
+                                                  Button, 0x11752cdc0, {{100.0, 71.0}, {95.0, 48.0}}, label: 'Photos', Selected
+                                                  Button, 0x11752cf00, {{195.0, 71.0}, {95.0, 48.0}}, label: 'Collections'
+                                              Other, 0x11752d040, {{0.0, 57.0}, {390.0, 787.0}}
+                                                Other, 0x11752d180, {{0.0, 57.0}, {390.0, 787.0}}
+                                                  Other, 0x11752d2c0, {{0.0, 57.0}, {390.0, 787.0}}
+                                                    Other, 0x11752d400, {{0.0, 57.0}, {390.0, 787.0}}, label: 'Photos'
+                                                      Other, 0x11752d540, {{0.0, 57.0}, {390.0, 787.0}}
+                                                        ScrollView, 0x11752d680, {{0.0, 57.0}, {390.0, 787.0}}, identifier: 'photosView_content_scroll_view'
+                                                          Other, 0x11752d7c0, {{0.0, -532.0}, {390.0, 1467.0}}, identifier: 'photos_layout'
+                                                            Other, 0x11752d900, {{0.0, -532.0}, {390.0, 162.0}}
+                                                            Other, 0x11752da40, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'photos_sectioned_layout'
+                                                              Other, 0x11752db80, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'PXAssetsSectionLayout-Group'
+                                                                Other, 0x11752dcc0, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'PXZoomablePhotosLayout-Group'
+                                                                  Other, 0x11752de00, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'PXGZoomLayout-Group'
+                                                                    Other, 0x11752df40, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'PXGDecoratingLayout-Group'
+                                                                      Other, 0x11752e080, {{0.0, -370.0}, {390.0, 1305.0}}, identifier: 'PXGGridLayout-Group', label: 'Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Photo, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, December 31, 11:25 AM, Screenshot, May 20, 2025, 12:00 PM, Photo, March 15, 2025, 12:00 PM, Photo, March 30, 2018, 7:14 PM, Photo, August 08, 2012, 9:55 PM, Photo, August 08, 2012, 9:29 PM, Photo, August 08, 2012, 6:52 PM, Photo, March 13, 2011, 12:17 AM, Photo, October 09, 2009, 9:09 PM'
+                                                                        Image, 0x11752e1c0, {{0.0, 22.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752e300, {{130.6, 22.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752e440, {{261.1, 22.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752e580, {{0.0, 152.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, December 31, 11:25 AM'
+                                                                        Image, 0x11752e6c0, {{130.6, 152.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752e800, {{261.1, 152.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752e940, {{0.0, 283.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752ea80, {{130.6, 283.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752ebc0, {{261.1, 283.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752ed00, {{0.0, 414.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752ee40, {{130.6, 414.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, December 31, 11:25 AM'
+                                                                        Image, 0x11752ef80, {{261.1, 414.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Screenshot, May 20, 2025, 12:00 PM'
+                                                                        Image, 0x11752f0c0, {{0.0, 544.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, March 15, 2025, 12:00 PM'
+                                                                        Image, 0x11752f200, {{130.6, 544.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, March 30, 2018, 7:14 PM'
+                                                                        Image, 0x11752f340, {{261.1, 544.7}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, August 08, 2012, 9:55 PM'
+                                                                        Image, 0x11752f480, {{0.0, 675.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, August 08, 2012, 9:29 PM'
+                                                                        Image, 0x11752f5c0, {{130.6, 675.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, August 08, 2012, 6:52 PM'
+                                                                        Image, 0x11752f700, {{261.1, 675.3}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, March 13, 2011, 12:17 AM'
+                                                                        Image, 0x11752f840, {{0.0, 806.0}, {128.9, 129.0}}, identifier: 'PXGGridLayout-Info', label: 'Photo, October 09, 2009, 9:09 PM'
+                                                            Other, 0x11752f980, {{0.0, 57.0}, {390.0, 787.0}}
+                                                            Other, 0x11752fac0, {{0.0, 57.0}, {390.0, 787.0}}
+                                                            Other, 0x11752fc00, {{0.0, 57.0}, {390.0, 787.0}}
+                                                              Other, 0x11752fd40, {{0.0, 57.0}, {390.0, 126.8}}
+                                                                Image, 0x11752fe80, {{-120.0, -65.0}, {630.0, 244.0}}, identifier: 'AdditionalDimmingOverlay'
+                                                                Other, 0x117534000, {{0.0, 57.0}, {390.0, 126.8}}
+                                                                  Other, 0x117534140, {{0.0, 57.0}, {390.0, 126.8}}
+                                                                Other, 0x117534280, {{0.0, 57.0}, {390.0, 126.8}}
+                                                                  Other, 0x1175343c0, {{0.0, 57.0}, {390.0, 126.8}}
+                                                                  Other, 0x117534500, {{0.0, 57.0}, {390.0, 126.8}}
+                                                              Other, 0x117534640, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                Image, 0x117534780, {{-120.0, 708.0}, {630.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                                                                Other, 0x1175348c0, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                  Other, 0x117534a00, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                Other, 0x117534b40, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                  Other, 0x117534c80, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                Other, 0x117534dc0, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                  Other, 0x117534f00, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                  Other, 0x117535040, {{0.0, 703.2}, {390.0, 140.8}}
+                                                                Other, 0x117535180, {{0.0, 768.0}, {390.0, 76.0}}
+                                                            Other, 0x1175352c0, {{357.0, 135.0}, {30.0, 623.0}}, label: 'Vertical scroll bar, 3 pages', value: 79%
+                                                              Other, 0x117535400, {{384.0, 390.3}, {3.0, 297.7}}
+                                                            Other, 0x117535540, {{41.3, 725.0}, {307.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                              Other, 0x117535680, {{44.3, 752.0}, {301.0, 3.0}}
+                                                          Other, 0x1175357c0, {{357.0, 135.0}, {30.0, 623.0}}, label: 'Vertical scroll bar, 3 pages', value: 79%
+                                                            Other, 0x117535900, {{384.0, 390.3}, {3.0, 297.7}}
+                                                          Other, 0x117535a40, {{41.3, 725.0}, {307.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                            Other, 0x117535b80, {{44.3, 752.0}, {301.0, 3.0}}
+                                              Other, 0x117535cc0, {{0.0, 57.0}, {390.0, 787.0}}
+                                                Other, 0x117535e00, {{0.0, 57.0}, {390.0, 787.0}}
+                                                  Toolbar, 0x117535f40, {{0.0, 758.0}, {390.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                                                    Other, 0x117536080, {{28.0, 768.0}, {334.0, 48.0}}
+                                                      Other, 0x1175361c0, {{28.0, 768.0}, {334.0, 48.0}}
+                                                        Other, 0x117536300, {{28.0, 768.0}, {0.0, 0.0}}
+                                                          Other, 0x117536440, {{28.0, 768.0}, {48.0, 48.0}}
+                                                            Other, 0x117536580, {{28.0, 768.0}, {48.0, 48.0}}
+                                                              Other, 0x1175366c0, {{33.0, 773.0}, {38.0, 38.0}}
+                                                                Other, 0x117536800, {{33.0, 773.0}, {38.0, 38.0}}
+                                                                  Button, 0x117536940, {{33.0, 773.0}, {38.0, 38.0}}, identifier: 'Sort and Filter', label: 'Sort and Filter'
+                                                          Other, 0x117536a80, {{314.0, 768.0}, {48.0, 48.0}}
+                                                            Other, 0x117536bc0, {{314.0, 768.0}, {48.0, 48.0}}
+                                                              Other, 0x117536d00, {{319.0, 773.0}, {38.0, 38.0}}
+                                                                Other, 0x117536e40, {{319.0, 773.0}, {38.0, 38.0}}
+                                                                  Button, 0x117536f80, {{319.0, 773.0}, {38.0, 38.0}}, label: 'Search'
+                                                      Other, 0x1175370c0, {{28.0, 768.0}, {334.0, 48.0}}
+                                                        Other, 0x117537200, {{28.0, 768.0}, {0.0, 0.0}}
+                                                          Other, 0x117537340, {{109.7, 768.0}, {171.0, 48.0}}
+                                                            Other, 0x117537480, {{109.7, 768.0}, {171.0, 48.0}}
+                                                              Other, 0x1175375c0, {{114.7, 783.0}, {161.0, 18.0}}
+                                                                Other, 0x117537700, {{114.7, 783.0}, {161.0, 18.0}}
+                                                                  Other, 0x117537840, {{114.7, 783.0}, {161.0, 18.0}}
+                                                                    Other, 0x117537980, {{114.7, 783.0}, {161.0, 18.0}}
+                                                                      StaticText, 0x117537ac0, {{114.7, 783.0}, {161.0, 18.0}}, label: ' Location Is Included'
+                                        Other, 0x117537c00, {{0.0, 57.0}, {390.0, 787.0}}
+                                          Other, 0x117537d40, {{0.0, 57.0}, {390.0, 787.0}}
+    Window, 0x117537e80, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x11753c000, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x11753c140, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x109a84640, pid: 54880, label: 'Eat Sum'
+Query chain:
+ →Find: Target Application 'com.tyrellpowe.nononsensecal'
+  Output: {
+    Application, 0x11753c280, pid: 54880, label: 'Eat Sum'
+  }
+)

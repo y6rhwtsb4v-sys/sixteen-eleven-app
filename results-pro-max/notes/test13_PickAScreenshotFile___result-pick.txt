@@ -1,0 +1,1 @@
+RESULT pick PASS 1170x2532 png lines=2 loaded=true

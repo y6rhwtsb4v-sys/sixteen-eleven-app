@@ -1,0 +1,42 @@
+Optional(Attributes: Application, 0x109b10140, pid: 23933, label: 'Eat Sum'
+Element subtree:
+ →Application, 0x109b10140, pid: 23933, label: 'Eat Sum'
+    Window (Main), 0x109b10280, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x109b103c0, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x109b10500, {{0.0, 0.0}, {390.0, 844.0}}
+          WebView, 0x109b10640, {{0.0, 0.0}, {390.0, 844.0}}
+            WebView, 0x109b10780, {{0.0, 0.0}, {390.0, 844.0}}
+              WebView, 0x109b108c0, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x109b10a00, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x109b10b40, {{0.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x109b10c80, {{0.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x109b10dc0, {{0.0, 0.0}, {390.0, 844.0}}, label: 'Eat Sum'
+                        Other, 0x109b10f00, {{0.0, 0.0}, {390.0, 844.0}}, label: 'What did you burn?, web dialog'
+                          Other, 0x109b11040, {{0.0, 53.0}, {390.0, 791.0}}, Focused
+                            Other, 0x109b11180, {{18.0, 76.0}, {290.0, 30.0}}, label: 'What did you burn?', value: 2, Focused
+                              StaticText, 0x109b112c0, {{18.0, 76.0}, {194.0, 29.0}}, label: 'What did you burn?', value: What did you burn?, Focused
+                            Button, 0x109b11400, {{317.0, 69.0}, {55.0, 44.0}}, label: 'Cancel', Focused
+                            Button, 0x109b11540, {{18.0, 121.0}, {354.0, 57.0}}, label: 'Apple Watch and Health Active today, read at 11:32 AM 400', Focused
+                            Button, 0x109b11680, {{18.0, 179.0}, {354.0, 57.0}}, label: 'Type a number', Focused
+                            Other, 0x109b117c0, {{18.0, 247.0}, {354.0, 40.0}}, Focused
+                              StaticText, 0x109b11900, {{18.0, 247.0}, {318.0, 39.0}}, label: 'Screenshots are read on this iPhone and never leave it.', value: Screenshots are re..., Focused
+                            Button, 0x109b11a40, {{0.0, 746.0}, {390.0, 98.0}}, label: 'Pick a screenshot', Focused
+              Other, 0x109b11b80, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                Other, 0x109b11cc0, {{384.0, 50.3}, {3.0, 743.3}}
+              Other, 0x109b11e00, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x109b11f40, {{50.3, 838.0}, {289.3, 3.0}}
+              Other, 0x109b12080, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                Other, 0x109b121c0, {{384.0, 50.3}, {3.0, 743.3}}
+              Other, 0x109b12300, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x109b12440, {{50.3, 838.0}, {289.3, 3.0}}
+    Window, 0x109b12580, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x109b126c0, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x109b12800, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x109b10140, pid: 23933, label: 'Eat Sum'
+Query chain:
+ →Find: Target Application 'com.tyrellpowe.nononsensecal'
+  Output: {
+    Application, 0x109b12940, pid: 23933, label: 'Eat Sum'
+  }
+)

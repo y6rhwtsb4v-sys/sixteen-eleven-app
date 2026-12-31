@@ -1,0 +1,186 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "5BE88E82-DDE6-4997-8300-42700B0FD914",
+      "deviceName" : "iPhone 17 Pro Max",
+      "modelName" : "iPhone 17 Pro Max",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "35s",
+                  "durationInSeconds" : 35.77950310707092,
+                  "name" : "test06_DarkMode()",
+                  "nodeIdentifier" : "JourneyTests/test06_DarkMode()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test06_DarkMode",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "JourneyTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "9s",
+                  "durationInSeconds" : 9.529116988182068,
+                  "name" : "test15_WebViewFollowsDarkMode()",
+                  "nodeIdentifier" : "PluginTests/test15_WebViewFollowsDarkMode()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test15_WebViewFollowsDarkMode",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PluginTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "15s",
+                  "durationInSeconds" : 15.742641925811768,
+                  "name" : "test01_DayMorning()",
+                  "nodeIdentifier" : "StoreDarkPictures/test01_DayMorning()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test01_DayMorning",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "18s",
+                  "durationInSeconds" : 18.340282082557678,
+                  "name" : "test02_DayEvening()",
+                  "nodeIdentifier" : "StoreDarkPictures/test02_DayEvening()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test02_DayEvening",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "20s",
+                  "durationInSeconds" : 20.822713017463684,
+                  "name" : "test03_DayWatch()",
+                  "nodeIdentifier" : "StoreDarkPictures/test03_DayWatch()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test03_DayWatch",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "25s",
+                  "durationInSeconds" : 25.611307978630066,
+                  "name" : "test04_AddNumber()",
+                  "nodeIdentifier" : "StoreDarkPictures/test04_AddNumber()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test04_AddNumber",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "26s",
+                  "durationInSeconds" : 26.380234956741333,
+                  "name" : "test05_Meal()",
+                  "nodeIdentifier" : "StoreDarkPictures/test05_Meal()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test05_Meal",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1m 34s",
+                  "durationInSeconds" : 94.0781899690628,
+                  "name" : "test06_Label()",
+                  "nodeIdentifier" : "StoreDarkPictures/test06_Label()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test06_Label",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "38s",
+                  "durationInSeconds" : 38.31760096549988,
+                  "name" : "test07_Reading()",
+                  "nodeIdentifier" : "StoreDarkPictures/test07_Reading()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test07_Reading",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "20s",
+                  "durationInSeconds" : 20.30117404460907,
+                  "name" : "test08_Week()",
+                  "nodeIdentifier" : "StoreDarkPictures/test08_Week()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test08_Week",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "18s",
+                  "durationInSeconds" : 18.4443519115448,
+                  "name" : "test09_Burned()",
+                  "nodeIdentifier" : "StoreDarkPictures/test09_Burned()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test09_Burned",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "15s",
+                  "durationInSeconds" : 15.758557915687561,
+                  "name" : "test10_FirstRunHealth()",
+                  "nodeIdentifier" : "StoreDarkPictures/test10_FirstRunHealth()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test10_FirstRunHealth",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "20s",
+                  "durationInSeconds" : 20.25889003276825,
+                  "name" : "test11_TipSheet()",
+                  "nodeIdentifier" : "StoreDarkPictures/test11_TipSheet()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test11_TipSheet",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "2m 1s",
+                  "durationInSeconds" : 121.7104389667511,
+                  "name" : "test12_FoodPhoto()",
+                  "nodeIdentifier" : "StoreDarkPictures/test12_FoodPhoto()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures/test12_FoodPhoto",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "StoreDarkPictures",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/StoreDarkPictures",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "AppUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "App",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

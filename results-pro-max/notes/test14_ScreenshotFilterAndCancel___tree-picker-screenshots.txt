@@ -1,0 +1,157 @@
+Optional(Attributes: Application, 0x11404c500, pid: 60596, label: 'Eat Sum'
+Element subtree:
+ →Application, 0x11404c500, pid: 60596, label: 'Eat Sum'
+    Window (Main), 0x11404f480, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11404ef80, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11404f340, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11404ea80, {{-440.0, -956.0}, {1320.0, 2868.0}}
+          WebView, 0x11404cc80, {{0.0, 0.0}, {440.0, 956.0}}
+            WebView, 0x11404c280, {{0.0, 0.0}, {440.0, 956.0}}
+              WebView, 0x11404e940, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x11404c780, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x11404f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x11404d2c0, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x11404df40, {{0.0, 0.0}, {440.0, 976.0}}, label: 'Plugin check', Focused
+                        Other, 0x11404de00, {{0.0, 0.0}, {440.0, 228.0}}, label: 'banner', Focused
+                          Other, 0x11404e300, {{16.0, 70.0}, {408.0, 19.0}}, Focused
+                            StaticText, 0x11404e800, {{16.0, 71.0}, {110.0, 17.0}}, label: 'running pickShots', value: running pickShots, Focused
+                        Other, 0x11404db80, {{0.0, 228.0}, {440.0, 748.0}}, label: 'main', Focused
+                          Button, 0x11404e440, {{12.0, 240.0}, {134.0, 44.0}}, label: 'tipList', Focused
+                          Button, 0x11404fe80, {{153.0, 240.0}, {134.0, 44.0}}, label: 'tipBuy', Focused
+                          Button, 0x11404e1c0, {{294.0, 240.0}, {134.0, 44.0}}, label: 'tipBuyAgain', Focused
+                          Button, 0x11404fd40, {{12.0, 292.0}, {134.0, 44.0}}, label: 'tipAsk', Focused
+                          Button, 0x11404d680, {{153.0, 292.0}, {134.0, 44.0}}, label: 'tipFail', Focused
+                          Button, 0x11404c3c0, {{294.0, 292.0}, {134.0, 44.0}}, label: 'tipUnknown', Focused
+                          Button, 0x11404da40, {{12.0, 344.0}, {134.0, 44.0}}, label: 'info', Focused
+                          Button, 0x11404e080, {{153.0, 344.0}, {134.0, 44.0}}, label: 'storage', Focused
+                          Button, 0x11404cdc0, {{294.0, 344.0}, {134.0, 44.0}}, label: 'recover', Focused
+                          Button, 0x11404dcc0, {{12.0, 396.0}, {134.0, 44.0}}, label: 'saveMarker', Focused
+                          Button, 0x11404ee40, {{153.0, 396.0}, {134.0, 44.0}}, label: 'loadMarker', Focused
+                          Button, 0x11404d400, {{294.0, 396.0}, {134.0, 44.0}}, label: 'reading', Focused
+                          Button, 0x11404c000, {{12.0, 448.0}, {134.0, 44.0}}, label: 'barcodes', Focused
+                          Button, 0x11404e6c0, {{153.0, 448.0}, {134.0, 44.0}}, label: 'classify', Focused
+                          Button, 0x108153d40, {{294.0, 448.0}, {134.0, 44.0}}, label: 'missingFile', Focused
+                          Button, 0x1081535c0, {{12.0, 500.0}, {134.0, 44.0}}, label: 'appearance', Focused
+                          Button, 0x113c01a40, {{153.0, 500.0}, {134.0, 44.0}}, label: 'haptic', Focused
+                          Button, 0x113c00000, {{294.0, 500.0}, {134.0, 44.0}}, label: 'focus', Focused
+                          Button, 0x113c00dc0, {{12.0, 552.0}, {134.0, 44.0}}, label: 'camera', Focused
+                          Button, 0x114070c80, {{153.0, 552.0}, {134.0, 44.0}}, label: 'netRefuses', Focused
+                          Button, 0x1083f2e40, {{294.0, 552.0}, {134.0, 44.0}}, label: 'netLocal', Focused
+                          Button, 0x1083f12c0, {{12.0, 604.0}, {134.0, 44.0}}, label: 'share', Focused
+                          Button, 0x11531f200, {{153.0, 604.0}, {134.0, 44.0}}, label: 'healthAsk', Focused
+                          Button, 0x11531f5c0, {{294.0, 604.0}, {134.0, 44.0}}, label: 'healthEmpty', Focused
+                          Button, 0x11531f840, {{12.0, 656.0}, {134.0, 44.0}}, label: 'healthSnapshot', Focused
+                          Button, 0x11531fac0, {{153.0, 656.0}, {134.0, 44.0}}, label: 'pick', Focused
+                          Button, 0x11531fc00, {{294.0, 656.0}, {134.0, 44.0}}, label: 'pickShots', Focused
+                          Button, 0x11531f0c0, {{12.0, 708.0}, {134.0, 44.0}}, label: 'storeMorning', Focused
+                          Button, 0x11531ee40, {{153.0, 708.0}, {134.0, 44.0}}, label: 'storeEvening', Focused
+                          Button, 0x11531ed00, {{294.0, 708.0}, {134.0, 44.0}}, label: 'storeWatch', Focused
+                          Button, 0x11531ef80, {{12.0, 760.0}, {134.0, 44.0}}, label: 'storeWeek', Focused
+              Other, 0x11531f980, {{407.0, 62.0}, {30.0, 832.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x11531f340, {{434.0, 65.0}, {3.0, 809.0}}
+              Other, 0x11531ea80, {{62.0, 923.0}, {316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x11531ebc0, {{65.0, 950.0}, {310.0, 3.0}}
+              Other, 0x11531fd40, {{407.0, 62.0}, {30.0, 832.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x11531f480, {{434.0, 65.0}, {3.0, 809.0}}
+              Other, 0x11531fe80, {{62.0, 923.0}, {316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x11531f700, {{65.0, 950.0}, {310.0, 3.0}}
+      Other, 0x1083db980, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x1083d9400, {{-440.0, -956.0}, {1320.0, 2868.0}}
+        Other, 0x1083d8780, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x1083da800, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x1083db700, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x1083dae40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x1083d8a00, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x1083d8c80, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x1083db480, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x1083d9a40, {{0.0, 0.0}, {440.0, 956.0}}
+                        Other, 0x113c07e80, {{0.0, 0.0}, {440.0, 956.0}}
+                          Other, 0x113c070c0, {{0.0, 72.0}, {440.0, 884.0}}
+                            Image, 0x113c07840, {{-150.0, -78.0}, {740.0, 1184.0}}
+                            Other, 0x113c06940, {{0.0, 72.0}, {440.0, 884.0}}
+                              Other, 0x113c06e40, {{0.0, 72.0}, {440.0, 884.0}}
+                                Other, 0x113c07700, {{0.0, 72.0}, {440.0, 884.0}}
+                                  Other, 0x113c07480, {{0.0, 72.0}, {440.0, 884.0}}
+                                    Other, 0x113c06a80, {{0.0, 72.0}, {440.0, 884.0}}
+                                      Other, 0x113c06d00, {{0.0, 72.0}, {440.0, 884.0}}
+                                        Other, 0x113c06800, {{0.0, 72.0}, {440.0, 884.0}}
+                                          Other, 0x113c06f80, {{0.0, 72.0}, {440.0, 884.0}}
+                                            Other, 0x113c07c00, {{0.0, 72.0}, {440.0, 884.0}}
+                                              NavigationBar, 0x113c075c0, {{0.0, 92.0}, {440.0, 62.0}}, identifier: 'Screenshots'
+                                                Button, 0x113c07ac0, {{24.0, 96.0}, {36.0, 36.0}}, identifier: 'Cancel', label: 'Cancel'
+                                                StaticText, 0x113c07980, {{170.0, 103.7}, {100.0, 20.7}}, label: 'Screenshots'
+                                              Other, 0x113c07340, {{0.0, 72.0}, {440.0, 884.0}}
+                                                Other, 0x11404b5c0, {{0.0, 72.0}, {440.0, 884.0}}
+                                                  Other, 0x11404b700, {{0.0, 72.0}, {440.0, 884.0}}
+                                                    Other, 0x11404a300, {{0.0, 72.0}, {440.0, 884.0}}, label: 'Screenshots'
+                                                      Other, 0x11404be80, {{0.0, 72.0}, {440.0, 884.0}}
+                                                        ScrollView, 0x11404a940, {{0.0, 72.0}, {440.0, 884.0}}, identifier: 'photosView_content_scroll_view'
+                                                          Other, 0x11404ad00, {{0.0, 154.0}, {440.0, 287.7}}, identifier: 'photos_layout'
+                                                            Other, 0x11404bd40, {{0.0, 72.0}, {440.0, 884.0}}
+                                                            Other, 0x114049f40, {{0.0, 72.0}, {440.0, 884.0}}
+                                                            Other, 0x11404b480, {{0.0, 72.0}, {440.0, 884.0}}
+                                                            Other, 0x11404af80, {{0.0, 154.0}, {440.0, 142.0}}, identifier: 'PXGSingleViewLayout-Group'
+                                                              Other, 0x11404a080, {{0.0, 154.0}, {440.0, 142.0}}, identifier: 'PXGSingleViewContainerView_AX', label: 'Private Access to Photos, Your photo library is shown here, but “Eat Sum” can only access the items you select.'
+                                                                Image, 0x114049e00, {{32.0, 164.0}, {38.0, 38.0}}, identifier: 'PickerOnboardingHeaderViewIcon'
+                                                                Button, 0x11404abc0, {{388.0, 162.0}, {30.0, 22.0}}, label: 'Close'
+                                                                Button, 0x11404b980, {{82.0, 251.7}, {99.7, 20.3}}, label: 'Learn More…'
+                                                                  StaticText, 0x11404a440, {{82.0, 251.7}, {99.7, 20.3}}, label: 'Learn More…'
+                                                            Other, 0x11404a1c0, {{0.0, 154.0}, {440.0, 142.0}}, label: 'Private Access to Photos, Your photo library is shown here, but “Eat Sum” can only access the items you select.'
+                                                              Image, 0x11404bc00, {{32.0, 164.0}, {38.0, 38.0}}, identifier: 'PickerOnboardingHeaderViewIcon'
+                                                              Button, 0x11404b840, {{388.0, 162.0}, {30.0, 22.0}}, label: 'Close'
+                                                              Button, 0x11404b0c0, {{82.0, 251.7}, {99.7, 20.3}}, label: 'Learn More…'
+                                                                StaticText, 0x11404a6c0, {{82.0, 251.7}, {99.7, 20.3}}, label: 'Learn More…'
+                                                            Other, 0x11404ae40, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'photos_sectioned_layout'
+                                                              Other, 0x11404b340, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'PXAssetsSectionLayout-Group'
+                                                                Other, 0x11404aa80, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'PXZoomablePhotosLayout-Group'
+                                                                  Other, 0x11404a800, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'PXGZoomLayout-Group'
+                                                                    Other, 0x11404b200, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'PXGDecoratingLayout-Group'
+                                                                      Other, 0x114050640, {{0.0, 296.0}, {440.0, 145.7}}, identifier: 'PXGGridLayout-Group', label: 'Photo, May 20, 2025, 12:00 PM'
+                                                                        Image, 0x114050500, {{-0.0, 296.0}, {145.6, 145.7}}, identifier: 'PXGGridLayout-Info', label: 'Photo, May 20, 2025, 12:00 PM'
+                                                                  Other, 0x114053d40, {{0.0, 296.0}, {440.0, 0.0}}, identifier: 'PXZoomableInlineHeadersLayout-Group'
+                                                            Other, 0x114053700, {{407.0, 154.0}, {30.0, 716.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                              Other, 0x114050b40, {{434.0, 585.3}, {3.0, 281.7}}
+                                                            Other, 0x114053c00, {{56.0, 837.0}, {328.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                              Other, 0x114053200, {{59.0, 864.0}, {322.0, 3.0}}
+                                                          Other, 0x114052f80, {{407.0, 154.0}, {30.0, 716.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                                            Other, 0x114053ac0, {{434.0, 585.3}, {3.0, 281.7}}
+                                                          Other, 0x114050c80, {{56.0, 837.0}, {328.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                                            Other, 0x114053e80, {{59.0, 864.0}, {322.0, 3.0}}
+                                              Other, 0x114053980, {{0.0, 72.0}, {440.0, 884.0}}
+                                                Other, 0x1140535c0, {{0.0, 72.0}, {440.0, 884.0}}
+                                                  Toolbar, 0x1140508c0, {{0.0, 870.0}, {440.0, 86.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                                                    Other, 0x114053480, {{28.0, 880.0}, {384.0, 48.0}}
+                                                      Other, 0x114053340, {{28.0, 880.0}, {384.0, 48.0}}
+                                                        Other, 0x1140503c0, {{28.0, 880.0}, {0.0, 0.0}}
+                                                          Other, 0x114050dc0, {{28.0, 880.0}, {48.0, 48.0}}
+                                                            Other, 0x114050a00, {{28.0, 880.0}, {48.0, 48.0}}
+                                                              Other, 0x113c47d40, {{33.0, 885.0}, {38.0, 38.0}}
+                                                                Other, 0x113c45b80, {{33.0, 885.0}, {38.0, 38.0}}
+                                                                  Button, 0x113c47e80, {{33.0, 885.0}, {38.0, 38.0}}, identifier: 'Sort and Filter', label: 'Sort and Filter'
+                                                          Other, 0x113c45540, {{364.0, 880.0}, {48.0, 48.0}}
+                                                            Other, 0x113c46f80, {{364.0, 880.0}, {48.0, 48.0}}
+                                                              Other, 0x113c45cc0, {{369.0, 885.0}, {38.0, 38.0}}
+                                                                Other, 0x113c44f00, {{369.0, 885.0}, {38.0, 38.0}}
+                                                                  Button, 0x113c46800, {{369.0, 885.0}, {38.0, 38.0}}, label: 'Search'
+                                                      Other, 0x113c45400, {{28.0, 880.0}, {384.0, 48.0}}
+                                                        Other, 0x113c475c0, {{28.0, 880.0}, {0.0, 0.0}}
+                                                          Other, 0x113c46300, {{134.7, 880.0}, {171.0, 48.0}}
+                                                            Other, 0x113c47840, {{134.7, 880.0}, {171.0, 48.0}}
+                                                              Other, 0x113c47480, {{139.7, 895.0}, {161.0, 18.0}}
+                                                                Other, 0x113c457c0, {{139.7, 895.0}, {161.0, 18.0}}
+                                                                  Other, 0x113c45f40, {{139.7, 895.0}, {161.0, 18.0}}
+                                                                    Other, 0x113c45680, {{139.7, 895.0}, {161.0, 18.0}}
+                                                                      StaticText, 0x113c47340, {{139.7, 895.0}, {161.0, 18.0}}, label: ' Location Is Included'
+                                        Other, 0x113c46e40, {{0.0, 72.0}, {440.0, 884.0}}
+                                          Other, 0x113c46080, {{0.0, 72.0}, {440.0, 884.0}}
+    Window, 0x113c47980, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113c47ac0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113c452c0, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x11404c500, pid: 60596, label: 'Eat Sum'
+Query chain:
+ →Find: Target Application 'com.tyrellpowe.nononsensecal'
+  Output: {
+    Application, 0x113c46580, pid: 60596, label: 'Eat Sum'
+  }
+)

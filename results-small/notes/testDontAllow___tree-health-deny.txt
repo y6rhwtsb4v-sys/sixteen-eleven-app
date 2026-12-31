@@ -1,0 +1,66 @@
+Attributes: Application, 0x104e2b200, pid: 8283, label: 'Eat Sum'
+Element subtree:
+ →Application, 0x104e2b200, pid: 8283, label: 'Eat Sum'
+    Window (Main), 0x104e2b0c0, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x104e2af80, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x104e2ae40, {{0.0, 0.0}, {390.0, 844.0}}
+          WebView, 0x104e2be80, {{0.0, 0.0}, {390.0, 844.0}}
+            WebView, 0x104e2b340, {{0.0, 0.0}, {390.0, 844.0}}
+              WebView, 0x104e2b480, {{0.0, 0.0}, {390.0, 844.0}}
+                Other, 0x104e2b980, {{0.0, 0.0}, {390.0, 844.0}}
+                  Other, 0x104e2bac0, {{0.0, 0.0}, {390.0, 844.0}}
+                    Other, 0x104e2bc00, {{0.0, 0.0}, {390.0, 844.0}}
+                      Other, 0x104e2b5c0, {{0.0, 0.0}, {390.0, 864.0}}, label: 'Plugin check', Focused
+                        Other, 0x104e2b840, {{0.0, 0.0}, {390.0, 213.0}}, label: 'banner', Focused
+                          Other, 0x115450000, {{16.0, 55.0}, {358.0, 19.0}}, Focused
+                            StaticText, 0x115450140, {{16.0, 56.0}, {188.0, 17.0}}, label: 'RESULT netRefuses PASS 11/11', value: RESULT netRefuses ..., Focused
+                        Other, 0x115450280, {{0.0, 213.0}, {390.0, 651.0}}, label: 'main', Focused
+                          Button, 0x1154503c0, {{12.0, 225.0}, {132.0, 44.0}}, label: 'tipList', Focused
+                          Button, 0x115450500, {{151.0, 225.0}, {111.0, 44.0}}, label: 'tipBuy', Focused
+                          Button, 0x115450640, {{269.0, 225.0}, {109.0, 44.0}}, label: 'tipBuyAgain', Focused
+                          Button, 0x115450780, {{12.0, 277.0}, {132.0, 44.0}}, label: 'tipAsk', Focused
+                          Button, 0x1154508c0, {{151.0, 277.0}, {111.0, 44.0}}, label: 'tipFail', Focused
+                          Button, 0x115450a00, {{269.0, 277.0}, {109.0, 44.0}}, label: 'tipUnknown', Focused
+                          Button, 0x115450b40, {{12.0, 329.0}, {132.0, 44.0}}, label: 'info', Focused
+                          Button, 0x115450c80, {{151.0, 329.0}, {111.0, 44.0}}, label: 'storage', Focused
+                          Button, 0x115450dc0, {{269.0, 329.0}, {109.0, 44.0}}, label: 'recover', Focused
+                          Button, 0x115450f00, {{12.0, 381.0}, {132.0, 44.0}}, label: 'saveMarker', Focused
+                          Button, 0x115451040, {{151.0, 381.0}, {111.0, 44.0}}, label: 'loadMarker', Focused
+                          Button, 0x115451180, {{269.0, 381.0}, {109.0, 44.0}}, label: 'reading', Focused
+                          Button, 0x1154512c0, {{12.0, 433.0}, {132.0, 44.0}}, label: 'barcodes', Focused
+                          Button, 0x115451400, {{151.0, 433.0}, {111.0, 44.0}}, label: 'classify', Focused
+                          Button, 0x115451540, {{269.0, 433.0}, {109.0, 44.0}}, label: 'missingFile', Focused
+                          Button, 0x115451680, {{12.0, 485.0}, {132.0, 44.0}}, label: 'appearance', Focused
+                          Button, 0x1154517c0, {{151.0, 485.0}, {111.0, 44.0}}, label: 'haptic', Focused
+                          Button, 0x115451900, {{269.0, 485.0}, {109.0, 44.0}}, label: 'focus', Focused
+                          Button, 0x115451a40, {{12.0, 537.0}, {132.0, 44.0}}, label: 'camera', Focused
+                          Button, 0x115451b80, {{151.0, 537.0}, {111.0, 44.0}}, label: 'netRefuses', Focused
+                          Button, 0x115451cc0, {{269.0, 537.0}, {109.0, 44.0}}, label: 'netLocal', Focused
+                          Button, 0x115451e00, {{12.0, 589.0}, {132.0, 44.0}}, label: 'share', Focused
+                          Button, 0x115451f40, {{151.0, 589.0}, {111.0, 44.0}}, label: 'healthAsk', Focused
+                          Button, 0x115452080, {{269.0, 589.0}, {109.0, 44.0}}, label: 'healthEmpty', Focused
+                          Button, 0x1154521c0, {{12.0, 641.0}, {132.0, 44.0}}, label: 'healthSnapshot', Focused
+                          Button, 0x115452300, {{151.0, 641.0}, {111.0, 44.0}}, label: 'pick', Focused
+                          Button, 0x115452440, {{269.0, 641.0}, {109.0, 44.0}}, label: 'pickShots', Focused
+                          Button, 0x115452580, {{12.0, 693.0}, {132.0, 44.0}}, label: 'storeMorning', Focused
+                          Button, 0x1154526c0, {{151.0, 693.0}, {111.0, 44.0}}, label: 'storeEvening', Focused
+                          Button, 0x115452800, {{269.0, 693.0}, {109.0, 44.0}}, label: 'storeWatch', Focused
+                          Button, 0x115452940, {{12.0, 745.0}, {132.0, 44.0}}, label: 'storeWeek', Focused
+              Other, 0x115452a80, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x115452bc0, {{384.0, 50.3}, {3.0, 726.0}}
+              Other, 0x115452d00, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x115452e40, {{50.3, 838.0}, {289.3, 3.0}}
+              Other, 0x115452f80, {{357.0, 47.3}, {30.0, 749.3}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x1154530c0, {{384.0, 50.3}, {3.0, 726.0}}
+              Other, 0x115453200, {{47.3, 811.0}, {295.3, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x115453340, {{50.3, 838.0}, {289.3, 3.0}}
+    Window, 0x115453480, {{0.0, 0.0}, {390.0, 844.0}}
+      Other, 0x1154535c0, {{0.0, 0.0}, {390.0, 844.0}}
+        Other, 0x115453700, {{0.0, 0.0}, {390.0, 844.0}}
+Path to element:
+ →Application, 0x104e2b200, pid: 8283, label: 'Eat Sum'
+Query chain:
+ →Find: Target Application 'com.tyrellpowe.nononsensecal'
+  Output: {
+    Application, 0x115453840, pid: 8283, label: 'Eat Sum'
+  }

@@ -1,0 +1,80 @@
+    t =    62.74s Find the "PXGGridLayout-Info" Image
+    t =    63.44s Find the "PXGGridLayout-Info" Image
+    t =    63.97s Find the "PXGGridLayout-Info" Image
+    t =    65.11s Find the "PXGGridLayout-Info" Image
+    t =    66.35s Find the "PXGGridLayout-Info" Image
+    t =    67.82s Find the "PXGGridLayout-Info" Image
+    t =    69.05s Find the "PXGGridLayout-Info" Image
+    t =    70.25s Find the "PXGGridLayout-Info" Image
+    t =    70.80s Find the "PXGGridLayout-Info" Image
+    t =    71.50s Find the "PXGGridLayout-Info" Image
+    t =    72.08s Find the "PXGGridLayout-Info" Image
+    t =    72.76s Find the "PXGGridLayout-Info" Image
+    t =    74.27s Find the "PXGGridLayout-Info" Image
+    t =    75.14s Find the "PXGGridLayout-Info" Image
+    t =    76.36s Find the "PXGGridLayout-Info" Image
+    t =    76.95s Find the "PXGGridLayout-Info" Image
+    t =    77.56s Find the "PXGGridLayout-Info" Image
+    t =    78.22s Find the "PXGGridLayout-Info" Image
+    t =    79.19s Find the "PXGGridLayout-Info" Image
+    t =    80.22s Find the "PXGGridLayout-Info" Image
+    t =    81.16s Find the "PXGGridLayout-Info" Image
+    t =    81.96s Find the "PXGGridLayout-Info" Image
+    t =    82.81s Find the "PXGGridLayout-Info" Image
+    t =    83.43s Find the "PXGGridLayout-Info" Image
+    t =    84.18s Find the "PXGGridLayout-Info" Image
+    t =    84.65s Find the "PXGGridLayout-Info" Image
+    t =    85.29s Find the "PXGGridLayout-Info" Image
+    t =    86.05s Find the "PXGGridLayout-Info" Image
+    t =    87.19s Find the "PXGGridLayout-Info" Image
+    t =    88.13s Find the "PXGGridLayout-Info" Image
+    t =    88.76s Find the "PXGGridLayout-Info" Image
+    t =    89.71s Find the "PXGGridLayout-Info" Image
+    t =    90.38s Find the "PXGGridLayout-Info" Image
+    t =    91.24s Find the "PXGGridLayout-Info" Image
+    t =    91.74s Find the "PXGGridLayout-Info" Image
+    t =    92.35s Find the "PXGGridLayout-Info" Image
+    t =    92.90s Find the "PXGGridLayout-Info" Image
+    t =    93.43s Find the "PXGGridLayout-Info" Image
+    t =    94.06s Find the "PXGGridLayout-Info" Image
+    t =    94.55s Find the "PXGGridLayout-Info" Image
+    t =    95.12s Find the "PXGGridLayout-Info" Image
+    t =    95.65s Find the "PXGGridLayout-Info" Image
+    t =    96.48s Find the "PXGGridLayout-Info" Image
+    t =    97.03s Find the "PXGGridLayout-Info" Image
+    t =    97.75s Find the "PXGGridLayout-Info" Image
+    t =    98.36s Find the "PXGGridLayout-Info" Image
+    t =    99.27s Find the "PXGGridLayout-Info" Image
+    t =    99.87s Find the "PXGGridLayout-Info" Image
+    t =   100.47s Find the "PXGGridLayout-Info" Image
+    t =   101.12s Tap "PXGGridLayout-Info" Image[0.50, 0.50]
+    t =   101.13s     Wait for com.tyrellpowe.nononsensecal to idle
+    t =   101.16s     Find the "PXGGridLayout-Info" Image
+    t =   101.83s     Check for interrupting elements affecting "PXGGridLayout-Info" Image
+    t =   102.23s     Synthesize event
+    t =   102.31s         Find the "PXGGridLayout-Info" Image
+    t =   102.95s         Find the "PXGGridLayout-Info" Image
+    t =   103.82s         Find the "PXGGridLayout-Info" Image
+    t =   104.79s     Wait for com.tyrellpowe.nononsensecal to idle
+    t =   104.80s Waiting 30.0s for "What is it?" StaticText to exist
+    t =   105.80s     Checking `Expect predicate `existsNoRetry == 1` for object "What is it?" StaticText`
+    t =   105.81s         Checking existence of `"What is it?" StaticText`
+    t =   121.44s Added attachment named 'screen-storedark-food-photo'
+    t =   121.45s Tear Down
+Test Case '-[AppUITests.StoreDarkPictures test12_FoodPhoto]' passed (121.710 seconds).
+Test Suite 'StoreDarkPictures' passed at 2026-12-31 10:10:33.649.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 435.766 (435.777) seconds
+Test Suite 'AppUITests.xctest' passed at 2026-12-31 10:10:33.650.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 481.075 (481.091) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 10:10:33.652.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 481.075 (481.094) seconds
+2026-12-31 10:10:40.763 xcodebuild[87312:230556] [MT] IDETestOperationsObserverDebug: 500.016 elapsed -- Testing started completed.
+2026-12-31 10:10:40.763 xcodebuild[87312:230556] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 10:10:40.763 xcodebuild[87312:230556] [MT] IDETestOperationsObserverDebug: 500.016 sec, +500.016 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/sixteen-eleven-app/sixteen-eleven-app/build/storedark.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

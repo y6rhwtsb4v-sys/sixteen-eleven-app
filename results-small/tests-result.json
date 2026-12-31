@@ -1,0 +1,334 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "A1A70056-8531-4E08-904B-B405ED12AC34",
+      "deviceName" : "iPhone 17e",
+      "modelName" : "iPhone 17e",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "12s",
+                  "durationInSeconds" : 12.37136197090149,
+                  "name" : "test1_AllowAndNoData()",
+                  "nodeIdentifier" : "HealthTests/test1_AllowAndNoData()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test1_AllowAndNoData",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "HealthTests.swift:21: XCTAssertTrue failed - no result starting RESULT healthSnapshot PASS n=1 ",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "1m 18s",
+                  "durationInSeconds" : 78.37646901607513,
+                  "name" : "test2_WatchAndPhoneAreNotAddedUp()",
+                  "nodeIdentifier" : "HealthTests/test2_WatchAndPhoneAreNotAddedUp()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test2_WatchAndPhoneAreNotAddedUp",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "duration" : "21s",
+                  "durationInSeconds" : 21.180070996284485,
+                  "name" : "test3_OverMidnight()",
+                  "nodeIdentifier" : "HealthTests/test3_OverMidnight()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test3_OverMidnight",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "21s",
+                  "durationInSeconds" : 21.335496068000793,
+                  "name" : "test4_WorkoutInsideTheDayTotal()",
+                  "nodeIdentifier" : "HealthTests/test4_WorkoutInsideTheDayTotal()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test4_WorkoutInsideTheDayTotal",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "20s",
+                  "durationInSeconds" : 20.91851007938385,
+                  "name" : "test5_Weights()",
+                  "nodeIdentifier" : "HealthTests/test5_Weights()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test5_Weights",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "23s",
+                  "durationInSeconds" : 23.609633088111877,
+                  "name" : "test6_RisingTotalAfterComingBack()",
+                  "nodeIdentifier" : "HealthTests/test6_RisingTotalAfterComingBack()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test6_RisingTotalAfterComingBack",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "40s",
+                  "durationInSeconds" : 40.47342503070831,
+                  "name" : "test7_ScreenRefreshesWhenTheAppComesBack()",
+                  "nodeIdentifier" : "HealthTests/test7_ScreenRefreshesWhenTheAppComesBack()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests/test7_ScreenRefreshesWhenTheAppComesBack",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "HealthTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "9s",
+                  "durationInSeconds" : 9.731844067573547,
+                  "name" : "testNameUnderTheIcon()",
+                  "nodeIdentifier" : "HomeScreenTests/testNameUnderTheIcon()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HomeScreenTests/testNameUnderTheIcon",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "HomeScreenTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HomeScreenTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "22s",
+                  "durationInSeconds" : 22.201310992240906,
+                  "name" : "test01_FirstRunAndGoalKept()",
+                  "nodeIdentifier" : "JourneyTests/test01_FirstRunAndGoalKept()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test01_FirstRunAndGoalKept",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "32s",
+                  "durationInSeconds" : 32.151565074920654,
+                  "name" : "test02_TypedNumberNamedNumberAndUndo()",
+                  "nodeIdentifier" : "JourneyTests/test02_TypedNumberNamedNumberAndUndo()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test02_TypedNumberNamedNumberAndUndo",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "34s",
+                  "durationInSeconds" : 34.96794605255127,
+                  "name" : "test03_FoodFromTheListEditDeleteUndo()",
+                  "nodeIdentifier" : "JourneyTests/test03_FoodFromTheListEditDeleteUndo()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test03_FoodFromTheListEditDeleteUndo",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "2m",
+                  "durationInSeconds" : 120.63129699230194,
+                  "name" : "test04_ScreenshotToSubtract()",
+                  "nodeIdentifier" : "JourneyTests/test04_ScreenshotToSubtract()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test04_ScreenshotToSubtract",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "32s",
+                  "durationInSeconds" : 32.698516964912415,
+                  "name" : "test05_ProgressAndSettings()",
+                  "nodeIdentifier" : "JourneyTests/test05_ProgressAndSettings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test05_ProgressAndSettings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "25s",
+                  "durationInSeconds" : 25.6462379693985,
+                  "name" : "test07_LargeText()",
+                  "nodeIdentifier" : "JourneyTests/test07_LargeText()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests/test07_LargeText",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "JourneyTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/JourneyTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "9s",
+                  "durationInSeconds" : 9.935743927955627,
+                  "name" : "test01_LaunchAndInfo()",
+                  "nodeIdentifier" : "PluginTests/test01_LaunchAndInfo()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test01_LaunchAndInfo",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "19s",
+                  "durationInSeconds" : 19.325127959251404,
+                  "name" : "test02_SavedState()",
+                  "nodeIdentifier" : "PluginTests/test02_SavedState()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test02_SavedState",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "16s",
+                  "durationInSeconds" : 16.28284001350403,
+                  "name" : "test03_ReadingFixtures()",
+                  "nodeIdentifier" : "PluginTests/test03_ReadingFixtures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test03_ReadingFixtures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.234066009521484,
+                  "name" : "test04_Barcodes()",
+                  "nodeIdentifier" : "PluginTests/test04_Barcodes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test04_Barcodes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "9s",
+                  "durationInSeconds" : 9.884065985679626,
+                  "name" : "test05_Classify()",
+                  "nodeIdentifier" : "PluginTests/test05_Classify()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test05_Classify",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.27568793296814,
+                  "name" : "test06_CameraOnSimulator()",
+                  "nodeIdentifier" : "PluginTests/test06_CameraOnSimulator()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test06_CameraOnSimulator",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "21s",
+                  "durationInSeconds" : 21.793667912483215,
+                  "name" : "test07_OnlyOpenFoodFacts()",
+                  "nodeIdentifier" : "PluginTests/test07_OnlyOpenFoodFacts()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test07_OnlyOpenFoodFacts",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "8s",
+                  "durationInSeconds" : 8.624843001365662,
+                  "name" : "test08_FocusOpensKeyboard()",
+                  "nodeIdentifier" : "PluginTests/test08_FocusOpensKeyboard()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test08_FocusOpensKeyboard",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "17s",
+                  "durationInSeconds" : 17.9862699508667,
+                  "name" : "test09_Share()",
+                  "nodeIdentifier" : "PluginTests/test09_Share()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test09_Share",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "25s",
+                  "durationInSeconds" : 25.560613989830017,
+                  "name" : "test12_PickABigSidewaysPhoto()",
+                  "nodeIdentifier" : "PluginTests/test12_PickABigSidewaysPhoto()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test12_PickABigSidewaysPhoto",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "25s",
+                  "durationInSeconds" : 25.162777066230774,
+                  "name" : "test13_PickAScreenshotFile()",
+                  "nodeIdentifier" : "PluginTests/test13_PickAScreenshotFile()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test13_PickAScreenshotFile",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "16s",
+                  "durationInSeconds" : 16.579053044319153,
+                  "name" : "test14_ScreenshotFilterAndCancel()",
+                  "nodeIdentifier" : "PluginTests/test14_ScreenshotFilterAndCancel()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests/test14_ScreenshotFilterAndCancel",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PluginTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/PluginTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.946369051933289,
+                  "name" : "test01_List()",
+                  "nodeIdentifier" : "TipsTests/test01_List()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/TipsTests/test01_List",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "7s",
+                  "durationInSeconds" : 7.485162019729614,
+                  "name" : "test05_UnknownProduct()",
+                  "nodeIdentifier" : "TipsTests/test05_UnknownProduct()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/TipsTests/test05_UnknownProduct",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "TipsTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/TipsTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "AppUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "App",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

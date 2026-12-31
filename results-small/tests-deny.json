@@ -1,0 +1,59 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "A1A70056-8531-4E08-904B-B405ED12AC34",
+      "deviceName" : "iPhone 17e",
+      "modelName" : "iPhone 17e",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "Support.swift:42: failed - the Health permission sheet did not show",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "52s",
+                  "durationInSeconds" : 52.14383602142334,
+                  "name" : "testDontAllow()",
+                  "nodeIdentifier" : "HealthDenyTests/testDontAllow()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthDenyTests/testDontAllow",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                }
+              ],
+              "name" : "HealthDenyTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests/HealthDenyTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "AppUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/App/AppUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "App",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

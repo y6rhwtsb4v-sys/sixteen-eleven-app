@@ -1,0 +1,53 @@
+Optional(Attributes: Application, 0x1083f3d40, pid: 41183, label: 'Eat Sum'
+Element subtree:
+ →Application, 0x1083f3d40, pid: 41183, label: 'Eat Sum'
+    Window (Main), 0x1083f3ac0, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x1083f3200, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113c003c0, {{0.0, 0.0}, {440.0, 956.0}}
+          WebView, 0x113c2d040, {{0.0, 0.0}, {440.0, 956.0}}
+            WebView, 0x113c2dcc0, {{0.0, 0.0}, {440.0, 956.0}}
+              WebView, 0x113c2df40, {{0.0, 0.0}, {440.0, 956.0}}
+                Other, 0x113c2f200, {{0.0, 0.0}, {440.0, 956.0}}
+                  Other, 0x113c2e580, {{0.0, 0.0}, {440.0, 956.0}}
+                    Other, 0x113c2ea80, {{0.0, 0.0}, {440.0, 956.0}}
+                      Other, 0x113c2e800, {{0.0, 0.0}, {440.0, 956.0}}, label: 'Eat Sum'
+                        Other, 0x113c2ebc0, {{0.0, 0.0}, {440.0, 956.0}}, label: 'Is this right?, web dialog'
+                          Other, 0x113c2d400, {{0.0, 68.0}, {440.0, 888.0}}, Focused
+                            Button, 0x113c2d2c0, {{8.0, 84.0}, {44.0, 44.0}}, label: 'Back', Focused
+                            Other, 0x113c2d540, {{56.0, 91.0}, {302.0, 30.0}}, label: 'Is this right?', value: 2, Focused
+                              StaticText, 0x113c2c640, {{56.0, 91.0}, {122.0, 29.0}}, label: 'Is this right?', value: Is this right?, Focused
+                            Button, 0x113c2d680, {{367.0, 84.0}, {55.0, 44.0}}, label: 'Cancel', Focused
+                            Other, 0x113c2ef80, {{32.0, 152.0}, {376.0, 44.0}}, Focused
+                              StaticText, 0x113c2f840, {{32.0, 152.0}, {364.0, 44.0}}, label: 'Does this picture show your whole day or one workout?', value: Does this picture ..., Focused
+                            Button, 0x113c2e440, {{32.0, 204.0}, {142.0, 44.0}}, label: 'My whole day', Focused
+                            Button, 0x113c2f980, {{181.0, 204.0}, {136.0, 44.0}}, label: 'One workout', Focused
+                            StaticText, 0x113c2fac0, {{18.0, 295.0}, {72.0, 22.0}}, label: 'For today', value: For today, Focused
+                            Button, 0x113c2fc00, {{360.0, 284.0}, {62.0, 44.0}}, label: 'Change the day', Focused
+                            Button, 0x113c2fd40, {{18.0, 353.0}, {255.0, 45.0}}, label: 'Other numbers in the picture (1)', Focused
+                            Image, 0x113c2c3c0, {{18.0, 403.0}, {282.0, 105.0}}, label: 'The number as it looks in your picture', Focused
+                            StaticText, 0x113c2c140, {{18.0, 519.0}, {32.0, 23.0}}, label: '639', value: 639, Focused
+                            StaticText, 0x113c2c500, {{18.0, 541.0}, {39.0, 19.0}}, label: 'active', value: active, Focused
+                            Button, 0x113c2cf00, {{356.0, 517.0}, {66.0, 45.0}}, label: 'Add 639', Focused
+                            Button, 0x113c2f480, {{18.0, 588.0}, {187.0, 45.0}}, label: 'Show the whole picture', Focused
+                            Other, 0x113c2e300, {{0.0, 792.0}, {440.0, 67.0}}, Focused
+                              StaticText, 0x113c2f340, {{18.0, 804.0}, {351.0, 44.0}}, label: 'Say whether this shows your whole day or one workout.', value: Say whether this s..., Focused
+                            Button, 0x113c2f0c0, {{0.0, 858.0}, {440.0, 98.0}}, label: 'Subtract', Focused, Disabled
+              Other, 0x113c2ee40, {{407.0, 62.0}, {30.0, 832.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                Other, 0x113c2fe80, {{434.0, 65.0}, {3.0, 826.0}}
+              Other, 0x113c2e080, {{62.0, 923.0}, {316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x113c2de00, {{65.0, 950.0}, {310.0, 3.0}}
+              Other, 0x113c2cc80, {{407.0, 62.0}, {30.0, 832.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                Other, 0x113c2e6c0, {{434.0, 65.0}, {3.0, 826.0}}
+              Other, 0x113c2db80, {{62.0, 923.0}, {316.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x113c2d180, {{65.0, 950.0}, {310.0, 3.0}}
+    Window, 0x113c2f700, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x113c2f5c0, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x113c2ed00, {{0.0, 0.0}, {440.0, 956.0}}
+Path to element:
+ →Application, 0x1083f3d40, pid: 41183, label: 'Eat Sum'
+Query chain:
+ →Find: Target Application 'com.tyrellpowe.nononsensecal'
+  Output: {
+    Application, 0x113c2c000, pid: 41183, label: 'Eat Sum'
+  }
+)
