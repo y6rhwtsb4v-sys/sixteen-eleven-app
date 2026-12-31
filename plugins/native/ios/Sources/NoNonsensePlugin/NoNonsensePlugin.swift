@@ -14,7 +14,8 @@ public class NoNonsensePlugin: CAPPlugin, CAPBridgedPlugin {
             "readText", "readBarcodes", "classify",
             "getJson",
             "healthAvailable", "healthRequest", "healthDay", "healthWeights",
-            "shareFile", "haptic", "info"
+            "shareFile", "haptic", "info",
+            "tips", "tip"
         ]
         #if DEBUG
         names += ["debugDump", "debugCorruptState", "debugStateInfo"]
@@ -27,14 +28,19 @@ public class NoNonsensePlugin: CAPPlugin, CAPBridgedPlugin {
     let web = JsonFetcher()
     /// Whatever is currently on screen for us (picker or camera), kept alive until it answers.
     var presented: AnyObject?
+    /// Hears about tips that finish outside a tap, such as an approved Ask to Buy.
+    private var tipUpdates: Task<Void, Never>?
 
     override public func load() {
         TempFiles.removeOld()
+        tipUpdates = listenForTips()
         #if DEBUG
         debugResetIfAsked()
         debugOpenStubPageIfAsked()
         #endif
     }
+
+    deinit { tipUpdates?.cancel() }
 
     // MARK: - share, haptic, info
 
