@@ -10,7 +10,8 @@ permissions:
   contents: write
 concurrency:
   group: nnc-ios
-  cancel-in-progress: true
+  # not cancelled: with pushes minutes apart no run would ever finish. The newest push waits its turn.
+  cancel-in-progress: false
 jobs:
   test:
     strategy:

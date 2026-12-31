@@ -68,11 +68,24 @@ fi
 
 # icon and launch screen (one plain blue)
 ASSETS=ios/App/App/Assets.xcassets
-if [ -f "$ICON" ]; then
-  for f in "$ASSETS"/AppIcon.appiconset/*.png; do cp "$ICON" "$f"; done
-else
-  echo "No icon at $ICON: the template icon stays"
-fi
+# the icon as it is, plus the dark and tinted versions iOS 18 and later ask for
+SET="$ASSETS/AppIcon.appiconset"
+rm -f "$SET"/*.png
+cp "$ICON" "$SET/icon.png"
+cp assets/icon-dark.png "$SET/icon-dark.png"
+cp assets/icon-tinted.png "$SET/icon-tinted.png"
+cat > "$SET/Contents.json" <<'JSON'
+{
+  "images": [
+    { "filename": "icon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" },
+    { "appearances": [{ "appearance": "luminosity", "value": "dark" }],
+      "filename": "icon-dark.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" },
+    { "appearances": [{ "appearance": "luminosity", "value": "tinted" }],
+      "filename": "icon-tinted.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" }
+  ],
+  "info": { "author": "xcode", "version": 1 }
+}
+JSON
 for f in "$ASSETS"/Splash.imageset/*.png; do cp assets/splash.png "$f"; done
 sed -i '' 's/systemColor="systemBackgroundColor"/red="0.062745" green="0.160784" blue="0.788235" alpha="1" colorSpace="custom" customColorSpace="sRGB"/' \
   ios/App/App/Base.lproj/LaunchScreen.storyboard || true
