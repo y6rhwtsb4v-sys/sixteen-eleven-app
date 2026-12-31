@@ -1,11 +1,15 @@
-No account or sign-in. Everything is available at once; there are no purchases.
+No account or sign-in. Everything is available at once; nothing is locked.
 
-To try it: type a daily goal on the first screen, tap "+ Food", type 320 and add it. "- Burned" offers a screenshot (read on the device with Apple's Vision framework), Apple Health, or typing.
+To try it: type a daily goal on the first screen, tap "+ Food", type 320 and add it. "- Burned" offers Apple Health, a screenshot (read on the device with Apple's Vision framework), or typing.
 
-Apple Health: read only (active and resting energy, workouts, body weight), and only after the person asks to connect it. The app never writes to HealthKit. It uses no iCloud services. Apple Watch data arrives only through Apple Health; there is no watch app.
+Apple Health: read only (active and resting energy, workouts, body weight), and only after the person chooses to use it. The app never writes to HealthKit. It uses no iCloud services. Apple Watch data arrives only through Apple Health; there is no watch app.
 
-Camera: barcodes, nutrition labels. Photos are chosen with the system picker, so no photo library permission is asked.
+In-app purchases: three optional tips for the developer (consumable), in Settings > Tip sum. They unlock nothing, and the app asks for them nowhere else.
 
-Network: only Open Food Facts, only when a barcode is looked up or "Search brands online" is tapped.
+Camera: barcodes, nutrition labels, and a picture of food, for which the device's own image classifier suggests names. The person picks the food and the portion; the app never guesses calories from a picture. Photos are chosen with the system picker, so no photo library permission is asked.
+
+Network: Open Food Facts, only when a barcode is looked up or "Search brands online" is tapped; and the App Store, for the prices of the tips.
+
+Calorie goals can be worked out with published equations (National Academies 2023, Mifflin-St Jeor 1990). The sources are shown in the app: Settings > Where the numbers come from.
 
 Not a regulated medical device.
