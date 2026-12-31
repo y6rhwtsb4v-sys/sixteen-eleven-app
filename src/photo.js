@@ -13,22 +13,18 @@ asparagus|Asparagus|asparagus cooked
 avocado|Avocado|avocado raw
 bacon|Bacon|bacon cooked
 bagel|Bagel
-baklava|Baklava
 banana|Banana|banana raw
 bean|Beans|beans cooked
 beef|Beef|beef cooked
 beer|Beer
 beet|Beets|beets cooked
 bell_pepper|Bell pepper|peppers sweet raw
-biryani|Biryani
-biscotti|Biscotti
 biscuit|Biscuit|biscuits plain
 blackberry|Blackberries|blackberries raw
 blueberry|Blueberries|blueberries raw
 bread|Bread
 broccoli|Broccoli|broccoli cooked
 brownie|Brownie|brownies
-bruschetta|Bruschetta
 burrito|Burrito
 butter|Butter|butter salted
 cake|Cake
@@ -53,10 +49,8 @@ cookie|Cookie|cookies
 corn|Corn|corn sweet cooked
 crab|Crab|crab cooked
 cranberry|Cranberries|cranberries raw
-crepe|Crepe|crepes
 croissant|Croissant|croissants butter
 cucumber|Cucumber|cucumber raw
-cupcake|Cupcake|cupcake
 donut|Doughnut|doughnuts
 dumpling|Dumplings
 edamame|Edamame
@@ -75,7 +69,6 @@ grape|Grapes|grapes raw
 grapefruit|Grapefruit|grapefruit raw pink
 green_beans|Green beans|beans snap green cooked
 grilled_chicken|Grilled chicken|chicken breast grilled
-guacamole|Guacamole
 guava|Guava|guavas raw
 gyoza|Dumplings|dumplings
 habanero|Hot pepper|peppers hot chili raw
@@ -89,7 +82,6 @@ ice_cream|Ice cream|ice creams vanilla
 jalapeno|Jalapeno|peppers jalapeno raw
 jello|Gelatin dessert|gelatin desserts
 juice|Juice
-kebab|Kebab
 kiwi|Kiwi|kiwifruit raw
 kohlrabi|Kohlrabi|kohlrabi raw
 leek|Leeks|leeks raw
@@ -115,7 +107,6 @@ omelet|Omelet|egg omelet
 onion|Onion|onions raw
 oranges|Orange|oranges raw all varieties
 oyster|Oysters|mollusks oyster cooked
-paella|Paella
 pancake|Pancakes|pancakes
 papaya|Papaya|papayas raw
 passionfruit|Passion fruit|passion fruit raw
@@ -130,7 +121,6 @@ pepperoni|Pepperoni
 persimmon|Persimmon|persimmons raw
 pickle|Pickles|pickles cucumber
 pie|Pie
-pierogi|Pierogi
 pineapple|Pineapple|pineapple raw
 pistachio|Pistachios|pistachio nuts
 pita|Pita bread|bread pita
@@ -146,20 +136,16 @@ pumpkin|Pumpkin|pumpkin cooked
 quesadilla|Quesadilla
 quinoa|Quinoa|quinoa cooked
 radish|Radishes|radishes raw
-ramen|Ramen|soup ramen noodle
 raspberry|Raspberries|raspberries raw
 red_wine|Red wine|alcoholic beverage wine red
 rhubarb|Rhubarb|rhubarb
 rice|Rice|rice white cooked
 salami|Salami
 salmon|Salmon|salmon cooked
-samosa|Samosa
 sardine|Sardines|sardine canned
-satay|Satay
 sauerkraut|Sauerkraut
 sausage|Sausage
 scallop|Scallops|scallop cooked
-scone|Scone|scones
 scrambled_eggs|Scrambled eggs|egg scrambled
 smoothie|Smoothie
 soda|Soft drink|carbonated beverage cola
@@ -173,12 +159,8 @@ starfruit|Star fruit|carambola raw
 steak|Steak|beef steak cooked
 strawberry|Strawberries|strawberries raw
 strudel|Strudel
-sushi|Sushi
-tabbouleh|Tabbouleh
 taco|Taco
 tea_drink|Tea|tea brewed
-tempura|Tempura
-tiramisu|Tiramisu
 tomato|Tomato|tomatoes red ripe raw
 tortilla|Tortilla|tortillas
 tuna|Tuna|tuna
@@ -193,6 +175,13 @@ yogurt|Yogurt|yogurt plain
 zucchini|Zucchini|squash zucchini cooked
 `;
 
+// Food the classifier can name that the USDA list has no honest entry for: offer typing the calories.
+export const NO_FOOD = new Map(Object.entries({
+  baklava: 'Baklava', biryani: 'Biryani', biscotti: 'Biscotti', bruschetta: 'Bruschetta', crepe: 'Crepe', cupcake: 'Cupcake', curry: 'Curry',
+  guacamole: 'Guacamole', kebab: 'Kebab', paella: 'Paella', pierogi: 'Pierogi', ramen: 'Ramen', risotto: 'Risotto', salad: 'Salad', samosa: 'Samosa',
+  sandwich: 'Sandwich', satay: 'Satay', scone: 'Scone', stir_fry: 'Stir fry', sushi: 'Sushi', tabbouleh: 'Tabbouleh', tempura: 'Tempura', tiramisu: 'Tiramisu',
+}));
+
 export const LABELS = new Map(TABLE.trim().split('\n').map(line => {
   const [id, name, query] = line.split('|');
   return [id, { name, query: query || name }];
@@ -202,14 +191,16 @@ export const LABELS = new Map(TABLE.trim().split('\n').map(line => {
 const LEAST = 0.02;
 const MOST = 6;
 
-/** labels: [{id, c}] from the plugin's classify. Returns [{name, foods}], most likely first. */
+/** labels: [{id, c}] from the plugin's classify. Returns [{name, foods, typeCalories?}], most likely first. */
 export function suggestFoods(labels, idx) {
   const out = [];
   for (const { id, c } of [...(labels || [])].sort((a, b) => b.c - a.c)) {
-    const entry = LABELS.get(id);
-    if (!entry || !(c >= LEAST) || out.some(g => g.name === entry.name)) continue;
-    const foods = search(idx, entry.query, 4);
-    if (foods.length) out.push({ name: entry.name, foods });
+    const entry = LABELS.get(id), bare = NO_FOOD.get(id);
+    const name = entry?.name || bare;
+    if (!name || !(c >= LEAST) || out.some(g => g.name === name)) continue;
+    const foods = entry ? search(idx, entry.query, 4) : [];
+    if (foods.length) out.push({ name, foods });
+    else if (bare) out.push({ name, foods, typeCalories: true });
     if (out.length === MOST) break;
   }
   return out;

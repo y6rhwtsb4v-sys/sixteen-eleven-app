@@ -21,7 +21,7 @@ italian sausage:07089:link:link
 ham:07029:slice:slice
 deli turkey|turkey slice|sliced turkey:07046:slice:slice
 salami:07072:slice:slice
-pepperoni:07057:oz:piece
+pepperoni:07057:15*piece:piece
 bologna:07007:slice:slice
 hot dog|frankfurter|wiener:07945:frankfurter:frankfurter
 bread|white bread|slice of bread:18069:slice:slice
@@ -29,7 +29,7 @@ wheat bread|whole wheat bread|whole grain bread|brown bread:18075:slice:slice
 toast|white toast:18070:slice:slice
 wheat toast|whole wheat toast:18076:slice:slice
 rye bread:18060:slice:slice
-sourdough|sourdough bread|french bread:18029:slice:no
+sourdough|sourdough bread|french bread:18029:2*oz:no
 bagel:18001:bagel:bagel
 english muffin:18258:muffin:muffin
 croissant:18239:croissant, medium:croissant, medium
@@ -54,9 +54,8 @@ cereal|corn flake:08020:cup:no
 cheerio:08013:cup:no
 frosted flake:08069:cup:no
 raisin bran:08060:cup:no
-granola:08037:cup:no
+granola:08037:0.5*cup:no
 granola bar:19015:bar:bar
-protein bar:19015:bar:bar
 rice|white rice:20045:cup:no
 brown rice:20037:cup:no
 fried rice:36602:cup:no
@@ -121,7 +120,7 @@ sweet potato:11508:medium:medium
 mashed potato:11657:cup:no
 french fry|fries|french fries|chips and fries:21138:serving medium:no
 hash brown:21026:patty:patty
-onion ring:21130:package:no
+onion ring:11296:10 rings, medium:10 rings, medium
 salsa:06164:2 tbsp:no
 hummus:16158:tbsp:no
 pickle:11937:spear:large
@@ -223,7 +222,7 @@ brown sugar:19334:tsp packed:no
 bbq sauce|barbecue sauce:06150:tbsp:no
 soy sauce:16123:tbsp:no
 hot sauce:06168:tsp:no
-gravy:06116:cup:no
+gravy:06116:0.25*cup:no
 marinara|pasta sauce|spaghetti sauce|tomato sauce:06931:serving:no
 almond:12061:oz:almond
 peanut:16090:oz:peanut
@@ -241,6 +240,9 @@ cracker:18229:5 crackers:cracker, round
 saltine|saltine cracker:18228:5 crackers:crackers
 rice cake:19816:cake:cake
 beef jerky|jerky:19002:oz:piece, large
+meatball:07972:3 pieces:3 pieces
+string cheese|cheese stick:01028:oz:no
+corn on the cob|ear of corn:11181:ear:ear
 cookie|chocolate chip cookie:18159:cookie:cookie
 oatmeal cookie:18178:cookie, big:cookie, big
 oreo:18166:3 cookie:cookie

@@ -16,7 +16,7 @@ const UNITS = {
   floz: 'floz', cup: 'cup', cups: 'cup', tbsp: 'tbsp', tbs: 'tbsp', tbsps: 'tbsp', tablespoon: 'tbsp', tablespoons: 'tbsp',
   tsp: 'tsp', tsps: 'tsp', teaspoon: 'tsp', teaspoons: 'tsp', slice: 'slice', slices: 'slice', piece: 'piece', pieces: 'piece', pc: 'piece', pcs: 'piece',
   can: 'can', cans: 'can', bottle: 'bottle', bottles: 'bottle', glass: 'glass', glasses: 'glass', bowl: 'bowl', bowls: 'bowl',
-  scoop: 'scoop', scoops: 'scoop', handful: 'handful', handfuls: 'handful', serving: 'serving', servings: 'serving',
+  scoop: 'scoop', scoops: 'scoop', strip: 'slice', strips: 'slice', rasher: 'slice', rashers: 'slice', bag: 'bag', bags: 'bag', plate: 'plate', plates: 'plate', handful: 'handful', handfuls: 'handful', serving: 'serving', servings: 'serving',
 };
 export const WEIGHTS = { g: 1, kg: 1000, oz: 28.349523, lb: 453.59237 };
 const VOLUMES = { ml: 1, l: 1000, floz: 29.5735, cup: 236.588, tbsp: 14.787, tsp: 4.929 };
@@ -35,6 +35,8 @@ const ALIAS = { 'pb and j': 'peanut butter and jelly', 'seven up': 'sprite', '7 
 // Small things people count in twenties and thirties: "24 almonds" is 24 of them, not 24 calories.
 const COUNTED = /^(almonds|grapes|chips|potato chips|pretzels|strawberries|cherries|nuggets|chicken nuggets|wings|chicken wings|crackers|peanuts|raisins|olives|cookies|gummy bears|blueberries|meatballs|pepperonis?|pistachios|cashews|shrimp|gummies)$/;
 
+// "for breakfast i had", "lunch turkey sandwich"
+const MEAL_WORD = /^(?:for )?(?:breakfast|lunch|dinner|snack) (?!meat\b)(?:i (?:had|ate) |had |was )?/;
 const FILLER = /^(?:(?:i|ive) )?(?:(?:just )?(?:have had|had|ate|eaten|drank|got) )?(?:(?:some|also|then|plus|and|of) )*/;
 const TAIL = / (?:for (?:breakfast|lunch|dinner|a snack|snack|dessert)|today|this (?:morning|afternoon|evening))$/;
 
@@ -164,9 +166,12 @@ function inARow(words) {
 // "2 eggs toast coffee": a plural thing with a number, then more foods, is a list. Anything else stays whole.
 function unrun(read) {
   const words = read.query.split(' ');
-  if (!(read.qty > 1) || read.unit || words.length < 2 || commonFor(read.query)) return [read];
+  if (read.unit || read.kcal !== null || words.length < 2 || commonFor(read.query)) return [read];
   const pieces = inARow(words);
-  if (!pieces || pieces.length < 2 || !/[^s]s$/.test(pieces[0])) return [read];
+  if (!pieces || pieces.length < 2) return [read];
+  // the first one is a plural ("eggs bacon"), or a drink closes a thing that is eaten ("toast coffee")
+  const drinkLast = /^(coffee|tea)$/.test(pieces[pieces.length - 1]) && /^(toast|egg|eggs|bacon|bagel|muffin|donut)$/.test(pieces[0]);
+  if (!/[^s]s$/.test(pieces[0]) && !drinkLast) return [read];
   return pieces.map((query, i) => (i ? { qty: null, unit: null, size: null, kcal: null, query } : { ...read, query }));
 }
 
@@ -185,7 +190,7 @@ export function parseMeal(text) {
     let added = false;
     for (let side of piece.split(/(?:^| )(with|and|plus|also|then)(?= |$)/)) {
       if (/^(with|and|plus|also|then)$/.test(side)) { added ||= side === 'with'; continue; }
-      side = side.trim().replace(FILLER, '').replace(TAIL, '');
+      side = side.trim().replace(MEAL_WORD, '').replace(FILLER, '').replace(TAIL, '');
       if (!side) continue;
       for (const chunk of cutAtAmounts(marks(side.split(' ').filter(Boolean)))) {
         const raw = back(chunk.map(m => m.w ?? m.raw).join(' '));
@@ -227,7 +232,7 @@ const EXTRA = new Set(['fresh', 'hot', 'iced', 'cold', 'plain', 'homemade', 'reg
 const UNLISTED = new Set(['sandwich', 'latte', 'cappuccino', 'sushi', 'chicken salad', 'caesar salad', 'grilled cheese', 'grilled cheese sandwich', 'cheese sandwich',
   'peanut butter sandwich', 'peanut butter and jelly', 'peanut butter and jelly sandwich', 'protein shake', 'fish and chips', 'ham and cheese',
   'ham and cheese sandwich', 'bacon egg and cheese', 'bacon egg and cheese sandwich', 'sausage egg and cheese', 'egg and cheese sandwich',
-  'salad', 'soup', 'curry', 'stir fry', 'oat milk'].map(phraseKey));
+  'salad', 'soup', 'curry', 'stir fry', 'oat milk', 'protein bar'].map(phraseKey));
 // Kinds of entry that merely mention a food. Only taken when the words ask for that kind.
 const ASIDE = /^(cookies|crackers|candies|salad dressing|sauce|spices|babyfood|soup|oil|fish oil|sandwich spread|frostings|syrups)\b/i;
 const fits = (food, words) => {
@@ -332,6 +337,10 @@ function portionFor(food, part, entry, query) {
     return portion ? one(portion) : fallback();
   }
   if (unit) {
+    // some entries only know a whole loaf-sized "slice"
+    if (unit === 'slice' && /^Bread/.test(food.name) && food.portions.some(([, d, g]) => d === 'slice' && g > 100)) return fallback();
+    // bags and plates come in every size
+    if (unit === 'bag' || unit === 'plate') return fallback();
     // the everyday portion of this kind first ("slice (1 oz)" of cheese, the 12 fl oz can)
     if (normal.label.replace(/^\S+ /, '').startsWith(unit)) return one(normal);
     const p = food.portions.find(([, d]) => new RegExp(`^${unit}(?![a-z])(?!, (thin|very|crust))`, 'i').test(d));
@@ -354,6 +363,8 @@ function portionFor(food, part, entry, query) {
   const head = stem(tokens(query).pop() || '');
   const named = head && food.portions.find(([, d]) => tokens(d.replace(/\(.*/, '')).map(stem).includes(head));
   if (named) return one(onePiece(named));
+  // 100 g is a yardstick, not "a smoothie"
+  if (normal.label === '100 g') return fallback(qty);
   if (!MEASURE.test(normal.label)) return one(normal);
   return qty === 1 ? one(normal) : fallback(1);
 }
@@ -363,13 +374,20 @@ function portionFor(food, part, entry, query) {
  * food is null when nothing in the list matches (kcal is then only what the person typed, or null).
  */
 export function matchMeal(parts, idx) {
+  let hotDrink = false;
   return parts.map(part => {
     const none = { part, food: null, portion: null, qty: part.qty ?? 1, grams: null, kcal: part.kcal ?? null, p: null, c: null, f: null, others: [], needsAmount: (part.kcal ?? null) === null };
     if ((part.kcal ?? null) !== null) return { ...none, qty: 1 };
     const { food, list, query, known: entry } = findFoods(idx, part.query);
     const others = list.filter(f => f !== food).slice(0, 5);
     if (!food) return { ...none, others };
-    const { portion, qty, needsAmount } = portionFor(food, part, entry, query);
+    let { portion, qty, needsAmount } = portionFor(food, part, entry, query);
+    // milk or cream "with" coffee or tea is a splash, not a glass: start from USDA's spoonful, and ask
+    if (hotDrink && part.added && part.qty === null && !part.unit && /^(Milk|Cream),/.test(food.name)) {
+      const spoon = volumePortion(food, 'tbsp');
+      if (spoon) portion = spoon;
+    }
+    hotDrink ||= /^Beverages, (coffee|tea)/.test(food.name);
     const grams = round1(portion.grams * qty);
     const of = x => round1(x * grams / 100);
     return { part, food, portion, qty, grams, kcal: Math.round(food.kcal * grams / 100), p: of(food.p), c: of(food.c), f: of(food.f), others, needsAmount, ...(query !== part.query ? { readAs: query } : {}) };
