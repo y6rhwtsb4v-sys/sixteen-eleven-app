@@ -42,6 +42,9 @@ const web = {
       let json = null;
       try { json = await res.json(); } catch { /* not JSON */ }
       return { status: res.status, json };
+    } catch (e) {
+      // The same codes the iPhone side gives.
+      throw Object.assign(new Error(e.message), { code: e.name === 'AbortError' ? 'TIMEOUT' : 'OFFLINE' });
     } finally { clearTimeout(timer); }
   },
   async healthAvailable() { return { available: false }; },
@@ -150,5 +153,9 @@ const call = name => args => {
 };
 
 export const native = Object.fromEntries(Object.keys(web).map(name => [name, call(name)]));
+
+// The reading code tells "no internet" by the words, so the phone's OFFLINE code is put into them.
+const getJson = native.getJson;
+native.getJson = args => getJson(args).catch(e => { throw e?.code === 'OFFLINE' ? Object.assign(new Error('offline'), { code: e.code }) : e; });
 
 export const haptic = kind => { native.haptic({ kind }).catch(() => {}); };

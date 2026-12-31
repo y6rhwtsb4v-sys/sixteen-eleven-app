@@ -41,7 +41,8 @@ async function start() {
   window.addEventListener('storage', ev => { if (ev.key === 'calorie-tracker-2') app.load().then(() => app.render()); });
 
   document.documentElement.dataset.ready = 'true';
-  if (!app.state.settings.seenFirstRun) screens.firstRun();
+  // Not over a message about a log that couldn't be read.
+  if (!app.state.settings.seenFirstRun && !app.damaged && !app.recovered && !app.saveFailed) screens.firstRun();
   app.syncHealth(app.sel);
 }
 start();

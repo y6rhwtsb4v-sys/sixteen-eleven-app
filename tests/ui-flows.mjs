@@ -1,0 +1,386 @@
+// Every journey, tapped through in Chromium at 393x852. Run after `npm run build`.
+//   node tests/ui-flows.mjs [part of a journey's name]
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, chromium, openApp, state, food, val, evening, TODAY, root } from './ui-common.mjs';
+
+const server = await serve();
+const browser = await chromium.launch();
+const only = process.argv[2];
+let passed = 0;
+const failed = [];
+
+const is = (got, want, what) => {
+  const ok = want instanceof RegExp ? want.test(String(got)) : got === want;
+  if (!ok) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${want}`);
+  passed++;
+};
+
+async function journey(name, options, run) {
+  if (only && !name.includes(only)) return;
+  const app = await openApp(browser, server.url, options);
+  const { page } = app;
+  page.setDefaultTimeout(8000);
+  const tick = async (ms = 800) => { await page.clock.runFor(ms); await page.waitForTimeout(60); };
+  const t = {
+    page, tick,
+    day: () => page.locator('.day h1').innerText(),
+    saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('calorie-tracker-2'))),
+    tap: async (label, scope = page) => { await scope.getByRole('button', { name: label, exact: typeof label === 'string' }).first().click(); await tick(); },
+    sheet: () => page.locator('dialog.sheet[open]').last(),
+    key: () => page.locator('dialog.sheet[open] .sheet-foot .key').last(),
+    closed: async () => is(await page.locator('dialog.sheet[open]').count(), 0, 'sheets left open'),
+    add: async () => { await page.locator('.day .keys').getByRole('button', { name: 'Food' }).click(); await tick(); },
+    burned: async () => { await page.locator('.day .keys').getByRole('button', { name: 'Burned' }).click(); await tick(); },
+    type: async text => { await page.locator('dialog[open] input.search').fill(text); await tick(); },
+    pick: async (kind, file) => {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), t.key().click()]);
+      await chooser.setFiles(path.join(root, 'fixtures', kind, file));
+    },
+  };
+  try {
+    await run(t);
+    is(app.errors.join(' | '), '', 'page errors');
+    console.log('ok   ', name);
+  } catch (e) {
+    failed.push(name);
+    console.log('FAIL ', name, '\n      ', e.message.split('\n').slice(0, 4).join('\n       '));
+    await page.screenshot({ path: `/tmp/flow-${failed.length}.png` }).catch(() => {});
+  }
+  await app.context.close();
+}
+
+const one = (foods, settings = {}, more = {}) => state({ [TODAY]: { foods, burn: null, workouts: [] } }, settings, more);
+
+await journey('first run: type a goal', { state: state({}, { seenFirstRun: false, goal: null }) }, async t => {
+  for (const d of ['1', '8', '0', '0']) await t.tap(d);
+  await t.tap('Use 1,800 a day');
+  is(await t.day(), '1,800 calories left today', 'day');
+  await t.page.reload(); await t.page.locator('html[data-ready]').waitFor();
+  is(await t.page.locator('dialog.firstrun').count(), 0, 'first run not shown again');
+});
+
+await journey('first run: skip, then set a goal from the day', { state: state({}, { seenFirstRun: false, goal: null }) }, async t => {
+  await t.tap('Skip');
+  is(await t.day(), '0 calories eaten today', 'day without a goal');
+  await t.tap('Set a daily goal');
+  await t.page.getByLabel('Calories a day').fill('900'); await t.tick();
+  is(await t.key().isDisabled(), true, 'under 1,200 refused');
+  await t.page.getByLabel('Calories a day').fill('2200'); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.day(), '2,200 calories left today', 'goal used');
+});
+
+await journey('first run: work it out', { state: state({}, { seenFirstRun: false, goal: null }) }, async t => {
+  await t.tap('Work it out for me');
+  const s = t.sheet();
+  await s.getByRole('radio', { name: 'Female' }).click();
+  await s.getByLabel('Age').fill('40');
+  await s.getByRole('radio', { name: 'cm', exact: true }).click();
+  await s.getByLabel('Height, cm').fill('165');
+  await s.getByRole('radio', { name: 'kg', exact: true }).click();
+  await s.getByLabel('Weight, kg').fill('70');
+  await s.getByRole('radio', { name: /All my active/ }).click(); await t.tick();
+  // Mifflin-St Jeor: 10*70 + 6.25*165 - 5*40 - 161 = 1370.25
+  is(await t.key().innerText(), /Use 1,370 a day/, 'resting figure');
+  await t.key().click(); await t.tick();
+  is(await t.day(), '1,370 calories left today', 'day');
+  await t.closed();
+});
+
+await journey('quick number, named number, undo', { state: state() }, async t => {
+  await t.add(); await t.type('320');
+  await t.tap('Add 320 calories');
+  is(await t.day(), '1,680 calories left today', 'after 320');
+  await t.tap('Undo');
+  is(await t.day(), '2,000 calories left today', 'undone');
+  await t.add(); await t.type('320 burrito');
+  await t.tap(/Add .burrito. as 320 calories/);
+  is((await t.saved()).days[TODAY].foods[0].name, 'burrito', 'named');
+});
+
+await journey('a food with 1/2 as the amount, then delete and undo', { state: state() }, async t => {
+  await t.add(); await t.type('banana');
+  await t.page.locator('dialog[open] .results .hit').first().click(); await t.tick();
+  const whole = Number((await t.key().innerText()).match(/Add ([\d,]+)/)[1]);
+  await t.page.getByLabel('Amount', { exact: true }).fill('1/2'); await t.tick();
+  const half = Number((await t.key().innerText()).match(/Add ([\d,]+)/)[1]);
+  is(Math.abs(half - whole / 2) <= 1, true, `half of ${whole} is ${half}`);
+  await t.key().click(); await t.tick();
+  await t.page.locator('.day .group button.line:not(.head)').first().click(); await t.tick();
+  await t.tap(/^Delete/, t.sheet());
+  is((await t.saved()).days[TODAY]?.foods.length ?? 0, 0, 'deleted');
+  await t.tap('Undo');
+  is((await t.saved()).days[TODAY].foods.length, 1, 'back again');
+});
+
+await journey('plus button adds once on a double tap', { state: state({ '2026-12-29': { foods: [food('Stew', 'dinner', 400)], burn: null, workouts: [] } }) }, async t => {
+  await t.add();
+  const plus = t.sheet().getByRole('button', { name: 'Add Stew, 400 calories' });
+  await plus.dblclick(); await t.tick();
+  is((await t.saved()).days[TODAY].foods.length, 1, 'one entry');
+});
+
+await journey('a whole meal from one sentence', { state: state() }, async t => {
+  await t.add(); await t.type('2 eggs, toast with butter and a coffee');
+  await t.tap(/^Look up \d+ foods/);
+  await t.key().filter({ hasText: /Add \d+ foods/ }).waitFor();
+  const label = await t.key().innerText();
+  const [, n, total] = label.match(/Add (\d+) foods, ([\d,]+)/);
+  await t.key().click(); await t.tick();
+  const foods = (await t.saved()).days[TODAY].foods;
+  is(foods.length, Number(n), 'foods added');
+  is(foods.reduce((s, f) => s + Math.round(f.kcal * f.qty), 0), Number(total.replace(',', '')), 'total matches the key');
+});
+
+await journey('over the goal and back', { state: one([food('Big dinner', 'dinner', 1900)]) }, async t => {
+  await t.add(); await t.type('300'); await t.tap('Add 300 calories');
+  is(await t.day(), '200 calories over goal today', 'over');
+  is(await t.page.locator('html.over').count(), 1, 'red');
+  await t.burned(); await t.tap('Type a number', t.sheet());
+  await t.page.getByLabel('What it is').selectOption('active');
+  await t.page.getByLabel('Calories', { exact: true }).fill('512'); await t.tick();
+  is(await t.key().innerText(), /Subtract 512/, 'key says the number');
+  await t.key().click(); await t.tick();
+  is(await t.day(), '312 calories left today', 'back under');
+  is(await t.page.locator('html.over').count(), 0, 'not red');
+});
+
+await journey('burned in kJ and a workout already inside the day', { state: one([food('Lunch', 'lunch', 600)]) }, async t => {
+  await t.burned(); await t.tap('Type a number', t.sheet());
+  await t.page.getByLabel('What it is').selectOption('active');
+  await t.page.getByLabel('Calories', { exact: true }).fill('2092');
+  await t.page.getByRole('radio', { name: 'kJ' }).click(); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.day(), '1,900 calories left today', '500 subtracted');
+  await t.burned(); await t.tap('Type a number', t.sheet());
+  await t.page.getByLabel('What it is').selectOption('workout');
+  await t.page.getByLabel('Calories', { exact: true }).fill('200'); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.day(), '1,900 calories left today', 'not counted twice');
+});
+
+await journey('a past day', { state: state() }, async t => {
+  await t.tap('Previous day');
+  await t.add(); await t.type('450'); await t.tap('Add 450 calories');
+  is(await t.day(), '1,550 calories under goal', 'past day');
+  is((await t.saved()).days['2026-12-29'].foods.length, 1, 'saved to the 29th');
+  await t.tap('Next day');
+  is(await t.day(), '2,000 calories left today', 'today untouched');
+  is(await t.page.getByRole('button', { name: 'Next day' }).isDisabled(), true, 'no future');
+});
+
+await journey('copy a meal and save a meal', { state: state({ '2026-12-29': { foods: [food('Oats', 'breakfast', 300), food('Milk', 'breakfast', 100)], burn: null, workouts: [] } }) }, async t => {
+  await t.tap('Previous day');
+  await t.tap(/^Breakfast, 400 calories/);
+  await t.tap(/Copy to another day/, t.sheet());
+  await t.page.getByLabel('Day', { exact: true }).fill(TODAY); await t.tick();
+  await t.key().click(); await t.tick();
+  is((await t.saved()).days[TODAY].foods.length, 2, 'copied');
+  await t.tap(/^Breakfast, 400 calories/);
+  await t.tap(/Save as a meal/, t.sheet());
+  await t.page.getByLabel('Name', { exact: true }).fill('Porridge');
+  await t.key().click(); await t.tick();
+  await t.add();
+  await t.tap(/^Add Porridge/, t.sheet());
+  is((await t.saved()).days[TODAY].foods.length, 4, 'saved meal added');
+});
+
+await journey('macro goals', { state: evening() }, async t => {
+  await t.tap('Settings'); await t.tap(/Protein, carbs and fat goals/, t.sheet());
+  await t.page.getByLabel('Protein, grams a day').fill('120');
+  await t.key().click(); await t.tick();
+  await t.tap('Done', t.sheet());
+  is(await t.page.locator('.macros').innerText(), /40 of 120 g/, 'bar text');
+});
+
+await journey('count half of what was burned', { state: evening() }, async t => {
+  await t.tap('Settings'); await t.tap(/Burned calories to count/, t.sheet());
+  await t.sheet().getByRole('radio', { name: 'Half' }).click(); await t.tick();
+  await t.tap('Done', t.sheet());
+  is(await t.day(), '606 calories left today', '2000 - 1650 + 256');
+});
+
+const v2 = JSON.stringify({ app: 'Calorie Tracker', format: 'calorie-log-backup', version: 2, savedAt: '2026-11-01T10:00:00Z', settings: { goal: 1800, count: 1 }, days: { '2026-10-31': { foods: [{ id: 'a', meal: 'lunch', name: 'Old soup', serving: '1 bowl', qty: 1, kcal: 250, p: null, c: null, f: null, src: { type: 'typed', ref: '' }, t: 1 }], burn: null, workouts: [] } } });
+await journey('restore a version 2 backup', { state: evening() }, async t => {
+  await t.tap('Settings');
+  const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), t.sheet().getByRole('button', { name: /Restore a backup/ }).click()]);
+  await chooser.setFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(v2) });
+  await t.tick();
+  is(await t.sheet().innerText(), /holds 1 day/, 'says what is in it');
+  await t.key().click(); await t.tick();
+  const s = await t.saved();
+  is(s.settings.goal, 1800, 'goal restored');
+  is(s.days['2026-10-31'].foods[0].name, 'Old soup', 'day restored');
+  is(s.settings.seenFirstRun, true, 'no first run again');
+});
+
+await journey('save a backup and a spreadsheet, then erase', { state: evening() }, async t => {
+  await t.tap('Settings');
+  let [download] = await Promise.all([t.page.waitForEvent('download'), t.sheet().getByRole('button', { name: /Save a backup/ }).click()]);
+  is(download.suggestedFilename(), 'eat-sum-backup-2026-12-30.json', 'backup name');
+  is(fs.readFileSync(await download.path(), 'utf8'), /Salmon, rice and broccoli/, 'backup holds the log');
+  [download] = await Promise.all([t.page.waitForEvent('download'), t.sheet().getByRole('button', { name: /spreadsheet/ }).click()]);
+  is(download.suggestedFilename(), /\.csv$/, 'csv name');
+  await t.tap(/Erase everything/, t.sheet());
+  await t.key().click(); await t.tick();
+  is(Object.keys((await t.saved()).days).length, 0, 'erased');
+  is(await t.page.evaluate(() => localStorage.getItem('calorie-tracker-2-previous')), null, 'no old copy left');
+});
+
+await journey('a damaged log', { state: '{"version": 3, "days": ' }, async t => {
+  is(await t.page.locator('.banner').innerText(), /couldn't be read/, 'says so');
+  const [download] = await Promise.all([t.page.waitForEvent('download'), t.page.getByRole('button', { name: 'Save the old file' }).click()]);
+  is(fs.readFileSync(await download.path(), 'utf8'), '{"version": 3, "days": ', 'old bytes kept');
+});
+
+await journey('brand search offline and online', { state: state() }, async t => {
+  await t.page.route('https://search.openfoodfacts.org/**', r => r.abort('internetdisconnected'));
+  await t.add(); await t.type('oat crunch');
+  await t.tap(/Search brands online/, t.sheet());
+  is(await t.sheet().innerText(), /needs the internet/, 'offline message');
+  await t.page.unroute('https://search.openfoodfacts.org/**');
+  await t.page.route('https://search.openfoodfacts.org/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ hits: [{ code: '3017620422003', product_name: 'Oat Crunch', brands: ['Acme'], serving_size: '40 g', serving_quantity: 40, nutriments: { 'energy-kcal_100g': 450, proteins_100g: 10, carbohydrates_100g: 60, fat_100g: 18 } }] }) }));
+  await t.tap('Try again', t.sheet());
+  await t.tap(/Oat Crunch, Acme/, t.sheet());
+  is(await t.key().innerText(), /Add 180 to/, '40 g of 450 per 100 g');
+});
+
+const product = { status: 1, product: { code: '3017620422003', product_name: 'Hazelnut spread', brands: 'Acme', serving_size: '15 g', serving_quantity: 15, nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
+await journey('scan a barcode', { state: state(), init: `window.__nncPhone = { scan: () => ({ barcode: '3017620422003', symbology: 'ean13' }), getJson: () => (${JSON.stringify({ status: 200, json: product })}) };` }, async t => {
+  await t.add(); await t.tap(/Scan a label or barcode/, t.sheet());
+  await t.key().filter({ hasText: /Add 81/ }).waitFor();
+  await t.key().click(); await t.tick();
+  is((await t.saved()).days[TODAY].foods[0].name, /Hazelnut spread/, 'logged');
+});
+
+await journey('camera refused', { state: state(), init: "window.__nncPhone = { scan: () => ({ unavailable: 'denied' }) };" }, async t => {
+  await t.add(); await t.tap(/Scan a label or barcode/, t.sheet());
+  is(await t.sheet().innerText(), /camera is off/, 'says why');
+  await t.tap(/Type the barcode number/, t.sheet());
+  is(await t.sheet().innerText(), /Only this number is sent/, 'says what is sent');
+});
+
+await journey('scan a nutrition label', { state: state() }, async t => {
+  await t.add();
+  const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), t.sheet().getByRole('button', { name: /Scan a label or barcode/ }).click()]);
+  await chooser.setFiles(path.join(root, 'fixtures/labels/us_label.png'));
+  await t.key().filter({ hasText: /Add/ }).waitFor({ timeout: 90000 });
+  // Anything the two readers did not agree on is confirmed by hand.
+  const right = t.sheet().getByRole('button', { name: "It's right" });
+  while (await right.count()) { await right.first().click(); await t.tick(); }
+  is(await t.key().innerText(), /Add 230 to/, 'one serving');
+  await t.page.getByLabel('Amount', { exact: true }).fill('2'); await t.tick();
+  is(await t.key().innerText(), /Add 460 to/, 'two servings');
+  await t.key().click(); await t.tick();
+  is((await t.saved()).days[TODAY].foods[0].src.type, 'label', 'logged from the label');
+});
+
+// ---------- the reading screen, every question ----------
+const dinner = () => one([food('Dinner', 'dinner', 1650)]);
+const read = async (t, file) => {
+  await t.burned(); await t.pick('fitness', file);
+  await t.page.locator('dialog[open] .sum-line').waitFor({ timeout: 90000 }); await t.tick();
+};
+const settle = async t => {
+  const right = t.sheet().getByRole('button', { name: "It's right" });
+  while (await right.count()) { await right.first().click(); await t.tick(); }
+};
+
+await journey('screenshot from another day asks which day', { state: dinner() }, async t => {
+  await read(t, 'dark_rings.png');
+  is(await t.sheet().innerText(), /Which day is it for/, 'asks');
+  await settle(t);
+  is(await t.key().isDisabled(), true, 'waits for the answer');
+  await t.tap('Today', t.sheet());
+  is(await t.key().innerText(), /Subtract 512/, 'key');
+  await t.key().click(); await t.tick();
+  is(await t.day(), '862 calories left today', 'subtracted');
+  await t.tap('Undo');
+  is(await t.day(), '350 calories left today', 'undone');
+  // The same picture again is pointed out.
+  await read(t, 'dark_rings.png'); await settle(t); await t.tap('Today', t.sheet()); await t.key().click(); await t.tick();
+  await read(t, 'dark_rings.png'); await t.tap('Today', t.sheet());
+  is(await t.sheet().innerText(), /already added this picture/, 'same picture twice');
+});
+
+await journey('screenshot of one workout, and change the number', { state: dinner() }, async t => {
+  await read(t, 'dark_workout_grid.png');
+  is(await t.sheet().innerText(), /Shows one workout/, 'scope');
+  await settle(t);
+  is(await t.key().innerText(), /Subtract 263/, 'key');
+  await t.tap(/^Change 263/, t.sheet());
+  await t.page.getByLabel('Calories as they should read').fill('300'); await t.tick();
+  is(await t.key().innerText(), /Subtract 300/, 'corrected');
+});
+
+await journey('screenshot of a week is refused', { state: dinner() }, async t => {
+  await read(t, 'dark_week_view.png');
+  is(await t.sheet().innerText(), /week or a month/, 'warns');
+  is(await t.key().isDisabled(), true, 'nothing to add');
+});
+
+await journey('screenshot in kJ', { state: dinner() }, async t => {
+  await read(t, 'light_kj.png');
+  await t.tap('My whole day', t.sheet());
+  is(await t.sheet().innerText(), /kJ \u00f7 4\.184/, 'shows the conversion');
+});
+
+await journey('screenshot with no calories: type it', { state: dinner() }, async t => {
+  await read(t, 'no_calories.png');
+  is(await t.sheet().innerText(), /No calorie number was found/, 'says so');
+  is(await t.key().isDisabled(), true, 'nothing to add');
+});
+
+await journey('screenshot of rows with a total', { state: dinner() }, async t => {
+  await read(t, 'light_rows_total.png');
+  is(await t.sheet().innerText(), /523/, 'active figure');
+  is(await t.sheet().innerText(), /Total 2,?335[\s\S]*isn't subtracted/, 'total not subtracted');
+});
+
+await journey('Apple Health', { state: dinner(), init: "window.__nncPhone = { healthAvailable: () => ({ available: true }), healthRequest: () => ({ asked: true }), healthDay: () => ({ active: 400, resting: 1600, workouts: [] }) };" }, async t => {
+  await t.burned(); await t.tap(/Use Apple Health/, t.sheet());
+  await t.tick();
+  is(await t.day(), '750 calories left today', 'subtracted');
+  await t.closed();
+});
+
+await journey('progress: week, weight, delete and undo', { state: evening() }, async t => {
+  await t.tap('Progress');
+  is(await t.sheet().innerText(), /No weigh-ins yet/, 'empty');
+  is(await t.sheet().innerText(), /Not enough to say yet/, 'no guess');
+  await t.tap('Log weight', t.sheet());
+  await t.page.getByLabel('Weight', { exact: true }).fill('180'); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.sheet().innerText(), /180 lb/, 'listed');
+  await t.tap(/^Delete the weigh-in/, t.sheet());
+  is(Object.keys((await t.saved()).weights).length, 0, 'deleted');
+  await t.tap('Undo');
+  is(Object.keys((await t.saved()).weights).length, 1, 'back');
+});
+
+await journey('small print pages', { state: state() }, async t => {
+  await t.tap('Settings');
+  for (const [name, text] of [[/Where the numbers/, /USDA/], [/^Privacy/, /no account/], [/^Licences/, /Open Font License/i], [/Apple Health/, /only reads/]]) {
+    await t.tap(name, t.sheet()); await t.tick();
+    is(await t.sheet().innerText(), text, String(name));
+    await t.tap('Back', t.sheet());
+  }
+});
+
+await journey('left open overnight', { state: evening(), now: '2026-12-30T23:59:00' }, async t => {
+  await t.page.clock.fastForward('05:00'); await t.tick(31000);
+  is(await t.day(), '2,000 calories left today', 'new day');
+});
+
+await journey('keyboard: escape closes a sheet and focus returns', { state: state() }, async t => {
+  await t.tap('Settings');
+  await t.page.keyboard.press('Escape'); await t.tick();
+  await t.closed();
+  is(await t.page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Settings', 'focus back');
+});
+
+await browser.close();
+server.close();
+console.log(`\n${passed} checks passed, ${failed.length} journeys failed${failed.length ? ': ' + failed.join('; ') : ''}`);
+process.exit(failed.length ? 1 : 0);

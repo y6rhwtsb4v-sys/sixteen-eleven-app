@@ -158,7 +158,7 @@ export function makeBackup(state, now = new Date()) {
   const { settings, days, weights, meals } = state;
   return JSON.stringify({ format: BACKUP_FORMAT, app: APP_NAME, version: VERSION, savedAt: now.toISOString(), settings, days, weights, meals }, null, 1);
 }
-const NOT_A_BACKUP = `That file isn't a ${APP_NAME} backup. Choose the file you saved with Save a backup.`;
+const NOT_A_BACKUP = `That file isn't ${/^[aeiou]/i.test(APP_NAME) ? 'an' : 'a'} ${APP_NAME} backup. Choose the file you saved with Save a backup.`;
 export function readBackup(textIn) {
   let raw;
   try { raw = JSON.parse(textIn); } catch { return { ok: false, message: NOT_A_BACKUP }; }
