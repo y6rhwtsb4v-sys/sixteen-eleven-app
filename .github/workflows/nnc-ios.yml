@@ -81,6 +81,14 @@ jobs:
           # the App Store pictures, on the biggest iPhone only
           if [ "$DEVICE" = "iPhone 17 Pro Max" ]; then
             xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+            # make it half past nine in the morning here, so the app's idea of the meal agrees with the status bar
+            off=$(( 9 - 10#$(date -u +%H) )); [ $off -lt -12 ] && off=$(( off + 24 ))
+            sudo ln -sf "/var/db/timezone/zoneinfo/Etc/GMT$(printf '%+d' $(( -off )))" /etc/localtime
+            if [ -f ios-extra/test-media/food.jpg ]; then
+              export TEST_RUNNER_NNC_FOOD=1
+              xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
+              sleep 5
+            fi
             xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
             sleep 5
             xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png

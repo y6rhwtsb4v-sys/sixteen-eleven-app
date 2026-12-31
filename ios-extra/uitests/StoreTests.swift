@@ -1,4 +1,6 @@
 import XCTest
+import StoreKit
+import StoreKitTest
 
 /// The pictures for the App Store: the real app with an example day put in through the stub page.
 /// Run on the biggest iPhone only, with the status bar set to 9:41.
@@ -140,6 +142,33 @@ class StorePictures: NNCTestCase {
         tap(app.webViews.buttons["Burned"].firstMatch)
         XCTAssertTrue(button("label CONTAINS %@", "Pick a screenshot").waitForExistence(timeout: 30))
         picture("09-burned")
+    }
+
+    func test11_TipSheet() throws {
+        let store = try SKTestSession(configurationFileNamed: "Tips")
+        store.resetToDefaultState()
+        store.disableDialogs = true
+        store.storefront = "USA"
+        store.locale = Locale(identifier: "en_US")
+        day("storeEvening")
+        tap(app.webViews.buttons["Settings"])
+        tap(button("label CONTAINS %@", "Tip sum"))
+        let priced = button("label CONTAINS %@", "4.99")
+        XCTAssertTrue(priced.waitForExistence(timeout: 40), "no prices from the test store")
+        picture("tip-sheet")
+    }
+
+    /// Only when there is a photograph of food to choose.
+    func test12_FoodPhoto() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["NNC_FOOD"] == "1", "no food photograph to use")
+        day("storeEvening")
+        tap(app.webViews.buttons["Food"].firstMatch)
+        tap(button("label CONTAINS %@", "Photo of your food"))
+        tap(button("label CONTAINS %@", "Choose from your photos"))
+        choose(2) // it arrived before the label and the screenshot
+        XCTAssertTrue(app.webViews.staticTexts["What is it?"].waitForExistence(timeout: 30))
+        sleep(12)
+        picture("food-photo")
     }
 
     func test10_FirstRunHealth() {

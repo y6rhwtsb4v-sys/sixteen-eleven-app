@@ -23,6 +23,32 @@
   const missing = (want, have) => { const left = [...have]; return want.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i, 1); return false; }); };
 
   const steps = {
+    async tipList() {
+      const { tips } = await P().tips();
+      const ids = ['banana', 'coffee', 'burrito'].map(k => `com.tyrellpowe.nononsensecal.tip.${k}`);
+      say('tipList', tips.map(t => t.id).join() === ids.join(), tips.map(t => t.price).join(' '));
+    },
+    async tipBuy() {
+      const { result } = await P().tip({ id: 'com.tyrellpowe.nononsensecal.tip.coffee' });
+      say('tipBuy', result === 'done', result);
+    },
+    async tipBuyAgain() {
+      const { result } = await P().tip({ id: 'com.tyrellpowe.nononsensecal.tip.coffee' });
+      say('tipBuyAgain', result === 'done', result);
+    },
+    async tipAsk() {
+      await P().addListener('tipDone', () => say('tipApproved', true));
+      const { result } = await P().tip({ id: 'com.tyrellpowe.nononsensecal.tip.banana' });
+      say('tipAsk', result === 'pending', result);
+    },
+    async tipFail() {
+      const { result } = await P().tip({ id: 'com.tyrellpowe.nononsensecal.tip.burrito' });
+      say('tipFail', result === 'failed', result);
+    },
+    async tipUnknown() {
+      const { result } = await P().tip({ id: 'com.example.other' });
+      say('tipUnknown', result === 'failed', result);
+    },
     async info() {
       const r = await P().info();
       say('info', /^\d+\.\d+/.test(r.version) && !!r.build && r.args.includes('-nncStub'), `v${r.version} build ${r.build}`);

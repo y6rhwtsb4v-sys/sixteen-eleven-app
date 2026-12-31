@@ -44,6 +44,9 @@ if test == '1'
   Dir[File.join(root, 'ios-extra/uitests/*.swift')].sort.each do |f|
     tests.add_file_references([sources.new_file(f)])
   end
+  tip_files = project.main_group.new_group('Tips', File.join(root, 'ios-extra/tips'))
+  tests.add_file_references([tip_files.new_file(File.join(root, 'ios-extra/tips/TipsTests.swift'))])
+  tests.add_resources([tip_files.new_file(File.join(root, 'ios-extra/tips/Tips.storekit'))])
   tests.build_configurations.each do |c|
     s = c.build_settings
     s['TEST_TARGET_NAME'] = 'App'

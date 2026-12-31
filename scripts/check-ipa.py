@@ -44,6 +44,8 @@ search_history = {'NSPrivacyCollectedDataType': 'NSPrivacyCollectedDataTypeSearc
                   'NSPrivacyCollectedDataTypePurposes': ['NSPrivacyCollectedDataTypePurposeAppFunctionality']}
 check('privacy manifest: no tracking, only search history (not linked, app functionality)',
       privacy.get('NSPrivacyTracking') is False and privacy.get('NSPrivacyCollectedDataTypes') == [search_history])
+check('no StoreKit test file in the app',
+      not any(f.endswith('.storekit') for _, _, files in os.walk(app) for f in files))
 check('web app present', os.path.exists(os.path.join(app, 'public/index.html')))
 
 markers = [b'debugDump', b'debugStateInfo', b'debugCorruptState', b'-nncLocalJson', b'-nncStub', b'-nncReset']
