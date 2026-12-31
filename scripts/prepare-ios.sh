@@ -64,6 +64,7 @@ if [ "$TEST" = 1 ]; then
   cp ios-extra/stub/stub.js ios/App/App/public/stub.js
   mkdir -p ios/App/App/public/fixtures
   cp -R fixtures/vision fixtures/fitness fixtures/labels fixtures/barcodes ios/App/App/public/fixtures/
+  cp ios-extra/test-media/food.jpg ios/App/App/public/fixtures/
 fi
 
 # icon and launch screen (one plain blue)

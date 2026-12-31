@@ -57,23 +57,26 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd 2>&1 | tee build/test.log | grep -E "error:|\*\* " || { tail -60 build/test.log; exit 1; }
-      - name: Film the sheets opening
+      - name: Two pictures and the classifier
         run: |
           UDID=${{ steps.sim.outputs.udid }}
-          touch ios-extra/test-media/food.jpg && xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
-          python3 -m venv build/venv && build/venv/bin/pip install -q pillow imageio-ffmpeg
-          python3 ios-extra/testserver.py 8765 > build/server.log 2>&1 &
-          xcrun simctl io "$UDID" recordVideo --codec=h264 --force build/motion.mp4 &
-          rec=$!
-          sleep 3
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+          off=$(( 9 - 10#$(date -u +%H) )); [ $off -lt -12 ] && off=$(( off + 24 ))
+          sudo ln -sf "/var/db/timezone/zoneinfo/Etc/GMT$(printf '%+d' $(( -off )))" /etc/localtime
+          for f in ios-extra/test-media/food.jpg fixtures/labels/us_label.png ios-extra/test-media/store_active.png; do
+            touch $f && xcrun simctl addmedia "$UDID" $f; sleep 5
+          done
+          run() {
+            local name=$1; shift
+            TEST_RUNNER_NNC_FOOD=1 xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+              -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO \
+              -resultBundlePath "build/$name.xcresult" "$@" 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* "
+            return ${PIPESTATUS[0]}
+          }
           status=0
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
-            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO \
-            -only-testing:AppUITests/MotionTests -resultBundlePath build/result.xcresult 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* " || status=1
-          kill -INT $rec; wait $rec || true
-          mkdir -p out/motion
-          build/venv/bin/python ios-extra/frames.py build/motion.mp4 out/motion | tee out/motion.txt
-          cp build/motion.mp4 out/motion/ || true
+          run store -only-testing:AppUITests/DiagTests -only-testing:AppUITests/StorePictures/test06_Label -only-testing:AppUITests/StorePictures/test12_FoodPhoto || status=1
+          xcrun simctl ui "$UDID" appearance dark
+          run storedark -only-testing:AppUITests/StoreDarkPictures/test06_Label -only-testing:AppUITests/StoreDarkPictures/test12_FoodPhoto || status=1
           exit $status
       - name: Collect the results
         if: ${{ !cancelled() }}
