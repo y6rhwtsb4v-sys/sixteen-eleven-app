@@ -109,11 +109,6 @@
       const bad = report.filter(r => r.want !== r.got);
       say('barcodes', !bad.length, `${report.length - bad.length}/${report.length} ` + bad.map(r => `${r.f}:${r.got}`).join(' '));
     },
-    async classifyFood() {
-      const r = await P().classify({ path: 'bundle:fixtures/food.jpg' });
-      await dump('classify-food.json', r);
-      say('classifyFood', true, r.labels.map(l => `${l.id}=${Math.round(l.c * 100) / 100}`).join(' '));
-    },
     async classify() {
       const r = await P().classify({ path: 'bundle:fixtures/fitness/dark_rings.png' });
       await dump('classify.json', r);

@@ -95,6 +95,7 @@ html.over dialog.sheet::backdrop { background: var(--red); }
   border-radius: 14px 14px 0 0; overflow: hidden; transition: transform .28s cubic-bezier(.2,.8,.2,1); animation: up .28s cubic-bezier(.2,.8,.2,1); }
 @keyframes up { from { transform: translateY(100%); } }
 dialog.placing .panel { animation: none; opacity: 0; }
+dialog.still .panel { animation: none; }
 .panel.dragging { transition: none; }
 dialog.closing .panel { transform: translateY(105%) !important; }
 dialog.closing::backdrop { opacity: .4; }

@@ -3,6 +3,7 @@ import { createApp } from './ui/app.js';
 import { createDay } from './ui/day.js';
 import { createScreens } from './ui/screens.js';
 import { watchKeyboard } from './ui/keyboard.js';
+import { foodIndex } from './ui/foodlist.js';
 import { todayKey } from './dates.js';
 
 async function start() {
@@ -18,6 +19,8 @@ async function start() {
   document.getElementById('app').append(day.el);
   app.onRender(day.render);
   app.render({ animate: false });
+  // The food list is read ahead, so the first "+ Food" opens as fast as the second.
+  setTimeout(() => foodIndex().catch(() => {}), 1000);
 
   // Left open overnight, "today" moves on. In the background, make sure the log is written.
   let lastToday = todayKey();

@@ -92,7 +92,13 @@ export function openSheet(first, { onClose, name = '' } = {}) {
   dialog.showModal();
   panel.focus({ preventScroll: true });
   sheet.push(first);
-  requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('placing')));
+  // With a field in focus the phone holds the page still until its keyboard is up, and the slide would be
+  // lost in an empty screen. That sheet is simply there, and the keyboard is what moves. (Pages may focus
+  // their field in a microtask, so this looks one microtask later.)
+  queueMicrotask(() => {
+    if (document.activeElement !== panel && panel.contains(document.activeElement)) dialog.classList.replace('placing', 'still');
+    else requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('placing')));
+  });
   return sheet;
 }
 
