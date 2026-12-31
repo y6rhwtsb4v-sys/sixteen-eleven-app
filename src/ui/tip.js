@@ -40,7 +40,8 @@ export function tipPage() {
         }))));
     if (!asked) {
       asked = true;
-      const got = list => { prices = new Map((Array.isArray(list) ? list : []).filter(t => t?.price && TIPS.some(([id]) => id === t.id)).map(t => [t.id, String(t.price)])); redraw(); };
+      // the plugin answers { tips: [...] }, the browser stand-in a plain list
+      const got = list => { prices = new Map((Array.isArray(list) ? list : list?.tips ?? []).filter(t => t?.price && TIPS.some(([id]) => id === t.id)).map(t => [t.id, String(t.price)])); redraw(); };
       native.tips().then(got, () => got([]));
     }
   };
