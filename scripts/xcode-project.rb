@@ -47,6 +47,7 @@ if test == '1'
   tests.build_configurations.each do |c|
     s = c.build_settings
     s['TEST_TARGET_NAME'] = 'App'
+    s['PRODUCT_NAME'] = '$(TARGET_NAME)'
     s['GENERATE_INFOPLIST_FILE'] = 'YES'
     s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.tyrellpowe.nononsensecal.uitests'
     s['SWIFT_VERSION'] = '5.0'

@@ -24,7 +24,7 @@ extension NoNonsensePlugin {
     @objc func debugHealthSeed(_ call: CAPPluginCall) {
         let store = health.store
         let types: Set<HKSampleType> = [health.active, health.resting, health.mass, HKObjectType.workoutType()]
-        store.requestAuthorization(toShare: types, read: Set(types)) { ok, error in
+        store.requestAuthorization(toShare: types, read: types as Set<HKObjectType>) { ok, error in
             guard ok else { return call.reject("nncDebugWriteSample: not allowed", nil, error) }
             let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(60)
             let end = start.addingTimeInterval(120)
