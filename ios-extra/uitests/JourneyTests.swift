@@ -62,6 +62,7 @@ final class JourneyTests: NNCTestCase {
         says("How many calories a day?")
         for digit in ["1", "8", "0", "0"] { tap(digit) }
         tap("Use 1,800 a day")
+        tap("Not now") // the Apple Health step
         says("1,800 calories left today")
     }
 

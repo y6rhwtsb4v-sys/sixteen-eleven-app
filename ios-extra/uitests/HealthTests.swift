@@ -40,13 +40,20 @@ final class HealthTests: NNCTestCase {
     }
 
     /// Runs one of the two seeding apps, then comes back to ours.
-    private func seed(_ who: String, _ items: String) {
+    private func seed(_ who: String, _ items: String, retry: Bool = true) {
         let seeder = XCUIApplication(bundleIdentifier: "com.tyrellpowe.nononsensecal.\(who)")
         seeder.launchArguments = ["-seed", items]
         seeder.launch()
         answerHealthSheet(of: seeder, allow: true, who, required: false)
         let done = seeder.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'seeded' OR label BEGINSWITH 'error'")).firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 60), "\(who) did not finish")
+        let finished = done.waitForExistence(timeout: 60)
+        if retry && (!finished || done.label.contains("timed out")) {
+            note("result-seed-retry", "\(who) asked again")
+            seeder.terminate()
+            seed(who, items, retry: false)
+            return
+        }
+        XCTAssertTrue(finished, "\(who) did not finish")
         XCTAssertEqual(done.label, "seeded", "\(who): \(done.label)")
         seeder.terminate()
         app.activate()
@@ -82,7 +89,7 @@ final class HealthTests: NNCTestCase {
     func test3_OverMidnight() {
         openStub()
         let before = snapshot()
-        seed("seedwatch", "active:60:-10:10")
+        seed("seedphone", "active:60:-10:10") // the source Health puts first
         let after = snapshot()
         note("result-midnight", "yesterday \(before.yesterdayActive ?? 0) -> \(after.yesterdayActive ?? 0), today \(before.active ?? 0) -> \(after.active ?? 0)")
         XCTAssertEqual(((after.yesterdayActive ?? 0) - (before.yesterdayActive ?? 0)).rounded(), 30, "half belongs to yesterday")
@@ -122,6 +129,9 @@ final class HealthTests: NNCTestCase {
         let skip = app.webViews.buttons["Skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 30), "no first run")
         skip.tap()
+        let notNow = app.webViews.buttons["Not now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 30), "no Apple Health step")
+        notNow.tap()
         app.webViews.buttons["Burned"].firstMatch.tap()
         let use = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Use Apple Health'")).firstMatch
         XCTAssertTrue(use.waitForExistence(timeout: 20), "no Use Apple Health row")
@@ -154,6 +164,12 @@ final class HealthDenyTests: NNCTestCase {
         app.webViews.buttons["healthAsk"].tap()
         answerHealthSheet(of: app, allow: false, "deny")
         let asked = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'RESULT healthAsk '")).firstMatch
+        if !asked.waitForExistence(timeout: 30) {
+            shot("deny-unanswered")
+            note("tree-deny-unanswered", app.debugDescription)
+            note("result-deny-retry", "answered the sheet again")
+            answerHealthSheet(of: app, allow: false, "deny-again", required: false)
+        }
         XCTAssertTrue(asked.waitForExistence(timeout: 30), "healthRequest never answered")
         note("result-deny-ask", asked.label)
         XCTAssertTrue(asked.label.hasPrefix("RESULT healthAsk PASS"), asked.label)

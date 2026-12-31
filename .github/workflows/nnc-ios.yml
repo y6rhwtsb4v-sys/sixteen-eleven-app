@@ -22,7 +22,7 @@ jobs:
           - { device: 'iPhone 17 Pro Max', slug: 'pro-max' }
           - { device: 'iPhone 17e', slug: 'small' }
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       DEVICE: ${{ matrix.device }}
       OS_VERSION: '26.5'
@@ -77,7 +77,15 @@ jobs:
           APPS=build/dd/Build/Products/Debug-iphonesimulator
           xcrun simctl install "$UDID" "$APPS/SeedWatch.app"
           xcrun simctl install "$UDID" "$APPS/SeedPhone.app"
-          run result -skip-testing:AppUITests/HealthDenyTests || status=1
+          run result -skip-testing:AppUITests/HealthDenyTests -skip-testing:AppUITests/StorePictures -skip-testing:AppUITests/StoreDarkPictures || status=1
+          # the App Store pictures, on the biggest iPhone only
+          if [ "$DEVICE" = "iPhone 17 Pro Max" ]; then
+            xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+            xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
+            sleep 5
+            xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
+            run store -only-testing:AppUITests/StorePictures -only-testing:AppUITests/StoreDarkPictures || status=1
+          fi
           exit $status
       - name: Collect the results
         if: ${{ !cancelled() }}
