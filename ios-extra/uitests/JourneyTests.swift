@@ -144,7 +144,7 @@ final class JourneyTests: NNCTestCase {
         expect(subtract, "the Subtract key", timeout: 90)
         subtract.tap()
         says("calories left today")
-        expect(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'From a screenshot'")).firstMatch, "the burned line")
+        expect(button("label CONTAINS %@", "Active, whole day, 639"), "the burned line")
         shot("day-burned")
     }
 

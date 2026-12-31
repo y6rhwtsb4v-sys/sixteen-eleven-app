@@ -86,9 +86,13 @@ export function openSheet(first, { onClose, name = '' } = {}) {
   dialog.addEventListener('click', ev => { if (ev.target === dialog) sheet.close(); });
   drag(panel, body, sheet);
   document.body.append(dialog);
+  // showModal gives the panel the focus, and WebKit scrolls to whatever has it, a moment later. So the panel
+  // takes the focus in its final place, unseen, and the slide from below starts two frames on.
+  dialog.classList.add('placing');
   dialog.showModal();
   panel.focus({ preventScroll: true });
   sheet.push(first);
+  requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove('placing')));
   return sheet;
 }
 

@@ -564,6 +564,16 @@ await journey('photo of food: a word the list lacks', { state: state(), init: ey
   await t.tap(/^Add Sushi/, t.sheet());
   is((await t.saved()).days[TODAY].foods[0].name, 'Sushi', 'typed with the name');
 });
+await journey('photo of food: a word the list lacks among foods it has', { state: state(), init: eye([{ id: 'salad', c: 0.8 }, { id: 'lettuce', c: 0.5 }, { id: 'tomato', c: 0.3 }, { id: 'sandwich', c: 0.2 }]) }, async t => {
+  await snap(t);
+  const text = await t.sheet().innerText();
+  is(text, /Looks like salad\. It isn't in the list\./, 'says so');
+  is(text, /Lettuce[\s\S]*Tomato[\s\S]*None of these/, 'and still offers the foods it has');
+  is(await t.page.getByLabel(/^Calories for/).count(), 2, 'a field for each word the list lacks');
+  await t.page.getByLabel('Calories for Salad').fill('410');
+  await t.tap(/^Add Salad/, t.sheet());
+  is((await t.saved()).days[TODAY].foods[0].kcal, 410, 'typed calories');
+});
 await journey('photo of food: nothing recognised', { state: state(), init: eye([{ id: 'table', c: 0.9 }]) }, async t => {
   await snap(t);
   is(await t.sheet().innerText(), /I can't tell what this is\./, 'says so');

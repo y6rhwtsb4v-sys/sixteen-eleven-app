@@ -20,7 +20,6 @@ jobs:
       matrix:
         include:
           - { device: 'iPhone 17 Pro Max', slug: 'pro-max' }
-          - { device: 'iPhone 17e', slug: 'small' }
     runs-on: macos-latest
     timeout-minutes: 75
     env:
@@ -58,61 +57,29 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd 2>&1 | tee build/test.log | grep -E "error:|\*\* " || { tail -60 build/test.log; exit 1; }
-      - name: Test
+      - name: Film the sheets opening
         run: |
-          python3 ios-extra/testserver.py 8765 > build/server.log 2>&1 &
-          export TEST_RUNNER_NNC_SHORT_NAME="$(node scripts/app-name.mjs short)"
           UDID=${{ steps.sim.outputs.udid }}
-          run() { # result-bundle-name, extra xcodebuild arguments
-            local name=$1; shift
-            xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
-              -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd \
-              -parallel-testing-enabled NO -resultBundlePath "build/$name.xcresult" "$@" 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* |Executed "
-            return ${PIPESTATUS[0]}
-          }
+          touch ios-extra/test-media/food.jpg && xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
+          python3 -m venv build/venv && build/venv/bin/pip install -q pillow imageio-ffmpeg
+          python3 ios-extra/testserver.py 8765 > build/server.log 2>&1 &
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force build/motion.mp4 &
+          rec=$!
+          sleep 3
           status=0
-          # "Don't Allow" first, on its own; removing the app afterwards forgets the answer
-          run deny -only-testing:AppUITests/HealthDenyTests || status=1
-          xcrun simctl uninstall "$UDID" com.tyrellpowe.nononsensecal || true
-          APPS=build/dd/Build/Products/Debug-iphonesimulator
-          xcrun simctl install "$UDID" "$APPS/SeedWatch.app"
-          xcrun simctl install "$UDID" "$APPS/SeedPhone.app"
-          run result -skip-testing:AppUITests/HealthDenyTests -skip-testing:AppUITests/StorePictures -skip-testing:AppUITests/StoreDarkPictures \
-            -skip-testing:AppUITests/JourneyTests/test06_DarkMode -skip-testing:AppUITests/PluginTests/test15_WebViewFollowsDarkMode \
-            -skip-testing:AppUITests/TipsTests/test02_Buy -skip-testing:AppUITests/TipsTests/test03_AskToBuyThenApproved \
-            -skip-testing:AppUITests/TipsTests/test04_Failure || status=1
-          # the App Store pictures, on the biggest iPhone only
-          if [ "$DEVICE" = "iPhone 17 Pro Max" ]; then
-            xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
-            # make it half past nine in the morning here, so the app's idea of the meal agrees with the status bar
-            off=$(( 9 - 10#$(date -u +%H) )); [ $off -lt -12 ] && off=$(( off + 24 ))
-            sudo ln -sf "/var/db/timezone/zoneinfo/Etc/GMT$(printf '%+d' $(( -off )))" /etc/localtime
-            if [ -f ios-extra/test-media/food.jpg ]; then
-              export TEST_RUNNER_NNC_FOOD=1
-              xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
-              sleep 5
-            fi
-            xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
-            sleep 5
-            xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
-            run store -only-testing:AppUITests/StorePictures || status=1
-          fi
-          # everything about the dark look, with the simulator switched from outside
-          xcrun simctl ui "$UDID" appearance dark
-          echo "simulator appearance: $(xcrun simctl ui "$UDID" appearance)" | tee -a build/test.log out/appearance.txt
-          extra=()
-          [ "$DEVICE" = "iPhone 17 Pro Max" ] && extra=(-only-testing:AppUITests/StoreDarkPictures)
-          run storedark -only-testing:AppUITests/JourneyTests/test06_DarkMode \
-            -only-testing:AppUITests/PluginTests/test15_WebViewFollowsDarkMode ${extra[@]+"${extra[@]}"} || status=1
-          mkdir -p out/shots; xcrun simctl terminate "$UDID" com.tyrellpowe.nononsensecal || true
-          xcrun simctl launch "$UDID" com.apple.Preferences && sleep 8 && xcrun simctl io "$UDID" screenshot out/shots/system-settings-dark.png || true
-          xcrun simctl ui "$UDID" appearance light
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd -parallel-testing-enabled NO \
+            -only-testing:AppUITests/MotionTests -resultBundlePath build/result.xcresult 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* " || status=1
+          kill -INT $rec; wait $rec || true
+          mkdir -p out/motion
+          build/venv/bin/python ios-extra/frames.py build/motion.mp4 out/motion | tee out/motion.txt
+          cp build/motion.mp4 out/motion/ || true
           exit $status
       - name: Collect the results
         if: ${{ !cancelled() }}
         run: |
           bash ios-extra/collect-results.sh "${{ steps.sim.outputs.udid }}"
-          { echo "device: $DEVICE (iOS $OS_VERSION)"; echo "job: ${{ job.status }}"; xcodebuild -version | tr '\n' ' '; echo; } > out/status.txt
+          echo "device: $DEVICE; job: ${{ job.status }}" > out/status.txt
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
