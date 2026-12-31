@@ -2,7 +2,7 @@ node_modules/
 dist/
 dist-test/
 build/
-ios/
+/ios/
 test-output/
 screenshots/
 AuthKey*.p8

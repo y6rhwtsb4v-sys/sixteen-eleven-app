@@ -1,0 +1,61 @@
+# Sets what the template leaves out of ios/App/App.xcodeproj: iPhone only,
+# iOS 16, version, entitlements, privacy manifest, and (for tests only) the
+# UI test target and a scheme that runs it.
+require 'xcodeproj'
+require 'fileutils'
+
+version, build, test = ARGV
+root = File.expand_path('..', __dir__)
+project_path = File.join(root, 'ios/App/App.xcodeproj')
+project = Xcodeproj::Project.open(project_path)
+app = project.targets.find { |t| t.name == 'App' } or abort('no App target')
+group = project.main_group['App'] or abort('no App group')
+
+%w[App.entitlements PrivacyInfo.xcprivacy].each do |name|
+  FileUtils.cp(File.join(root, 'ios-extra/app', name), File.join(root, 'ios/App/App', name))
+end
+group.new_file('App.entitlements')
+app.add_resources([group.new_file('PrivacyInfo.xcprivacy')])
+
+(project.build_configurations + app.build_configurations).each do |c|
+  c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+end
+app.build_configurations.each do |c|
+  s = c.build_settings
+  s['TARGETED_DEVICE_FAMILY'] = '1'
+  s['SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD'] = 'NO'
+  s['SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD'] = 'NO'
+  s['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.tyrellpowe.nononsensecal'
+  s['MARKETING_VERSION'] = version
+  s['CURRENT_PROJECT_VERSION'] = build
+end
+attributes = project.root_object.attributes['TargetAttributes'] ||= {}
+(attributes[app.uuid] ||= {})['SystemCapabilities'] = { 'com.apple.HealthKit' => { 'enabled' => 1 } }
+
+scheme = Xcodeproj::XCScheme.new
+scheme.add_build_target(app)
+scheme.set_launch_target(app)
+
+if test == '1'
+  tests = project.new_target(:ui_test_bundle, 'AppUITests', :ios, '16.0')
+  tests.add_dependency(app)
+  sources = project.main_group.new_group('AppUITests', File.join(root, 'ios-extra/uitests'))
+  Dir[File.join(root, 'ios-extra/uitests/*.swift')].sort.each do |f|
+    tests.add_file_references([sources.new_file(f)])
+  end
+  tests.build_configurations.each do |c|
+    s = c.build_settings
+    s['TEST_TARGET_NAME'] = 'App'
+    s['GENERATE_INFOPLIST_FILE'] = 'YES'
+    s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.tyrellpowe.nononsensecal.uitests'
+    s['SWIFT_VERSION'] = '5.0'
+    s['TARGETED_DEVICE_FAMILY'] = '1'
+  end
+  (attributes[tests.uuid] ||= {})['TestTargetID'] = app.uuid
+  scheme.add_test_target(tests)
+end
+
+project.save
+scheme.save_as(project_path, 'App', true)
+puts "project set: #{version} (#{build}), test=#{test}"

@@ -1,0 +1,16 @@
+{
+  "appId": "com.tyrellpowe.nononsensecal",
+  "appName": "No Nonsense Cal",
+  "webDir": "dist/app",
+  "backgroundColor": "#1029c9",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1029c9",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "native"
+    }
+  }
+}

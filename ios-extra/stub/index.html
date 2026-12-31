@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plugin check</title>
+<style>
+  body { margin: 0; font: -apple-system-body; background: #fff; color: #1029c9; }
+  header { position: sticky; top: 0; background: #1029c9; color: #fff; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; height: 150px; overflow: hidden; }
+  #out { font-size: 13px; word-break: break-all; }
+  main { height: calc(100vh - 170px - env(safe-area-inset-top)); overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; align-content: start; }
+  button { min-height: 44px; border: 0; border-radius: 10px; background: #eef0fc; color: #1029c9; font: inherit; }
+</style>
+</head>
+<body>
+<header><div id="out">ready</div></header>
+<main id="buttons"></main>
+<script src="stub.js"></script>
+</body>
+</html>

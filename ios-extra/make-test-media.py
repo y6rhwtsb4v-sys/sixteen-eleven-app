@@ -1,0 +1,34 @@
+# Makes the two pictures the picker tests need (computer-made, no real people or apps).
+from PIL import Image, ImageDraw, ImageFont
+import os
+
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, 'test-media')
+
+def font(size):
+    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/System/Library/Fonts/Helvetica.ttc'):
+        if os.path.exists(f):
+            return ImageFont.truetype(f, size)
+    return ImageFont.load_default(size)
+
+# 1: 4032 x 3024 stored sideways (orientation 6), so upright it is 3024 x 4032 and must come out 2250 x 3000
+upright = Image.new('RGB', (3024, 4032), (250, 250, 240))
+d = ImageDraw.Draw(upright)
+d.text((300, 500), 'BIG PHOTO', font=font(300), fill=(20, 20, 20))
+d.text((300, 1200), '4827 cal', font=font(500), fill=(20, 20, 20))
+stored = upright.transpose(Image.Transpose.ROTATE_90)
+exif = Image.Exif()
+exif[0x0112] = 6
+exif.get_ifd(0x8769)[0x9003] = '2025:03:15 12:00:00'
+exif[0x0132] = '2025:03:15 12:00:00'
+stored.save(os.path.join(out, 'big_rotated.jpg'), quality=85, exif=exif.tobytes())
+
+# 2: a picture marked the way an iPhone marks its own screenshots
+shot = Image.new('RGB', (1170, 2532), (16, 16, 20))
+d = ImageDraw.Draw(shot)
+d.text((100, 400), 'Active', font=font(90), fill=(255, 255, 255))
+d.text((100, 550), '639 CAL', font=font(220), fill=(255, 60, 90))
+exif = Image.Exif()
+exif.get_ifd(0x8769)[0x9286] = b'ASCII\x00\x00\x00Screenshot'
+exif.get_ifd(0x8769)[0x9003] = '2025:05:20 12:00:00'
+shot.save(os.path.join(out, 'screenshot_marked.png'), exif=exif.tobytes())

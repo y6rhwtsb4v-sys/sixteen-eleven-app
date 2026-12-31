@@ -1,0 +1,14 @@
+{
+  "name": "no-nonsense-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The iPhone parts of No Nonsense Cal: pictures, camera, text recognition, saved state, Apple Health (read only) and Open Food Facts.",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "capacitor": {
+    "ios": { "src": "ios" }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=8.0.0"
+  }
+}

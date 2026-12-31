@@ -1,0 +1,88 @@
+# No Nonsense Cal on simulated iPhones: build, run the UI tests, hand the
+# results back on the branch nnc-results-ios. Uses no secrets and calls no
+# outside service from the tests.
+name: NNC iOS tests
+on:
+  push:
+    branches: ['nnc-app']
+    paths-ignore: ['store/**', '**.md', 'fastlane/**', '.github/workflows/nnc-release.yml']
+permissions:
+  contents: write
+concurrency:
+  group: nnc-ios
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: 'iPhone 17 Pro Max', slug: 'pro-max' }
+          - { device: 'iPhone 17e', slug: 'small' }
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      DEVICE: ${{ matrix.device }}
+      OS_VERSION: '26.5'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Make the iOS project
+        run: |
+          mkdir -p build out
+          { npm install --no-audit --no-fund && NNC_TEST=1 BUILD_NUMBER=${{ github.run_number }} bash scripts/prepare-ios.sh; } 2>&1 | tee build/prepare.log
+          exit ${PIPESTATUS[0]}
+      - name: Start the simulator and give it pictures
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,os,sys
+          d=json.load(sys.stdin)['devices']
+          rt='iOS-'+os.environ['OS_VERSION'].replace('.','-')
+          print(next(x['udid'] for k,v in d.items() if k.endswith(rt) for x in v if x['name']==os.environ['DEVICE']))")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl addmedia "$UDID" ios-extra/test-media/big_rotated.jpg ios-extra/test-media/screenshot_marked.png fixtures/fitness/*.png
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd 2>&1 | tee build/test.log | grep -E "error:|\*\* " || { tail -60 build/test.log; exit 1; }
+      - name: Test
+        run: |
+          python3 ios-extra/testserver.py 8765 > build/server.log 2>&1 &
+          set -o pipefail
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            -parallel-testing-enabled NO -resultBundlePath build/result.xcresult 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* |Executed "
+      - name: Collect the results
+        if: ${{ !cancelled() }}
+        run: |
+          bash ios-extra/collect-results.sh "${{ steps.sim.outputs.udid }}"
+          { echo "device: $DEVICE (iOS $OS_VERSION)"; echo "job: ${{ job.status }}"; xcodebuild -version | tr '\n' ' '; echo; } > out/status.txt
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: results-${{ matrix.slug }}
+          path: out
+  report:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          pattern: results-*
+      - name: Hand the results back on their own branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results && cd results
+          printf 'run: %s\ncommit: %s\ntests: %s\n' "${{ github.run_number }}" "${{ github.sha }}" "${{ needs.test.result }}" > run.txt
+          git init -q -b nnc-results-ios . && git add -A
+          git -c user.name="NNC build" -c user.email="noreply@github.com" -c commit.gpgsign=false commit -qm "Simulator results from run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/nnc-results-ios
