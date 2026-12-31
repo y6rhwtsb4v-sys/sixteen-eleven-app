@@ -87,6 +87,11 @@ public class NoNonsensePlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 enum AppInfo {
+    /// The app's visible name without spaces, for the User-Agent. Set once, at build time.
+    static var agentName: String {
+        let name = Bundle.main.infoDictionary?["NNCAppName"] as? String ?? "App"
+        return String(name.unicodeScalars.filter { $0.isASCII && CharacterSet.alphanumerics.contains($0) })
+    }
     static var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
     static var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0" }
 }

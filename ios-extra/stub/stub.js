@@ -141,7 +141,7 @@
       const slow = await fails(() => P().getJson({ url: base + '/slow' }));
       const secs = (Date.now() - t0) / 1000;
       await dump('net-report.json', { ok, again, missing404, text, away, secs, slow: slow && slow.code });
-      const good = ok.status === 200 && /^NoNonsenseCal\/\d+\.\d+(\.\d+)? \(official@tyrellpowe\.com\)$/.test(ok.json.agent)
+      const good = ok.status === 200 && /^[A-Za-z0-9]+\/\d+\.\d+(\.\d+)? \(official@tyrellpowe\.com\)$/.test(ok.json.agent)
         && again.json.cookie === null && missing404.status === 404 && text.json === null && away.status === 302
         && slow && slow.code === 'TIMEOUT' && secs >= 11 && secs < 16;
       say('netLocal', good, `status=${ok.status} redirect=${away.status} slow=${slow && slow.code} after ${secs.toFixed(1)}s`);

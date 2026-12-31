@@ -35,7 +35,7 @@ final class JsonFetcher: NSObject, URLSessionTaskDelegate {
 
     func get(_ url: URL, _ done: @escaping (Int?, Any?, Error?) -> Void) {
         var request = URLRequest(url: url)
-        request.setValue("NoNonsenseCal/\(AppInfo.version) (official@tyrellpowe.com)", forHTTPHeaderField: "User-Agent")
+        request.setValue("\(AppInfo.agentName)/\(AppInfo.version) (official@tyrellpowe.com)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         session.dataTask(with: request) { data, response, error in
             guard let http = response as? HTTPURLResponse, error == nil else { return done(nil, nil, error) }

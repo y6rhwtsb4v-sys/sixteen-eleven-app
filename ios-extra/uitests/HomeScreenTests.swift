@@ -8,7 +8,10 @@ final class HomeScreenTests: NNCTestCase {
         shot("app-as-launched")
         XCUIDevice.shared.press(.home)
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let icon = board.icons.matching(NSPredicate(format: "label BEGINSWITH 'No Nonsense'")).firstMatch
+        // the workflow passes the name under the icon (from scripts/app-name.mjs)
+        let name = ProcessInfo.processInfo.environment["NNC_SHORT_NAME"] ?? ""
+        XCTAssertFalse(name.isEmpty, "no name was passed to the test")
+        let icon = board.icons.matching(NSPredicate(format: "label == %@", name)).firstMatch
         _ = icon.waitForExistence(timeout: 15)
         var pages = 0
         while !icon.isHittable && pages < 4 {

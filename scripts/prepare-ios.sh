@@ -5,7 +5,7 @@
 #
 #   APP_VERSION, BUILD_NUMBER  version shown and build number
 #   APP_ICON                   1024 px PNG for the icon (default assets/icon-only.png)
-#   HOME_NAME                  name under the icon on the Home Screen
+#   HOME_NAME                  name under the icon (default: see scripts/app-name.mjs)
 #   NNC_TEST=1                 cloud tests only: adds the stub page, the test
 #                              pictures, the UI test target and local networking
 set -euo pipefail
@@ -14,7 +14,8 @@ cd "$(dirname "$0")/.."
 VERSION=${APP_VERSION:-$(node -p "require('./package.json').version")}
 BUILD=${BUILD_NUMBER:-1}
 ICON=${APP_ICON:-assets/icon-only.png}
-HOME_NAME=${HOME_NAME:-No Nonsense Cal}
+APP_NAME=$(node scripts/app-name.mjs)
+HOME_NAME=${HOME_NAME:-$(node scripts/app-name.mjs short)}
 TEST=${NNC_TEST:-0}
 
 # the web app: the real one when its build is there, else the stub page
@@ -29,6 +30,8 @@ if [ ! -f dist/app/index.html ]; then
 fi
 
 rm -rf ios
+# the one visible name also goes into capacitor.config.json
+node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.appName=process.argv[1];fs.writeFileSync(f,JSON.stringify(c,null,2)+"\n")' "$APP_NAME"
 npx cap add ios --packagemanager SPM
 
 ruby scripts/xcode-project.rb "$VERSION" "$BUILD" "$TEST"
@@ -42,10 +45,11 @@ put() { # key type value
   if [ "$2" = array ] || [ "$2" = dict ]; then $PB -c "Add :$1 $2" "$PL"; else $PB -c "Add :$1 $2 $3" "$PL"; fi
 }
 put CFBundleDisplayName string "$HOME_NAME"
+put NNCAppName string "$APP_NAME"
 put ITSAppUsesNonExemptEncryption bool false
-put NSCameraUsageDescription string "No Nonsense Cal uses the camera to scan barcodes and to take photos of food labels and meals. The pictures are read on this iPhone."
-put NSHealthShareUsageDescription string "No Nonsense Cal reads calories burned, workouts and body weight so you do not have to type them. They stay on this iPhone."
-put NSHealthUpdateUsageDescription string "No Nonsense Cal does not add or change anything in Apple Health."
+put NSCameraUsageDescription string "$APP_NAME uses the camera to scan barcodes and to take photos of food labels and meals. The pictures are read on this iPhone."
+put NSHealthShareUsageDescription string "$APP_NAME reads calories burned, workouts and body weight so you do not have to type them. They stay on this iPhone."
+put NSHealthUpdateUsageDescription string "$APP_NAME does not add or change anything in Apple Health."
 put UIStatusBarStyle string UIStatusBarStyleLightContent
 put UISupportedInterfaceOrientations array ''
 $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$PL"
