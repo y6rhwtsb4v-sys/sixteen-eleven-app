@@ -324,7 +324,9 @@ const WHOLES = /^(pizza|cheese pizza|pepperoni pizza|sausage pizza|pie|apple pie
 
 // { portion, qty, needsAmount } for one food.
 function portionFor(food, part, entry, query) {
-  const normal = normalPortion(food);
+  // two everyday words can share one food ("tomato", "cherry tomato"): the portion is the one the words mean
+  const meant = entry && !/^100$|\*/.test(entry.normal) ? findPortion(food, entry.normal) : null;
+  const normal = meant ? asPortion(meant) : normalPortion(food);
   const qty = part.qty;
   const fallback = (n = qty ?? 1) => ({ portion: normal, qty: n, needsAmount: true });
   const one = (portion, n = qty ?? 1) => ({ portion, qty: n, needsAmount: false });

@@ -57,6 +57,9 @@ await check('a calorie name whose number was lost is looked at again, and only o
   const active = got.find(x => x[0] === 'active');
   assert.deepEqual(active, ['active', 523, 'check']);
 });
+await check('a figure whose name was lost is not clear beside named ones', { items: [['BMR', 60, 240, 40], ['1,223 kcal', 880, 240, 46], ['Total burn', 60, 400, 40], ['2,233 kcal', 880, 400, 46], ['Active calories', 60, 540, 40], ['1,010 kcal', 880, 540, 46]], degrees: 0, lost: ['BMR'] }, got => {
+  assert.equal(got.find(x => x[1] === 1223)[2], 'check');
+});
 await check('a date under a title is not a figure', { items: [['Energy Burned', 60, 200, 60], ['Dec 30, 2026', 60, 290, 40], ['612 kcal', 60, 500, 90]], degrees: 0 }, got => {
   assert.deepEqual(got.map(x => x[1]), [612]);
 });

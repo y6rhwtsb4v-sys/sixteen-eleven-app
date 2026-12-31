@@ -102,7 +102,7 @@ pea:11305:cup:no
 spinach:11457:cup:no
 lettuce:11252:cup shredded:no
 tomato:11529:medium whole:medium whole
-cherry tomato:11529:cup cherry:cherry
+cherry tomato:11529:cherry:cherry
 cucumber:11205:cucumber:cucumber
 onion:11282:medium:medium
 bell pepper|red pepper:11821:medium:medium

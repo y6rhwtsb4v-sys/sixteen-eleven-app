@@ -238,6 +238,16 @@ export function createReader() {
         const zooms = await checkNumbers(apple, parsed, { signal, onProgress, from: 0.4 });
         const result = verifyReadings(parsed, zooms, { two: true });
         result.readings.push(...await lookBeside(apple, result, signal));
+        // Where the screen names active, resting or total, a figure whose own name was lost may be any of them.
+        const day = k => k === 'active' || k === 'resting' || k === 'total';
+        const named = result.readings.some(r => day(r.kind)) || apple.lines.some(l => { const c = classifyLabel(l.text); return c && !c.needs && day(c.kind); });
+        if (named) {
+          for (const r of result.readings) {
+            if (r.kind !== 'plain' || r.status !== 'clear') continue;
+            r.status = 'check';
+            r.why = 'the name beside this number was not read. Say what it is';
+          }
+        }
         onProgress(1, 'Done');
         return result;
       }

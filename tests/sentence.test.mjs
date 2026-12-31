@@ -41,6 +41,8 @@ test('plain words lead to plain foods and sensible portions', () => {
   assert.equal(match('3 strips of bacon')[0].qty, 3);
   assert.ok(match('2 cookies')[0].food);
   assert.ok(match('pepperoni')[0].grams < 40);
+  assert.equal(match('cherry tomato')[0].grams, 17);
+  assert.equal(match('a tomato')[0].grams, 123);
 });
 
 test('an amount that cannot be known is asked for', () => {
