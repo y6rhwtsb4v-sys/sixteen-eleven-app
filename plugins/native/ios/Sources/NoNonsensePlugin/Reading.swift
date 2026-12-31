@@ -58,6 +58,10 @@ enum Reading {
     static func barcodes(_ img: CGImage) throws -> [String: Any] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.ean13, .ean8, .upce, .itf14]
+        #if targetEnvironment(simulator)
+        // The newer detectors find nothing in the simulator. A real iPhone uses the default.
+        request.revision = VNDetectBarcodesRequestRevision1
+        #endif
         try VNImageRequestHandler(cgImage: img, options: [:]).perform([request])
         var seen = Set<String>()
         var codes: [[String: Any]] = []
