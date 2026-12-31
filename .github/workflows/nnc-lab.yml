@@ -1,0 +1,27 @@
+# How well does the phone's picture classifier name food? Uses no secrets and keeps no pictures.
+name: NNC lab
+on:
+  push:
+    branches: ['nnc-lab']
+permissions:
+  contents: write
+jobs:
+  classify:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pictures
+        run: bash collect.sh
+      - name: Classify them
+        run: |
+          mkdir -p out
+          swiftc -O classify.swift -o classify
+          ./classify
+      - name: Hand the names and scores back on their own branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd out && git init -q -b nnc-results-lab . && git add identifiers.txt results.json
+          git -c user.name="NNC build" -c user.email="noreply@github.com" -c commit.gpgsign=false commit -qm "Lab results from run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/nnc-results-lab
