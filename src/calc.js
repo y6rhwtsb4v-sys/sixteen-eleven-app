@@ -1,4 +1,5 @@
 // Pure calculations. No DOM, no storage. All calorie figures shown to the user are whole numbers.
+import { shift } from './dates.js';
 
 export const KJ_PER_KCAL = 4.184;
 export const kjToKcal = kj => Math.round(kj / KJ_PER_KCAL);
@@ -104,3 +105,81 @@ export function mergeBurn(old, next) {
   for (const k of ['active', 'resting', 'total']) if (next?.[k]) out[k] = next[k];
   return out.active || out.resting || out.total ? out : null;
 }
+
+// ---------- amounts ----------
+const FRACTIONS = { '\u00bd': '1/2', '\u00bc': '1/4', '\u00be': '3/4', '\u2153': '1/3', '\u2154': '2/3' };
+// "2", "1.5", "1,5", "1/2", "1 1/2". null when empty, NaN when it isn't an amount.
+export function parseAmount(input) {
+  let t = String(input ?? '').replace(/[\u00bd\u00bc\u00be\u2153\u2154]/g, c => ' ' + FRACTIONS[c]).replace('\u2044', '/').trim();
+  if (!t) return null;
+  const mixed = t.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) return Number(mixed[3]) ? Number(mixed[1] || 0) + Number(mixed[2]) / Number(mixed[3]) : NaN;
+  if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.');
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN;
+}
+
+// ---------- meals ----------
+export function mealForNow(d = new Date()) {
+  const t = d.getHours() + d.getMinutes() / 60;
+  return t < 10.5 ? 'breakfast' : t < 15 ? 'lunch' : t >= 17 && t < 21.5 ? 'dinner' : 'snacks';
+}
+const sameFood = f => `${f.name}|${f.serving}|${f.kcal}`.toLowerCase();
+const plain = ({ name, serving, qty, kcal, p, c, f, src }) => ({ name, serving, qty, kcal, p, c, f, src: { ...src } });
+export const copyFoods = (foods, meal, newId, t = Date.now()) => foods.map(f => ({ id: newId(), meal, ...plain(f), t }));
+
+export function recentFoods(days, limit = 20) {
+  const all = Object.values(days).flatMap(d => d.foods).sort((a, b) => b.t - a.t);
+  const seen = new Set(), out = [];
+  for (const f of all) {
+    if (seen.has(sameFood(f))) continue;
+    seen.add(sameFood(f));
+    out.push(plain(f));
+    if (out.length === limit) break;
+  }
+  return out;
+}
+
+// Foods eaten in this meal on at least two of the last 14 days, and not logged today yet.
+export function suggestAgain(days, today, meal, limit = 3) {
+  const logged = new Set((days[today]?.foods || []).map(f => f.name.toLowerCase()));
+  const seen = new Map();
+  for (let i = 1; i <= 14; i++) {
+    const key = shift(today, -i);
+    const names = new Set();
+    for (const f of days[key]?.foods || []) {
+      const name = f.name.toLowerCase();
+      if (f.meal !== meal || logged.has(name)) continue;
+      const hit = seen.get(name) || { food: plain(f), days: 0, last: i };
+      if (!names.has(name)) hit.days++;
+      names.add(name);
+      seen.set(name, hit);
+    }
+  }
+  return [...seen.values()].filter(x => x.days >= 2).sort((a, b) => b.days - a.days || a.last - b.last).slice(0, limit).map(x => x.food);
+}
+
+// ---------- the week ----------
+// The seven days ending at `end`, newest first. Days with no food are left out of every sum.
+export function week(days, settings, end) {
+  const rows = Array.from({ length: 7 }, (_, i) => {
+    const key = shift(end, -i), day = days[key];
+    const s = summarize(day, settings);
+    const logged = !!day?.foods.length;
+    return { key, logged, eaten: s.eaten, net: s.net, solid: Math.max(0, s.net), off: Math.min(s.counted, s.eaten), over: s.goal !== null && s.net > s.goal };
+  });
+  const logged = rows.filter(r => r.logged);
+  const sum = logged.reduce((a, r) => a + r.net, 0);
+  return {
+    rows,
+    logged: logged.length,
+    average: logged.length ? Math.round(sum / logged.length) : null,
+    left: settings.goal !== null && logged.length ? settings.goal * logged.length - sum : null,
+  };
+}
+
+// ---------- units ----------
+export const KG_PER_LB = 0.45359237;
+export const CM_PER_IN = 2.54;
+export const toKg = (v, unit) => (unit === 'lb' ? v * KG_PER_LB : v);
+export const fromKg = (kg, unit) => (unit === 'lb' ? kg / KG_PER_LB : kg);

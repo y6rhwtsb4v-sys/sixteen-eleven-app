@@ -5,68 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Calorie Tracker</title>
-__HEAD__
+<meta name="format-detection" content="telephone=no">
+<title>__NAME__</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">Calorie Tracker</div>
-    <div class="top-actions">
-      <button class="btn primary wide-only" type="button" data-act="fitness">Add fitness screenshot</button>
-      <button class="btn wide-only" type="button" data-act="food">Add food</button>
-      <button class="btn quiet" type="button" data-act="settings">Settings</button>
-    </div>
-  </header>
-  <p class="banner bad" id="save-warning" role="alert" hidden>This browser isn't letting the app save. Your log will be gone when you close it.</p>
-  <div class="banner" id="update" role="status" hidden>A new version is ready. <button class="btn small" type="button" id="update-now">Reload</button></div>
-  <div class="banner" id="ios-note" hidden>Add this to your Home Screen (Share, then Add to Home Screen). Safari can clear a website's data if you don't open it for a week. <button class="btn small" type="button" id="ios-close">Got it</button></div>
-  <noscript><p class="banner bad">This app needs JavaScript turned on.</p></noscript>
-
-  <main class="grid">
-    <div class="side">
-      <section class="label" id="label" aria-label="Day summary"></section>
-      <section class="panel week-panel" id="week" aria-label="Last 7 days"></section>
-    </div>
-    <div class="main-col">
-      <section class="panel" id="burned" aria-label="Burned"></section>
-      <div id="meals" class="meals"></div>
-    </div>
-  </main>
-</div>
-
-<nav class="bottom" aria-label="Add">
-  <button class="btn primary" type="button" data-act="fitness">Add fitness screenshot</button>
-  <button class="btn" type="button" data-act="food">Add food</button>
-</nav>
-
-<dialog id="dlg-fitness" aria-labelledby="fitness-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="fitness-title">Add fitness screenshot</h2><button class="btn small quiet" type="button" id="fitness-close">Close</button></div>
-    <div id="fitness-body" class="stack"></div>
-  </div>
-</dialog>
-<dialog id="dlg-food" aria-labelledby="food-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="food-title">Add food</h2><button class="btn small quiet" type="button" id="food-close">Close</button></div>
-    <div class="tabs" role="tablist" id="food-tabs"></div>
-    <div class="field inline"><label for="food-meal">Meal</label><select id="food-meal"></select></div>
-    <div id="food-body" class="stack"></div>
-  </div>
-</dialog>
-<dialog id="dlg-edit" aria-labelledby="edit-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="edit-title">Edit</h2><button class="btn small quiet" type="button" id="edit-close">Close</button></div>
-    <div id="edit-body" class="stack"></div>
-  </div>
-</dialog>
-<dialog id="dlg-settings" aria-labelledby="settings-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="settings-title">Settings</h2><button class="btn small quiet" type="button" id="settings-close">Close</button></div>
-    <div id="settings-body" class="stack"></div>
-  </div>
-</dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-__SCRIPTS__
+<main id="app"></main>
+<script src="app.js"></script>
 </body>
 </html>

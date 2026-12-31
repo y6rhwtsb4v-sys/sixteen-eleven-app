@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
+    "@fontsource-variable/anybody": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.2",
     "esbuild": "^0.28.2"
   },
   "dependencies": {
