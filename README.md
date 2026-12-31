@@ -9,3 +9,5 @@ This branch is a project of its own. It shares the repository with the Sixteen E
 - `tools/`: build scripts
 - `tests/`, `fixtures/`: tests and their images (all computer-made)
 - `store/`: App Store text and pictures
+
+Signed builds start only from a push to a branch named `nnc-release-v1.0.0` (or ending `-check`, `-team`, `-listing`); see `.github/workflows/nnc-release.yml`.
