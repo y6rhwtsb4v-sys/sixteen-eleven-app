@@ -54,7 +54,7 @@ export function buildIndex(data) {
     if (words.includes('soymilk')) words.push('soy', 'milk');
     const group = data.groups[g];
     let score = -name.length / 8;
-    if (/\b[A-Z][A-Z'&]{2,}/.test(name.replace(/\b(USDA|NFS|UHT)\b/g, ''))) score -= 25; // brand names are written in capitals
+    if (/\b(?:Mc)?[A-Z][A-Z'&]{2,}/.test(name.replace(/\b(USDA|NFS|UHT)\b/g, ''))) score -= 40; // brand names are written in capitals
     if (group === 'Baby Foods') score -= 40;
     if (group === 'Restaurant Foods') score -= 10;
     if (group === 'American Indian/Alaska Native Foods') score -= 30;
