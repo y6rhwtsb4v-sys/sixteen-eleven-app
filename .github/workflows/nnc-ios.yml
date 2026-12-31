@@ -89,12 +89,12 @@ jobs:
             sudo ln -sf "/var/db/timezone/zoneinfo/Etc/GMT$(printf '%+d' $(( -off )))" /etc/localtime
             if [ -f ios-extra/test-media/food.jpg ]; then
               export TEST_RUNNER_NNC_FOOD=1
-              xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
+              touch ios-extra/test-media/food.jpg && xcrun simctl addmedia "$UDID" ios-extra/test-media/food.jpg
               sleep 5
             fi
-            xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
+            touch fixtures/labels/us_label.png && xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
             sleep 5
-            xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
+            touch ios-extra/test-media/store_active.png && xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
             run store -only-testing:AppUITests/StorePictures || status=1
           fi
           # everything about the dark look, with the simulator switched from outside
