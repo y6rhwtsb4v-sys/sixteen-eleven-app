@@ -27,12 +27,13 @@ async function start() {
       if (app.sel === lastToday) app.sel = now;
       lastToday = now;
       app.render({ animate: false });
+      app.syncNow();
     }
   };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { app.save(); return; }
     wake();
-    app.syncHealth(app.sel);
+    app.syncNow();
   });
   window.addEventListener('pagehide', () => app.save());
   window.addEventListener('focus', wake);
@@ -43,6 +44,6 @@ async function start() {
   document.documentElement.dataset.ready = 'true';
   // Not over a message about a log that couldn't be read.
   if (!app.state.settings.seenFirstRun && !app.damaged && !app.recovered && !app.saveFailed) screens.firstRun();
-  app.syncHealth(app.sel);
+  app.syncNow();
 }
 start();

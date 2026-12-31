@@ -342,10 +342,9 @@ await journey('screenshot of rows with a total', { state: dinner() }, async t =>
 });
 
 await journey('Apple Health', { state: dinner(), init: "window.__nncPhone = { healthAvailable: () => ({ available: true }), healthRequest: () => ({ asked: true }), healthDay: () => ({ active: 400, resting: 1600, workouts: [] }) };" }, async t => {
-  await t.burned(); await t.tap(/Use Apple Health/, t.sheet());
-  await t.tick();
+  await t.burned(); await t.tap(/Apple Watch and Health/, t.sheet());
   is(await t.day(), '750 calories left today', 'subtracted');
-  await t.closed();
+  is(await t.sheet().innerText(), /400[\s\S]*Type a number|Active today, read at 6:30/, 'row shows the number');
 });
 
 await journey('progress: week, weight, delete and undo', { state: evening() }, async t => {
@@ -381,6 +380,92 @@ await journey('keyboard: escape closes a sheet and focus returns', { state: stat
   await t.page.keyboard.press('Escape'); await t.tick();
   await t.closed();
   is(await t.page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Settings', 'focus back');
+});
+
+
+// ---------- Apple Watch, through a pretend Health ----------
+const health = `window.__health = { available: true, days: {}, asked: [], reads: [] };
+window.__nncPhone = {
+  healthAvailable: () => ({ available: window.__health.available }),
+  healthRequest: a => { window.__health.asked.push(a); return { asked: true }; },
+  healthDay: ({ day }) => { window.__health.reads.push(day); const d = window.__health.days[day] ?? window.__health.days.every ?? {}; return { active: null, resting: null, workouts: [], ...d }; },
+};`;
+const feed = (t, days) => t.page.evaluate(d => { window.__health.days = d; }, days);
+const reads = t => t.page.evaluate(() => window.__health.reads.slice());
+const back = async t => { await t.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await t.tick(); };
+const on = (foods = [food('Lunch', 'lunch', 1650)], burn = null) => state({ [TODAY]: { foods, burn, workouts: [] } }, { health: { burn: true, weight: false } });
+
+await journey('watch: first run offers it, and Use connects', { state: state({}, { seenFirstRun: false, goal: null }), init: health }, async t => {
+  await feed(t, { every: { active: 320 } });
+  for (const d of ['2', '0', '0', '0']) await t.tap(d);
+  await t.tap('Use 2,000 a day');
+  const text = await t.page.locator('dialog.firstrun').innerText();
+  is(text, /Got an Apple Watch\?[\s\S]*It only reads/, 'second screen');
+  await t.tap('Use Apple Health');
+  is(await t.page.locator('dialog.firstrun').count(), 0, 'closed');
+  is(await t.day(), '2,320 calories left today', 'read and added');
+  is(await t.page.locator('.day .list').innerText(), /From Apple Health, 6:30 PM/, 'says where and when');
+});
+await journey('watch: not now', { state: state({}, { seenFirstRun: false, goal: null }), init: health }, async t => {
+  await t.tap('Skip');
+  await t.tap('Not now');
+  is((await t.saved()).settings.health.burn, false, 'left off');
+  is((await reads(t)).length, 0, 'nothing read');
+});
+await journey('watch: nothing comes back, as when refused', { state: on(), init: health }, async t => {
+  is(await t.day(), '350 calories left today', 'nothing subtracted');
+  is((await t.saved()).days[TODAY].burn, null, 'no zero saved');
+  await t.burned();
+  is(await t.sheet().innerText(), /Nothing from Apple Health yet\. Check that Eat Sum may read Active Energy/, 'says what to check');
+  is(/\b0\b/.test(await t.sheet().innerText()), false, 'no 0 shown');
+});
+await journey('watch: the number rises during the day', { state: on(), init: health }, async t => {
+  await feed(t, { [TODAY]: { active: 200 } }); await back(t);
+  is(await t.day(), '550 calories left today', 'first reading');
+  await feed(t, { [TODAY]: { active: 450, workouts: [{ name: 'Run', kcal: 300, start: '2026-12-30T07:00:00Z' }] } }); await back(t);
+  is(await t.day(), '800 calories left today', 'second reading, workout inside it');
+  is(await t.page.locator('.day .list').innerText(), /Already in the whole day/, 'workout listed as inside');
+  await t.burned();
+  is(await t.sheet().innerText(), /Active today, read at 6:30 PM[\s\S]*450|450[\s\S]*Active today/, 'row');
+});
+await journey('watch: a day with a screenshot number keeps it', { state: on([food('Lunch', 'lunch', 1650)], { active: val(500), total: null, resting: null }), init: health }, async t => {
+  await feed(t, { [TODAY]: { active: 540 } }); await back(t);
+  is(await t.day(), '850 calories left today', 'kept');
+  await t.tap(/Apple Health says 540\. Use it instead/);
+  is(await t.day(), '890 calories left today', 'used when asked');
+  await t.tap('Undo');
+  is(await t.day(), '850 calories left today', 'and undone');
+});
+await journey('watch: a typed total is not replaced', { state: on([food('Lunch', 'lunch', 1650)], { active: null, total: val(2300, 'typed'), resting: null }), init: health }, async t => {
+  await feed(t, { [TODAY]: { active: 540, resting: 1500 } }); await back(t);
+  const burn = (await t.saved()).days[TODAY].burn;
+  is(JSON.stringify([burn.active, burn.resting]), '[null,null]', 'nothing filled beside it');
+});
+await journey('watch: past day, Progress and midnight', { state: on(), init: health, now: '2026-12-30T23:59:00' }, async t => {
+  await feed(t, { '2026-12-29': { active: 250 }, '2026-12-31': { active: 40 } });
+  await t.tap('Previous day');
+  is((await t.saved()).days['2026-12-29'].burn.active.v, 250, 'past day read when shown');
+  await t.tap('Next day');
+  await t.tap('Progress');
+  const asked = new Set(await reads(t));
+  is(['24', '25', '26', '27', '28', '29', '30'].every(d => asked.has('2026-12-' + d)), true, 'seven days');
+  await t.tap('Done', t.sheet());
+  await t.page.clock.fastForward('05:00'); await t.tick(31000);
+  is(await t.day(), '2,040 calories left today', 'new day read');
+});
+await journey('watch: turned off keeps numbers and reads no more', { state: on(), init: health }, async t => {
+  await feed(t, { every: { active: 300 } }); await back(t);
+  await t.tap('Settings'); await t.tap(/Apple Health/, t.sheet());
+  await t.sheet().getByRole('switch', { name: /Burned calories/ }).click(); await t.tick();
+  await t.tap('Done', t.sheet());
+  const before = (await reads(t)).length;
+  await feed(t, { every: { active: 900 } }); await back(t); await t.tap('Previous day'); await t.tap('Next day');
+  is((await reads(t)).length, before, 'no new reads');
+  is(await t.day(), '650 calories left today', 'number stays');
+});
+await journey('watch: work it out already knows', { state: state({}, { health: { burn: true, weight: false } }), init: health }, async t => {
+  await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Work it out for me/, t.sheet());
+  is(await t.sheet().getByRole('radio', { name: /All my active/ }).getAttribute('aria-checked'), 'true', 'chosen');
 });
 
 await browser.close();

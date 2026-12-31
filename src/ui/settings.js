@@ -82,13 +82,14 @@ export function createSettings(app, screens) {
         }
         settings().health[kind] = next;
         app.commit();
-        if (next && kind === 'burn') app.syncHealth(app.sel);
+        if (next && kind === 'burn') await app.syncNow();
         if (next && kind === 'weight') screens.syncWeights();
         if (!ctx.sheet.closed) ctx.sheet.refresh();
       });
       return b;
     };
     ctx.body.append(toggle('burn', 'Burned calories', 'Active and resting energy, and workouts'), toggle('weight', 'Weight', 'Your weigh-ins'),
+      ...(settings().health.burn && app.health[todayKey()]?.nothing ? [h('p', { class: 'para strong', role: 'status' }, `Nothing from Apple Health yet. Check that ${APP_NAME} may read Active Energy: Health app, your picture, Apps.`)] : []),
       h('p', { class: 'note' }, "The app only reads. It isn't told whether you allowed it, so if nothing shows up, open the Health app, then your picture, Apps, and check what this app may read."),
       h('p', { class: 'note' }, 'Turning these off stops new reading. Numbers already in your log stay until you delete them.'));
   }

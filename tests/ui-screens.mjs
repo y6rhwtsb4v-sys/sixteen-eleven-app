@@ -14,6 +14,8 @@ export function month() {
 const dinner = () => state({ [TODAY]: { foods: [food('Dinner', 'dinner', 1650)], burn: null, workouts: [] } });
 const product = { status: 1, product: { code: '3017620422003', product_name: 'Hazelnut spread', brands: 'Acme', serving_size: '15 g', serving_quantity: 15, nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
 const phone = `window.__nncPhone = { healthAvailable: () => ({ available: true }) };`;
+const watch = active => `window.__nncPhone = { healthAvailable: () => ({ available: true }), healthRequest: () => ({ asked: true }), healthDay: () => ({ active: ${active}, resting: null, workouts: [] }) };`;
+const connected = (burn = null) => state({ [TODAY]: { foods: [food('Dinner', 'dinner', 1650)], burn, workouts: [] } }, { health: { burn: true, weight: false } });
 
 // steps: each gets { page, tick, btn(name), sheetBtn(name), search(text), pick(kind, file) }
 const add = async t => t.btn('Food');
@@ -42,6 +44,11 @@ export const SCREENS = [
   ['portion', { state: state() }, async t => { await typed('banana')(t); await t.page.locator('dialog[open] .results .hit').first().click(); }],
   ['meal', { state: state() }, async t => { await typed('2 eggs, toast with butter and a coffee')(t); await t.sheetBtn(/^Look up/); await t.page.locator('dialog[open] .sheet-foot .key').waitFor(); }],
   ['burned', { state: dinner(), init: phone }, t => t.btn('Burned')],
+  ['burned-watch-on', { state: connected(), init: watch(512) }, t => t.btn('Burned')],
+  ['burned-watch-nothing', { state: connected(), init: watch(null) }, t => t.btn('Burned')],
+  ['day-watch', { state: connected(), init: watch(512) }],
+  ['day-watch-offer', { state: connected({ active: val(500), total: null, resting: null }), init: watch(540) }],
+  ['first-run-watch', { state: state({}, { seenFirstRun: false, goal: null }), init: watch(512) }, async t => { await t.btn('Skip'); }],
   ['burned-type', { state: dinner() }, async t => { await t.btn('Burned'); await t.sheetBtn('Type a number'); }],
   ['right-rings', { state: dinner() }, reading('dark_rings.png')],
   ['right-workout', { state: dinner() }, reading('dark_workout_grid.png')],

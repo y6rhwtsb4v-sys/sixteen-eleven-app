@@ -8,9 +8,10 @@ import { todayKey, shift, shortDate, longDate, dayTitle, isKey } from '../dates.
 import { toast } from './toast.js';
 
 const timeOf = t => (t ? new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
-export const sourceLine = v => {
+// `read` is when Apple Health was last asked for that day.
+export const sourceLine = (v, read) => {
   const from = v.src === 'image' ? 'From a screenshot' : v.src === 'health' ? 'From Apple Health' : 'Typed';
-  return [from + (v.edited ? ', changed by you' : ''), v.src === 'health' ? '' : timeOf(v.t)].filter(Boolean).join(', ');
+  return [from + (v.edited ? ', changed by you' : ''), timeOf((v.src === 'health' && !v.edited && read) || v.t)].filter(Boolean).join(', ');
 };
 export const titleOf = key => {
   const days = Math.round((Date.parse(todayKey()) - Date.parse(key)) / 864e5);
@@ -108,13 +109,13 @@ export function createDay(app, screens) {
     for (const kind of ['active', 'total', 'resting']) {
       const v = b?.[kind];
       if (!v) continue;
-      const note = kind === 'active' || s.dayActive === null || b.active ? sourceLine(v) : `${sourceLine(v)}. Used to work out active`;
+      const note = kind === 'active' || s.dayActive === null || b.active ? sourceLine(v, app.health[app.sel]?.at) : `${sourceLine(v, app.health[app.sel]?.at)}. Used to work out active`;
       rows.push(line(names[kind], note, fmt(v.v), () => screens.editBurn(app.sel, kind), `${names[kind]}, ${fmt(v.v)}. Change or delete`));
     }
     const inside = s.dayActive !== null;
     for (const w of day.workouts) {
       const note = inside ? (w.extra ? 'Counted on top of the whole day' : 'Already in the whole day') : '';
-      rows.push(line(w.name, [note, sourceLine(w)].filter(Boolean).join('. '), fmt(w.v), () => screens.editWorkout(app.sel, w.id), `${w.name}, ${fmt(w.v)} burned. Change or delete`));
+      rows.push(line(w.name, [note, sourceLine(w, app.health[app.sel]?.at)].filter(Boolean).join('. '), fmt(w.v), () => screens.editWorkout(app.sel, w.id), `${w.name}, ${fmt(w.v)} burned. Change or delete`));
     }
     if (!rows.length) return null;
     const how = [];
@@ -122,7 +123,10 @@ export function createDay(app, screens) {
     if (s.burned !== null && s.count !== 1) how.push(`${fmt(s.burned)} burned, counted at ${s.count * 100}%: ${fmt(s.counted)}.`);
     return h('section', { class: 'group', 'aria-label': 'Burned' },
       h('div', { class: 'line head' }, h('span', { class: 't' }, 'Burned'), h('span', { class: 'k' }, s.burned === null ? '' : `\u2212 ${fmt(s.counted)}`)),
-      rows, how.map(t => h('p', { class: 'note' }, t)));
+      rows,
+      app.healthOffer(app.sel) === null ? null : h('button', { class: 'line offer', type: 'button', onclick: () => app.useHealth(app.sel) },
+        h('span', { class: 't' }, `Apple Health says ${fmt(app.healthOffer(app.sel))}. `, h('b', null, 'Use it instead'))),
+      how.map(t => h('p', { class: 'note' }, t)));
   }
 
   function macros(s) {

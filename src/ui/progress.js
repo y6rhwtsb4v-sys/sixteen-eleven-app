@@ -159,7 +159,12 @@ export function createProgress(app) {
     syncWeights,
     progress() {
       const sheet = openSheet(main, { name: 'progress' });
-      syncWeights().then(changed => { if (changed && !sheet.closed) sheet.refresh(); });
+      // The seven days shown, and the weigh-ins.
+      (async () => {
+        let changed = await syncWeights();
+        for (let i = 0; i < 7; i++) changed = (await app.syncHealth(shift(todayKey(), -i))) || changed;
+        if (changed && !sheet.closed && sheet.body.querySelector('.weekday')) sheet.refresh();
+      })();
     },
   };
 }

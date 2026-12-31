@@ -6,6 +6,8 @@ import { readPicture } from './work.js';
 import { readingPage, KIND_CHOICES } from './reading.js';
 import { badNumber, dayName } from './edit.js';
 import { native, haptic } from '../native.js';
+import { APP_NAME } from '../name.js';
+import { todayKey } from '../dates.js';
 import { summarize, mergeBurn, kjToKcal } from '../calc.js';
 import { newId, cleanDay } from '../store.js';
 import { toast } from './toast.js';
@@ -25,22 +27,30 @@ export function createBurned(app) {
     });
   }
 
-  async function health(sheet) {
+  const NOTHING = `Nothing from Apple Health yet. Check that ${APP_NAME} may read Active Energy: Health app, your picture, Apps.`;
+  const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  async function connect(sheet) {
     const settings = app.state.settings;
-    try { await native.healthRequest({ burn: true, weight: settings.health.weight }); }
-    catch { toast("Apple Health couldn't be opened."); return; }
-    settings.health.burn = true;
-    app.commit();
-    await app.syncHealth(app.sel);
-    const day = app.day();
-    const found = day.burn?.active?.src === 'health' || day.workouts.some(w => w.src === 'health');
-    if (found) { haptic('success'); sheet.close(); toast('Connected to Apple Health'); return; }
-    sheet.push(ctx => {
-      ctx.title('Apple Health', { done: 'Done' });
-      ctx.body.append(
-        h('p', null, app.day().burn?.active ? `${dayName(app.sel)} already has an active figure that you added, so it was left as it is.` : `Apple Health gave no active calories for ${dayName(app.sel)}.`),
-        h('p', { class: 'note' }, "The app isn't told whether you allowed it. If you expected a number, open the Health app, then your picture, Apps, and check what this app may read."));
-    });
+    if (!settings.health.burn) {
+      try { await native.healthRequest({ burn: true, weight: settings.health.weight }); }
+      catch { toast("Apple Health couldn't be opened."); return; }
+      settings.health.burn = true;
+      app.commit();
+    }
+    await app.syncNow();
+    if (!sheet.closed) sheet.refresh();
+  }
+
+  function healthRows(sheet) {
+    const on = app.state.settings.health.burn;
+    const read = on ? app.health[todayKey()] : null;
+    const sub = !on ? 'Subtracts your active calories by itself'
+      : !read ? 'Reading today' : read.active === null ? `Read at ${clock(read.at)}` : `Active today, read at ${clock(read.at)}`;
+    return [
+      row({ lead: 'heart', title: 'Apple Watch and Health', sub, value: read?.active ? fmt(read.active) : null, cls: 'action', onclick: () => connect(sheet) }),
+      read?.nothing ? h('p', { class: 'note', role: 'status' }, NOTHING) : null,
+    ];
   }
 
   function typePage(ctx) {
@@ -102,16 +112,25 @@ export function createBurned(app) {
   }
 
   return function open() {
-    let available = null;
-    native.healthAvailable().then(r => { available = !!r.available; if (available && !sheet.closed) sheet.refresh(); }).catch(() => {});
+    let available = false;
     const sheet = openSheet(ctx => {
       ctx.title('What did you burn?');
+      ctx.body.append(h('span', { 'data-first': true, hidden: true }));
       ctx.body.append(...[
-        available ? row({ lead: 'heart', title: 'Use Apple Health', sub: app.state.settings.health.burn ? 'Connected. Tap to read again' : 'Reads active calories and workouts', cls: 'action', onclick: () => health(ctx.sheet) }) : null,
+        ...(available ? healthRows(ctx.sheet) : []),
         row({ lead: 'number', title: 'Type a number', cls: 'action', onclick: () => ctx.sheet.push(typePage) }),
         h('p', { class: 'note' }, 'Screenshots are read on this iPhone and never leave it.'),
       ].filter(Boolean));
       ctx.foot.append(bigKey('-', 'Pick a screenshot', () => pick(ctx.sheet)));
     }, { name: 'burned' });
+    // Only the first page is redrawn when Health answers; a page on top of it is left alone.
+    const redraw = () => { if (!sheet.closed && sheet.body.querySelector('[data-first]')) sheet.refresh(); };
+    native.healthAvailable().then(async r => {
+      available = !!r.available;
+      if (!available) return;
+      redraw();
+      await app.syncNow();
+      redraw();
+    }).catch(() => {});
   };
 }

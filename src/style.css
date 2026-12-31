@@ -267,3 +267,8 @@ img.crop.whole { object-fit: contain; }
 .crop.big { height: 52px; }
 .source { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
 .label { font-weight: 700; font-size: .88rem; margin: 14px 0 0; }
+.line.offer { color: var(--ink); }
+.line.offer b { text-decoration: underline; text-underline-offset: 3px; }
+.first .small { color: var(--on-2); font-size: .9rem; margin-top: 12px; }
+.banner { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.searchbox input { width: 0; }

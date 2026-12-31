@@ -5,7 +5,9 @@ import { openSheet } from './sheet.js';
 import { setNumber, refit, loadFace, heightFor } from '../number.js';
 import { checkGoal, CM_PER_IN, toKg, GOAL_MIN } from '../calc.js';
 import { maintenance, resting, ESTIMATE_NOTE, SOURCES } from './logic.js';
-import { toastHostChanged } from './toast.js';
+import { toast, toastHostChanged } from './toast.js';
+import { native } from '../native.js';
+import { APP_NAME } from '../name.js';
 
 export function createFirstRun(app) {
   let close = null;
@@ -19,7 +21,8 @@ export function createFirstRun(app) {
   function workItOut(ctx) {
     ctx.title('Work it out');
     const units = app.state.settings.units;
-    const answers = { sex: null, track: null };
+    // Someone who turned Apple Health on is tracking all of it.
+    const answers = { sex: null, track: app.state.settings.health.burn ? 'all' : null };
     const age = numberField('Age', { inputmode: 'numeric' });
     const cm = numberField('Height, cm', {});
     const ft = numberField('Height, feet', { inputmode: 'numeric' });
@@ -81,6 +84,30 @@ export function createFirstRun(app) {
     update();
   }
 
+  // The second screen, only where there is Apple Health to read and it isn't on yet.
+  async function watch(dialog, done) {
+    let available = false;
+    try { available = !!(await native.healthAvailable()).available; } catch { /* no Health here */ }
+    if (!available || app.state.settings.health.burn) return done();
+    const connect = async () => {
+      try { await native.healthRequest({ burn: true, weight: false }); }
+      catch { toast("Apple Health couldn't be opened."); return done(); }
+      app.state.settings.health.burn = true;
+      app.commit();
+      done();
+      app.syncNow();
+    };
+    dialog.setAttribute('aria-labelledby', 'watch-title');
+    clear(dialog,
+      h('div', { class: 'first', tabindex: '-1' }, h('h1', { id: 'watch-title' }, 'Got an Apple Watch?'),
+        h('p', { class: 'left' }, `${APP_NAME} can read what it burned from Apple Health and do the subtracting.`),
+        h('p', { class: 'small' }, 'It only reads, and it stays on this iPhone.'),
+        h('span', { class: 'sp' }),
+        h('div', { class: 'ends' }, textButton('Not now', done))),
+      h('div', { class: 'keys' }, bigKey(null, 'Use Apple Health', connect, { paper: true })));
+    dialog.querySelector('.first').focus({ preventScroll: true });
+  }
+
   function open() {
     let typed = '';
     const num = h('div', { class: 'num', 'aria-hidden': 'true' });
@@ -88,7 +115,7 @@ export function createFirstRun(app) {
     const stage = h('div', { class: 'stage' }, caret, num);
     const hint = h('p', { class: 'left', 'aria-live': 'polite' });
     const said = h('p', { class: 'sr', 'aria-live': 'polite' });
-    const key = bigKey('=', '', () => { const r = checkGoal(typed); if (r.ok) { use(r.value); done(); } }, { paper: true });
+    const key = bigKey('=', '', () => { const r = checkGoal(typed); if (r.ok) { use(r.value); next(); } }, { paper: true });
     const height = () => heightFor(1, innerHeight) * (innerHeight < 700 ? 0.72 : 1);
     function draw() {
       caret.hidden = !!typed;
@@ -112,7 +139,7 @@ export function createFirstRun(app) {
     const dialog = h('dialog', { class: 'firstrun', 'aria-labelledby': 'first-title' },
       h('div', { class: 'first', tabindex: '-1' }, title, stage, said, hint, h('span', { class: 'sp' }), pad,
         h('div', { class: 'ends' }, textButton('Work it out for me', () => openSheet(workItOut, { name: 'work' }), { class: 'txt under' }),
-          textButton('Skip', () => { app.state.settings.seenFirstRun = true; app.commit(); done(); }))),
+          textButton('Skip', () => { app.state.settings.seenFirstRun = true; app.commit(); next(); }))),
       h('div', { class: 'keys' }, key));
     const onKey = ev => {
       if (document.querySelector('dialog.sheet[open]')) return;
@@ -121,6 +148,12 @@ export function createFirstRun(app) {
       else if (ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') key.click();
     };
     const resize = () => { draw(); refit(num); };
+    // The number pad is finished with; on to Apple Health.
+    function next() {
+      removeEventListener('keydown', onKey);
+      removeEventListener('resize', resize);
+      watch(dialog, done);
+    }
     function done() {
       removeEventListener('keydown', onKey);
       removeEventListener('resize', resize);
@@ -129,7 +162,7 @@ export function createFirstRun(app) {
       close = null;
       toastHostChanged();
     }
-    close = done;
+    close = next;
     dialog.addEventListener('cancel', ev => ev.preventDefault());
     document.body.append(dialog);
     dialog.showModal();

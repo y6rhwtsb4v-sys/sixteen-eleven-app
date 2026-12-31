@@ -75,7 +75,7 @@ const only = process.argv[2];
 const server = await serve();
 const browser = await chromium.launch();
 let looked = 0, problems = 0;
-for (const run of RUNS) {
+for (const run of process.env.RUN ? [RUNS[Number(process.env.RUN)]] : RUNS) {
   const tag = `${run.width}x${run.height} ${run.scheme}${run.textSize ? ' 135%' : ''}`;
   for (const [name, options, steps] of SCREENS) {
     if (only && !name.includes(only)) continue;
