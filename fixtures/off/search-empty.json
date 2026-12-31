@@ -1,0 +1,15 @@
+{
+ "_source": "https://github.com/openfoodfacts/search-a-licious/blob/main/app/_types.py",
+ "_note": "Composed from SuccessSearchResponse.",
+ "status": 200,
+ "json": {
+  "hits": [],
+  "page": 1,
+  "page_size": 25,
+  "page_count": 0,
+  "took": 3,
+  "timed_out": false,
+  "count": 0,
+  "is_count_exact": true
+ }
+}

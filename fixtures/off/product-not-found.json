@@ -1,0 +1,10 @@
+{
+ "_source": "https://github.com/openfoodfacts/openfoodfacts-server/blob/main/docs/api/ref/responses/get_product_by_barcode_base.yaml",
+ "_note": "Composed from the documented schema (status 0 or 1). The documentation has no example of a missing product.",
+ "status": 404,
+ "json": {
+  "code": "4006381333931",
+  "status": 0,
+  "status_verbose": "product not found"
+ }
+}

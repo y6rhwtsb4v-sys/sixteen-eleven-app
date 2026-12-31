@@ -1,4 +1,5 @@
 // Search over the bundled USDA foods. Nothing here contains a nutrient value.
+import { COMMON } from './common-foods.js';
 
 // Words people type that the USDA descriptions spell differently. Words only.
 const SYNONYMS = {
@@ -34,6 +35,15 @@ export function stem(w) {
   return w;
 }
 export const tokens = s => s.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+
+// "eggs" and "egg" are one phrase.
+export const phraseKey = text => tokens(text).map(stem).join(' ');
+const BY_PHRASE = new Map(), BY_ID = new Map();
+for (const entry of COMMON) {
+  for (const phrase of entry.phrases) BY_PHRASE.set(phraseKey(phrase), entry);
+  if (!BY_ID.has(entry.id)) BY_ID.set(entry.id, entry);
+}
+export const commonFor = text => BY_PHRASE.get(phraseKey(text)) || null;
 
 export function buildIndex(data) {
   const boostRank = new Map(BOOST.map((id, i) => [id, BOOST.length - i]));
@@ -93,7 +103,70 @@ export function search(index, query, limit = 30) {
     if (ok) hits.push({ item, exact, score, junk });
   }
   hits.sort((a, b) => (a.junk - b.junk) || (b.exact - a.exact) || (b.item.boost > 0) - (a.item.boost > 0) || (b.score - a.score) || (b.item.boost - a.item.boost) || a.item.food.id.localeCompare(b.item.food.id));
-  return hits.slice(0, limit).map(h => h.item.food);
+  const found = hits.map(h => h.item.food);
+  // The food most people mean by exactly these words comes first.
+  const known = commonFor(query);
+  if (known) {
+    const food = foodById(index, known.id);
+    if (food) return [food, ...found.filter(f => f !== food)].slice(0, limit);
+  }
+  return found.slice(0, limit);
+}
+
+const ids = new WeakMap();
+export function foodById(index, id) {
+  if (!ids.has(index)) ids.set(index, new Map(index.map(item => [item.food.id, item.food])));
+  return ids.get(index).get(id) || null;
+}
+
+// ---------- portions ----------
+// One portion as { label, grams }: "1 large", "2 tbsp", "1 slice". Words and weights are USDA's.
+const tidy = desc => desc.replace(/\s*\([^()]*(?:"|\bdia\b|\blong\b)[^()]*(?:\([^()]*\))?[^()]*\)/g, '').replace(/, bone and skin removed/, '').replace(/\s*\((yield|approx|NLEA)[^)]*\)?/gi, '').replace(/,?\s*NLEA serving/i, ' serving').trim() || desc;
+export const asPortion = ([amount, desc, grams]) => ({ label: `${amount} ${tidy(desc)}`, grams });
+export function findPortion(food, start) {
+  const want = start.toLowerCase();
+  const exact = food.portions.find(([a, d]) => d.toLowerCase() === want || `${a} ${d}`.toLowerCase() === want);
+  return exact || food.portions.find(([a, d]) => d.toLowerCase().startsWith(want) || `${a} ${d}`.toLowerCase().startsWith(want)) || null;
+}
+// One of what a portion counts: "6 pieces" (96 g) gives "1 piece" (16 g).
+export function onePiece([amount, desc, grams]) {
+  if (amount === 1 && !/^\d/.test(desc)) return asPortion([1, desc, grams]);
+  const n = /^\d+(\.\d+)?/.exec(desc)?.[0];
+  const count = amount === 1 && n ? Number(n) : amount;
+  const word = desc.replace(/^\d+(\.\d+)?\s*/, '').replace(/ies\b/, 'y').replace(/s\b/, '');
+  return { label: `1 ${tidy(word)}`, grams: Math.round(grams / count * 10) / 10 };
+}
+
+const HUNDRED = Object.freeze({ label: '100 g', grams: 100 });
+const NEVER = /package|\bloaf\b|\bhead\b|bunch|quart|\blb\b|\bpint\b|gallon|whole|recipe|yields?\b|\bpizza\b|\bpie\b|\bcake,/i;
+
+/** The portion most people mean, else 100 g. Never a weight USDA doesn't give. */
+export function normalPortion(food) {
+  if (!food?.portions?.length) return { ...HUNDRED };
+  const known = BY_ID.get(food.id);
+  if (known) {
+    if (known.normal === '100') return { ...HUNDRED };
+    const p = findPortion(food, known.normal);
+    if (p) return asPortion(p);
+  }
+  const usable = food.portions.filter(([, d]) => !NEVER.test(d));
+  const first = (...res) => {
+    for (const re of res) { const p = usable.find(([, d]) => re.test(d)); if (p) return asPortion(p); }
+    return null;
+  };
+  const g = food.group;
+  const eggs = /^Egg,/.test(food.name) ? first(/^large/) : null;
+  const slices = /^(Bread|Pizza)\b|luncheon|, sliced/i.test(food.name) || g === 'Sausages and Luncheon Meats' ? first(/^slice(?!, (thin|very))/) : null;
+  const one = eggs || slices || first(/^medium/, /^serving medium/, /^(sandwich|item|burrito|each|taco|bar|cookie|bagel|muffin|piece|patty|link|fillet|frankfurter|croissant, medium|pancake|waffle|tortilla|roll|doughnut)\b/);
+  if (one) return one;
+  const sub = usable.find(([, d]) => /^6 inch sub/i.test(d));
+  if (sub) return asPortion(sub);
+  const glass = g === 'Beverages' && usable.find(([a, d]) => a >= 8 && a <= 16 && /^fl oz/i.test(d));
+  if (glass) return asPortion(glass);
+  if (g === 'Beverages') return first(/^can\b|^can or bottle \(12/, /^cup/, /^serving 12/) || first(/fl oz/) && { label: '8 fl oz', grams: Math.round(first(/fl oz/).grams / Number(first(/fl oz/).label.split(' ')[0]) * 80) / 10 } || { ...HUNDRED };
+  if (/^(Fats and Oils|Sweets|Spices and Herbs|Soups, Sauces, and Gravies)$/.test(g)) return first(/^serving/, /^tbsp|^tablespoon/, /^cup/) || { ...HUNDRED };
+  if (/^(Snacks|Nut and Seed Products)$/.test(g) || /^Cheese/.test(food.name)) return first(/^slice/, /^oz\b/, /^serving/, /^cup/) || { ...HUNDRED };
+  return first(/^serving(?! packet)/, /^slice/, /^cup(?!, (dry|pureed|melted|crumbs))/) || first(/^oz\b/) && /Products$/.test(g) && asPortion([3, 'oz', 85]) || { ...HUNDRED };
 }
 
 export const isOldBrandFood = food => food.group === 'Restaurant Foods' || food.group === 'Fast Foods' || /\b[A-Z][A-Z'&]{2,}/.test(food.name.replace(/\b(USDA|NFS|UHT)\b/g, ''));

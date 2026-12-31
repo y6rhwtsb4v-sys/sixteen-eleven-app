@@ -1,0 +1,32 @@
+{
+ "_source": "https://github.com/openfoodfacts/openfoodfacts-server/blob/main/docs/api/ref/examples/get_product_by_barcode_spread.yaml",
+ "_note": "Values copied from the documentation's example, cut down to the fields this app asks for. status fields follow ref/responses/get_product_by_barcode_base.yaml.",
+ "status": 200,
+ "json": {
+  "code": "3017620422003",
+  "status": 1,
+  "status_verbose": "product found",
+  "product": {
+   "code": "3017620422003",
+   "product_name": "Nutella",
+   "brands": "Ferrero",
+   "serving_size": "15g",
+   "serving_quantity": "15",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "carbohydrates_100g": 57.5,
+    "carbohydrates_serving": 8.62,
+    "energy-kcal_100g": 539,
+    "energy-kcal_serving": 80.8,
+    "energy-kj_100g": 2252,
+    "energy-kj_serving": 338,
+    "energy_100g": 2252,
+    "energy_serving": 338,
+    "fat_100g": 30.9,
+    "fat_serving": 4.63,
+    "proteins_100g": 6.3,
+    "proteins_serving": 0.945
+   }
+  }
+ }
+}

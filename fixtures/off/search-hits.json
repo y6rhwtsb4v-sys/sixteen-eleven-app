@@ -1,0 +1,38 @@
+{
+ "_source": "https://github.com/openfoodfacts/search-a-licious/blob/main/tests/int/data/test_off_data.json",
+ "_note": "The two products are copied from the project's test data; the envelope is composed from SuccessSearchResponse in https://github.com/openfoodfacts/search-a-licious/blob/main/app/_types.py.",
+ "status": 200,
+ "json": {
+  "hits": [
+   {
+    "code": "20889463",
+    "nutriments": {
+     "fat_100g": 0,
+     "energy-kcal_100g": 400,
+     "proteins_100g": 0,
+     "carbohydrates_100g": 100
+    },
+    "product_name": "Granulated sugar"
+   },
+   {
+    "code": "3048665713221",
+    "nutriments": {
+     "carbohydrates_100g": 41,
+     "proteins_100g": 11,
+     "fat_100g": 10,
+     "energy-kj_100g": 1303,
+     "energy-kcal_100g": 310,
+     "fiber_100g": 6.1
+    },
+    "product_name": "Tortellini pesto Rosso"
+   }
+  ],
+  "page": 1,
+  "page_size": 25,
+  "page_count": 1,
+  "took": 12,
+  "timed_out": false,
+  "count": 2,
+  "is_count_exact": true
+ }
+}

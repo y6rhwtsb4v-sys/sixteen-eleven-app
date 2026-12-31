@@ -1,0 +1,15 @@
+{
+ "_source": "https://openfoodfacts.github.io/search-a-licious/users/ref-openapi/",
+ "_note": "Composed from the documented ErrorSearchResponse.",
+ "status": 400,
+ "json": {
+  "debug": {},
+  "errors": [
+   {
+    "title": "QueryAnalysisError",
+    "description": "Unable to parse the query",
+    "status": 400
+   }
+  ]
+ }
+}
