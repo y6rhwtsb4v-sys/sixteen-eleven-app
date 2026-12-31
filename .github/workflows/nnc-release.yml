@@ -1,0 +1,73 @@
+# The signed build. Runs only on tags:
+#   nnc-v1.0.0          build, check the .ipa, upload to TestFlight (if the app record exists)
+#   nnc-v1.0.0-check    build and check only
+#   nnc-v1.0.0-team     make the internal "Team" TestFlight group
+#   nnc-v1.0.0-listing  upload listing text and screenshots (never submits for review)
+# The .ipa is deliberately not kept as a download: this repository is public.
+name: NNC release
+on:
+  push:
+    tags: ['nnc-v*']
+permissions:
+  contents: write
+concurrency:
+  group: nnc-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: '60'
+      FASTLANE_XCODEBUILD_SETTINGS_RETRIES: '6'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Work out what the tag asks for
+        run: |
+          rest=${GITHUB_REF_NAME#nnc-v}
+          version=${rest%%-*}
+          kind=build; [ "$rest" != "$version" ] && kind=${rest#*-}
+          echo "$version" | grep -qE '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "not a version tag"; exit 1; }
+          case "$kind" in build|check|team|listing) ;; *) echo "unknown tag ending"; exit 1 ;; esac
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "KIND=$kind" >> "$GITHUB_ENV"
+      - name: Build, sign, check and upload
+        if: env.KIND == 'build' || env.KIND == 'check'
+        env:
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_SIGNING_B64: ${{ secrets.IOS_SIGNING_B64 }}
+        run: |
+          mkdir -p build out
+          set -o pipefail
+          { npm install --no-audit --no-fund && bash scripts/prepare-ios.sh; } 2>&1 | tee build/run.log
+          UPLOAD=$([ "$KIND" = check ] && echo false || echo true) fastlane ios release 2>&1 | tee -a build/run.log
+      - name: Team group or listing
+        if: env.KIND == 'team' || env.KIND == 'listing'
+        run: |
+          mkdir -p build out
+          set -o pipefail
+          if [ "$KIND" = listing ]; then npm install --no-audit --no-fund; fi
+          fastlane ios "$KIND" 2>&1 | tee build/run.log
+      - name: Hand the results back on their own branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          mkdir -p out
+          printf 'tag: %s\nrun: %s\nresult: %s\n' "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" "$JOB_STATUS" > out/run.txt
+          if [ "$JOB_STATUS" != success ] && [ -f build/run.log ]; then
+            # the last lines, with anything that looks like an account value taken out
+            python3 -I scripts/clean-log.py build/run.log > out/log-tail.txt
+          fi
+          cd out && git init -q -b nnc-results-release . && git add -A
+          git -c user.name="NNC build" -c user.email="noreply@github.com" -c commit.gpgsign=false commit -qm "Release results from run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/nnc-results-release

@@ -1,0 +1,151 @@
+# The signed build, TestFlight, the Team group and the store listing.
+# (The app's visible name comes from scripts/app-name.mjs.)
+#
+# Signing reuses the team's one App Store distribution certificate, kept
+# encrypted in the IOS_SIGNING_B64 secret. This file never makes a new one.
+# The repository and its logs are public: nothing here prints a name, an email,
+# a team ID or a key.
+require 'base64'
+require 'fileutils'
+require 'tmpdir'
+
+default_platform(:ios)
+
+ROOT = File.expand_path('..', __dir__)
+BUNDLE_ID = 'com.tyrellpowe.nononsensecal'
+PROFILE_NAME = 'NNC App Store'
+
+def connect
+  key_path = File.join(Dir.mktmpdir, 'key.p8')
+  File.write(key_path, ENV.fetch('ASC_KEY_P8'))
+  api_key = app_store_connect_api_key(key_id: ENV.fetch('ASC_KEY_ID'), issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+                                      key_filepath: key_path)
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+  FileUtils.rm_f(key_path)
+  api_key
+end
+
+def app_record
+  Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+end
+
+def no_record_message
+  "There is no app record for #{BUNDLE_ID} in App Store Connect yet. The account owner makes it once: " \
+  "App Store Connect > Apps > + > New App, platform iOS, bundle ID #{BUNDLE_ID}."
+end
+
+def outcome(line)
+  FileUtils.mkdir_p(File.join(ROOT, 'out'))
+  File.open(File.join(ROOT, 'out/outcome.txt'), 'a') { |f| f.puts(line) }
+end
+
+platform :ios do
+  desc 'Build, sign and check the .ipa; upload it to TestFlight unless UPLOAD=false'
+  lane :release do
+    pass = ENV['IOS_CERT_PASSWORD'].to_s
+    bundle = ENV['IOS_SIGNING_B64'].to_s
+    UI.user_error!('IOS_CERT_PASSWORD and IOS_SIGNING_B64 are both needed') if pass.empty? || bundle.empty?
+    api_key = connect
+
+    setup_ci(force: true)
+    keychain = File.expand_path('~/Library/Keychains/fastlane_tmp_keychain-db')
+    sign_dir = Dir.mktmpdir
+    pem = File.join(sign_dir, 'dist-key.pem')
+    cer = File.join(sign_dir, 'dist.cer')
+    File.write(File.join(sign_dir, 'bundle.b64'), bundle)
+    sh("cd #{sign_dir.shellescape} && base64 -D -i bundle.b64 | " \
+       "openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:IOS_CERT_PASSWORD | tar -xf -", log: false)
+    sh("security import #{pem.shellescape} -k #{keychain.shellescape} -t priv -f openssl " \
+       "-T /usr/bin/codesign -T /usr/bin/security", log: false)
+    sh("security import #{cer.shellescape} -k #{keychain.shellescape}", log: false)
+    sh("security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '' #{keychain.shellescape} > /dev/null", log: false)
+    FileUtils.rm_f([pem, File.join(sign_dir, 'bundle.b64')])
+
+    # the profile must be made for exactly this certificate
+    der = File.binread(cer)
+    cert = Spaceship::ConnectAPI::Certificate.all.find do |c|
+      c.certificate_content && Base64.decode64(c.certificate_content) == der
+    end
+    UI.user_error!('The certificate in IOS_SIGNING_B64 is not on the account any more') unless cert
+    get_provisioning_profile(api_key: api_key, app_identifier: BUNDLE_ID, provisioning_name: PROFILE_NAME,
+                             cert_id: cert.id, output_path: sign_dir)
+    profile = lane_context[SharedValues::SIGH_NAME]
+
+    update_code_signing_settings(
+      path: File.join(ROOT, 'ios/App/App.xcodeproj'), use_automatic_signing: false,
+      team_id: ENV.fetch('APPLE_TEAM_ID'), bundle_identifier: BUNDLE_ID,
+      code_sign_identity: 'Apple Distribution', profile_name: profile, targets: ['App']
+    )
+    ipa = build_app(
+      project: File.join(ROOT, 'ios/App/App.xcodeproj'), scheme: 'App', configuration: 'Release',
+      export_method: 'app-store', output_directory: File.join(ROOT, 'build'), output_name: 'app.ipa',
+      xcargs: "DEVELOPMENT_TEAM=#{ENV.fetch('APPLE_TEAM_ID')}",
+      export_options: { signingStyle: 'manual', teamID: ENV.fetch('APPLE_TEAM_ID'),
+                        provisioningProfiles: { BUNDLE_ID => profile } }
+    )
+    outcome('archive and export: ok')
+    sh("cd #{ROOT.shellescape} && bash scripts/check-ipa.sh #{ipa.shellescape} #{ENV.fetch('APP_VERSION')} #{ENV.fetch('BUILD_NUMBER')}")
+    outcome('ipa check: ok')
+
+    if ENV['UPLOAD'] == 'false'
+      outcome('upload: not asked for')
+      next
+    end
+    unless app_record
+      outcome('upload: not done. ' + no_record_message)
+      UI.user_error!(no_record_message)
+    end
+    upload_to_testflight(api_key: api_key, ipa: ipa, skip_waiting_for_build_processing: true)
+    outcome("upload: ok, version #{ENV['APP_VERSION']} build #{ENV['BUILD_NUMBER']} sent to TestFlight")
+  end
+
+  desc 'Internal "Team" TestFlight group: people on the App Store Connect account only. No public link, no review.'
+  lane :team do
+    connect
+    app = app_record
+    UI.user_error!(no_record_message) unless app
+    team = app.get_beta_groups.find { |g| g.name == 'Team' }
+    unless team
+      # posted directly: fastlane's helper adds public-link settings, which Apple refuses for internal groups
+      Spaceship::ConnectAPI.client.test_flight_request_client.post('v1/betaGroups', {
+        data: { type: 'betaGroups',
+                attributes: { name: 'Team', isInternalGroup: true, hasAccessToAllBuilds: true },
+                relationships: { app: { data: { type: 'apps', id: app.id } } } }
+      })
+      team = app.get_beta_groups.find { |g| g.name == 'Team' }
+    end
+    UI.user_error!('A group called Team exists but is not internal; nothing was changed') unless team.is_internal_group
+    added = 0
+    refused = 0
+    Spaceship::ConnectAPI::User.all.each do |u|
+      email = u.email || u.username
+      next if email.to_s.empty?
+      begin
+        Spaceship::ConnectAPI.post_beta_tester_assignment(
+          beta_group_ids: [team.id],
+          attributes: { email: email, firstName: u.first_name.to_s, lastName: u.last_name.to_s })
+        added += 1
+      rescue StandardError
+        refused += 1 # usually: already a tester
+      end
+    end
+    outcome("team group: ok (internal). added #{added}, not added (usually already there) #{refused}")
+  end
+
+  desc 'Upload the listing text and screenshots. Never submits for review, never releases.'
+  lane :listing do
+    api_key = connect
+    UI.user_error!(no_record_message) unless app_record
+    sh("cd #{ROOT.shellescape} && node store/build-text.mjs")
+    shots = File.join(ROOT, 'store/screenshots')
+    have_shots = !Dir[File.join(shots, '*/*.png')].empty?
+    upload_to_app_store(
+      api_key: api_key, app_identifier: BUNDLE_ID, app_version: ENV.fetch('APP_VERSION'),
+      metadata_path: File.join(ROOT, 'store/build/metadata'), screenshots_path: shots,
+      skip_binary_upload: true, skip_screenshots: !have_shots, overwrite_screenshots: have_shots,
+      submit_for_review: false, automatic_release: false, force: true,
+      run_precheck_before_submit: false
+    )
+    outcome("listing: text uploaded#{have_shots ? ' with screenshots' : ', no screenshots yet'}; not submitted")
+  end
+end
