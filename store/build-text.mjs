@@ -27,10 +27,10 @@ for (const [field, limit] of Object.entries(LIMITS)) {
   const file = field === 'review_notes' ? 'review_information/notes.txt' : `en-US/${field}.txt`;
   fs.writeFileSync(path.join(out, file), text + '\n');
 }
-// the pages' addresses go in once the owner has published them
-for (const [field, env] of [['privacy_url', 'PRIVACY_URL'], ['support_url', 'SUPPORT_URL']]) {
-  if (process.env[env]) fs.writeFileSync(path.join(out, `en-US/${field}.txt`), process.env[env] + '\n');
+for (const field of ['privacy_url', 'support_url', 'marketing_url']) {
+  fs.copyFileSync(path.join(here, `text/en-US/${field}.txt`), path.join(out, `en-US/${field}.txt`));
 }
+fs.copyFileSync(path.join(here, 'text/copyright.txt'), path.join(out, 'copyright.txt'));
 fs.mkdirSync(path.join(here, 'site'), { recursive: true });
 for (const page of ['privacy.html', 'support.html']) {
   fs.writeFileSync(path.join(here, 'site', page), fill(fs.readFileSync(path.join(here, 'text/site', page), 'utf8')));
