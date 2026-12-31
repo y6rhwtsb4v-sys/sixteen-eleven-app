@@ -26,12 +26,13 @@ function rowsOf(words, slope) {
 }
 
 // The box of just the digits, cut where a unit is attached.
-function digitBox(w) {
+function digitBox(w, figure = null) {
   const chars = [];
   for (const s of w.symbols || []) for (const ch of s.text) chars.push({ ch, s });
   const whole = { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 };
   if (chars.map(c => c.ch).join('') !== w.text) return whole;
-  const m = w.text.match(/[\dOo][\d.,Oo]*/);
+  // with two figures in one word ("676kJ/162kcal"), the one that was taken
+  const m = figure && w.text.includes(figure) ? { index: w.text.indexOf(figure), 0: figure } : w.text.match(/[\dOo][\d.,Oo]*/);
   if (!m) return whole;
   const from = m.index, to = m.index + m[0].length;
   return { x0: from === 0 ? w.x0 : chars[from].s.x0, x1: to === w.text.length ? w.x1 : chars[to - 1].s.x1, y0: w.y0, y1: w.y1 };
@@ -163,7 +164,7 @@ function flagImpossible(per, fields) {
 }
 
 const blank = () => ({ value: null, status: 'check', alternatives: [], box: null, why: null });
-const boxOf = list => list.map(x => digitBox(x.w)).reduce((a, b) => (a && (b.x1 - b.x0) * (b.y1 - b.y0) <= (a.x1 - a.x0) * (a.y1 - a.y0) ? a : b), null);
+const boxOf = (list, two) => list.map(x => digitBox(x.w, two ? x.text.match(/^\d+(?:[.,]\d+)?$/)?.[0] : null)).reduce((a, b) => (a && (b.x1 - b.x0) * (b.y1 - b.y0) <= (a.x1 - a.x0) * (a.y1 - a.y0) ? a : b), null);
 
 // Candidate values for one field from all passes.
 // How a weight can be printed: US labels use whole grams (fat under 5 g in half grams, 21 CFR 101.9);
@@ -213,11 +214,31 @@ function zoomAgrees(reads, value, field) {
   return yes >= 2 && yes > no;
 }
 
+// With the phone's reader as the first reader, the close-ups look at the whole printed word, unit included,
+// and every one of them that reads anything must read the same figure.
+// The close-up reader often takes a printed "g" for a 9 or an 8. That is allowed for only when the phone's
+// reader saw the "g" and the picture holds no more shapes than it read (so no digit can have been lost).
+export function sameReading(reads, value, field) {
+  let yes = 0;
+  for (const r of reads || []) {
+    const text = String(r.text).replace(/\s+/g, '').replace(/^[.,]+|[.,]+$/g, '');
+    if (!text) continue;
+    const m = text.match(field === 'kcal' ? /^(\d+(?:[.,]\d+)?)$/ : /^(\d+(?:[.,]\d+)?)g?$/);
+    let same = !!m && Number(m[1].replace(',', '.')) === value;
+    if (!same && reads.unit && !reads.extra && /^\d+([.,]\d+)?[89]$/.test(text)) {
+      same = Number(text.slice(0, -1).replace(',', '.')) === value;
+    }
+    if (!same) return false;
+    yes++;
+  }
+  return yes >= 2 && !reads?.extra;
+}
+
 /**
  * passes: [{words, slope}]. zooms: {key: [{text, conf}]} of close-up reads for the targets
  * returned by an earlier call. Without close-up reads nothing is marked "clear".
  */
-export function parseLabel(passes, { zooms = {} } = {}) {
+export function parseLabel(passes, { zooms = {}, two = false } = {}) {
   const serving = servingOf(passes, zooms.serving);
   const { cols, serving: headerServing } = columnsOf(passes);
   const reads = passes.map(p => readPass(p, cols));
@@ -233,8 +254,9 @@ export function parseLabel(passes, { zooms = {} } = {}) {
       fields[field] = blank();
       if (list.length) {
         const key = col.per + ':' + field;
-        fields[field].box = boxOf(list);
-        targets.push({ key, box: fields[field].box });
+        fields[field].box = boxOf(list, two);
+        const w = list[0].w;
+        targets.push(two && field !== 'kcal' ? { key, box: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }, word: w.text } : { key, box: fields[field].box });
         // the whole line, name included, to show beside the number
         const line = reads.map(r => r.lines[ci][field]).find(Boolean);
         fields[field].context = line ? union(line, fields[field].box) : fields[field].box;
@@ -278,7 +300,8 @@ export function parseLabel(passes, { zooms = {} } = {}) {
       const out = fields[field];
       out.value = chosen.value;
       out.alternatives = cand.filter(c => c.value !== chosen.value).map(c => c.value);
-      const enough = chosen.passes >= 2 && zoomAgrees(zooms[col.per + ':' + field], chosen.value, field);
+      const close = zooms[col.per + ':' + field];
+      const enough = two ? sameReading(close, chosen.value, field) : chosen.passes >= 2 && zoomAgrees(close, chosen.value, field);
       // Calories are the number that matters most: no pass may have read anything else.
       const sole = field !== 'kcal' || cand.length === 1;
       out.status = fit && enough && sole ? 'clear' : 'check';
@@ -301,6 +324,12 @@ export function parseLabel(passes, { zooms = {} } = {}) {
   }).filter(c => FIELDS.some(f => c[f].value !== null));
 
   if (serving?.zoomBox) targets.push({ key: 'serving', box: serving.zoomBox, anyText: true });
+  if (two && serving) {
+    const again = (zooms.serving || []).map(r => weightIn(r.text).amount).filter(a => a !== null);
+    const same = serving.amount !== null && again.length >= 2 && again.every(a => a === serving.amount);
+    serving.status = same ? 'clear' : 'check';
+    if (same) serving.alternatives = [];
+  }
   return { columns, serving: serving || (headerServing && { ...headerServing, status: 'check', alternatives: [], box: null }), targets };
 }
 

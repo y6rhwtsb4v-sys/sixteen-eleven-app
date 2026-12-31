@@ -690,10 +690,29 @@ export function decide(passValues, zoomReads, passConfs = [], { suspect = false,
   };
 }
 
+// Two different readers: `value` is the phone's own reading, zoomReads are the second reader's close-ups.
+// Agreement means every close-up that read anything read the same figure, and at least two did.
+export function decideTwo(value, zoomReads) {
+  const seen = zoomReads.map(r => zoomValue(r.text)).filter(v => v !== null);
+  const known = value !== null && value !== undefined && !Number.isNaN(value);
+  const agree = known ? seen.filter(v => v === value).length : 0;
+  const tally = new Map();
+  for (const v of seen) if (!Number.isNaN(v) && v !== value) tally.set(v, (tally.get(v) || 0) + 1);
+  const others = [...tally].sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  const same = known && agree >= 2 && agree === seen.length;
+  return {
+    value: known ? value : (others[0] ?? null),
+    status: same && known ? 'clear' : 'check',
+    alternatives: known ? others : others.slice(1),
+    agree: known ? agree : (tally.get(others[0]) || 0),
+    reads: seen.length,
+  };
+}
+
 const withKcal = r => ({ ...r, kcal: r.value === null || !r.unit ? null : r.unit === 'kJ' ? kjToKcal(r.value) : Math.round(r.value) });
 
 // Active + resting should equal total.
-export function applySumRule(readings) {
+export function applySumRule(readings, { confirm = true } = {}) {
   const one = kind => {
     const list = readings.filter(r => r.kind === kind);
     return list.length === 1 ? list[0] : null;
@@ -703,7 +722,7 @@ export function applySumRule(readings) {
   const diff = Math.abs(a.value + r.value - t.value);
   // Exactly equal confirms all three. Off by 1 or 2 is rounding, but confirms nothing by itself.
   const tolerance = a.unit === 'kJ' ? 8 : 2;
-  if (diff === 0 && ![a, r, t].some(x => x.suspect)) for (const x of [a, r, t]) { x.status = 'clear'; x.why = 'active plus resting equals total'; }
+  if (confirm && diff === 0 && ![a, r, t].some(x => x.suspect)) for (const x of [a, r, t]) { x.status = 'clear'; x.why = 'active plus resting equals total'; }
   else if (diff > tolerance) for (const x of [a, r, t]) { x.status = 'check'; x.why = "active plus resting doesn't equal total"; }
   return readings;
 }
@@ -718,11 +737,19 @@ export function askAboutBigWorkout(result) {
   return result;
 }
 
-export function verifyReadings(parsed, zooms) {
+// two: the parsed values came from the phone's reader alone, and the close-ups are the second opinion.
+export function verifyReadings(parsed, zooms, { two = false } = {}) {
   const targets = [...parsed.readings, ...parsed.others];
   const checked = targets.map((item, i) => {
     const { passValues, passConfs, crop, dotted, joined, crowded, broken, fragment, faint, ambiguous, lone, digits, ...rest } = item;
-    const d = decide(passValues, zooms[i].reads, passConfs, { suspect: item.suspect, inkBeside: zooms[i].inkBeside, joined, crowded });
+    const d = two ? decideTwo(passValues[0], zooms[i].reads)
+      : decide(passValues, zooms[i].reads, passConfs, { suspect: item.suspect, inkBeside: zooms[i].inkBeside, joined, crowded });
+    if (two && d.status === 'clear') {
+      const doubt = item.suspect ? 'it is not written like a whole number of calories' : broken ? 'part of this number was hard to read'
+        : zooms[i].inkBeside ? 'there is something right beside it that was not read' : crowded ? 'another number sits right beside it'
+          : zooms[i].gap ? 'there is a space in the middle of it' : null;
+      if (doubt) { d.status = 'check'; rest.why = doubt; }
+    }
     if (d.status === 'clear' && (fragment || faint || ambiguous || lone)) {
       d.status = 'check';
       rest.why = fragment ? 'it was stuck to other marks in the picture' : faint ? 'these digits were hard to make out'
@@ -752,7 +779,7 @@ export function verifyReadings(parsed, zooms) {
     const same = readings.filter(r => r.kind === kind);
     if (same.length > 1) for (const r of same) { r.status = 'check'; r.alternatives = [...new Set([...r.alternatives, ...same.filter(o => o !== r).map(o => o.value)])]; }
   }
-  applySumRule(readings);
+  applySumRule(readings, { confirm: !two });
   if (readings.some(r => !r.unit)) for (const r of readings) if (!r.unit) r.status = 'check';
   return askAboutBigWorkout({ ...parsed, readings, others });
 }

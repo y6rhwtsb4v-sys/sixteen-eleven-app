@@ -2,6 +2,7 @@
 import { getAsset, base64FromBytes } from './assets.js';
 import { prep, baseScale, sizeOf, zoomCrop } from './image.js';
 import { parseFitness, verifyReadings } from './parse-fitness.js';
+import { hasVision, visionPass, gapInside, inkTarget } from './vision.js';
 import { parseLabel } from './parse-label.js';
 
 export const TOO_OLD = 'This browser is too old to read images. Update it, or type the numbers in.';
@@ -153,10 +154,35 @@ export function createReader() {
     return count;
   }
 
-  async function readFitness(img, { signal, onProgress = () => {}, now = new Date() } = {}) {
-    const s = baseScale(sizeOf(img).w, sizeOf(img).h);
+  // The phone's reader found the words; this reader looks again at each calorie number, up close.
+  async function checkNumbers(pass, parsed, { signal, onProgress, from }) {
+    const zooms = [];
+    for (let i = 0; i < parsed.readings.length; i++) {
+      onProgress(from + (0.98 - from) * (i / parsed.readings.length), 'Checking each number');
+      const t = inkTarget(pass, parsed.readings[i]);
+      zooms.push({ reads: await zoomRead(pass, t, signal), inkBeside: inkBeside(pass, t), glyphs: glyphCount(pass, t), gap: gapInside(pass, t.digits) });
+    }
+    // Other numbers are only offered for the person to pick, and are never marked certain.
+    for (let i = 0; i < parsed.others.length; i++) zooms.push({ reads: [], inkBeside: false, glyphs: 0 });
+    return zooms;
+  }
+
+  async function readFitness(img, { vision = null, signal, onProgress = () => {}, now = new Date() } = {}) {
+    const size = sizeOf(img);
+    const s = baseScale(size.w, size.h);
     onProgress(0.05, 'Getting ready');
     await guard(ready(), signal);
+    let apple = null;
+    if (hasVision(vision)) {
+      onProgress(0.2, 'Reading the image');
+      apple = visionPass(vision, prep(img, s), size, s);
+      const parsed = parseFitness([apple], { now });
+      if (parsed.readings.length) {
+        const zooms = await checkNumbers(apple, parsed, { signal, onProgress, from: 0.4 });
+        onProgress(1, 'Done');
+        return verifyReadings(parsed, zooms, { two: true });
+      }
+    }
     onProgress(0.2, 'Reading the image');
     const a = await fullPass(img, s, 11, signal);
     onProgress(0.45, 'Reading the image again');
@@ -169,7 +195,16 @@ export function createReader() {
       zooms.push({ reads: await zoomRead(a, targets[i], signal), inkBeside: inkBeside(a, targets[i]), glyphs: glyphCount(a, targets[i]) });
     }
     onProgress(1, 'Done');
-    return verifyReadings(parsed, zooms);
+    const result = verifyReadings(parsed, zooms);
+    // The phone's reader saw no calorie number here, so nothing can have two readers behind it.
+    if (apple) {
+      for (const r of [...result.readings, ...result.others]) {
+        if (r.status !== 'clear') continue;
+        r.status = 'check';
+        r.why = 'only one of the two readers found this number';
+      }
+    }
+    return result;
   }
 
   async function labelPasses(img, { signal, onProgress = () => {} } = {}) {
@@ -186,19 +221,51 @@ export function createReader() {
     return passes;
   }
 
-  async function readLabel(img, options = {}) {
-    const { signal, onProgress = () => {} } = options;
+  // Close-up reads of each place parseLabel points at.
+  async function labelZooms(pass, targets, { signal, onProgress, from, two }) {
+    const zooms = {};
+    for (let i = 0; i < targets.length; i++) {
+      onProgress(from + (0.99 - from) * (i / targets.length), 'Checking each number');
+      const { key, box, anyText, word } = targets[i];
+      const h = box.y1 - box.y0;
+      let crop = { ...box, roomLeft: h * 0.15, roomRight: h * (anyText ? 0.2 : 0.05) };
+      if (two) crop = inkTarget(pass, { digits: box, crop }).crop;
+      zooms[key] = await zoomRead(pass, { crop }, signal, anyText || word ? '' : DIGITS);
+      if (word) {
+        zooms[key].unit = /g$/i.test(word);
+        zooms[key].extra = glyphCount(pass, { crop }) > word.replace(/[.,'\u2019]/g, '').length;
+      }
+    }
+    return zooms;
+  }
+
+  async function readLabel(img, { vision = null, signal, onProgress = () => {} } = {}) {
+    const size = sizeOf(img);
+    onProgress(0.05, 'Getting ready');
+    await guard(ready(), signal);
+    let apple = null;
+    if (hasVision(vision)) {
+      onProgress(0.2, 'Reading the label');
+      const s = baseScale(size.w, size.h);
+      apple = visionPass(vision, prep(img, s), size, s);
+      const draft = parseLabel([apple], { two: true });
+      if (draft.columns.some(c => c.kcal.value !== null)) {
+        const zooms = await labelZooms(apple, draft.targets, { signal, onProgress, from: 0.4, two: true });
+        onProgress(1, 'Done');
+        return parseLabel([apple], { two: true, zooms });
+      }
+    }
     const passes = await labelPasses(img, { signal, onProgress: (f, t) => onProgress(f * 0.7, t) });
     const draft = parseLabel(passes);
-    const zooms = {};
-    for (let i = 0; i < draft.targets.length; i++) {
-      onProgress(0.7 + 0.3 * (i / draft.targets.length), 'Checking each number');
-      const { key, box, anyText } = draft.targets[i];
-      const h = box.y1 - box.y0;
-      zooms[key] = await zoomRead(passes[0], { crop: { ...box, roomLeft: h * 0.15, roomRight: h * (anyText ? 0.2 : 0.05) } }, signal, anyText ? '' : DIGITS);
-    }
+    const zooms = await labelZooms(passes[0], draft.targets, { signal, onProgress, from: 0.7, two: false });
     onProgress(1, 'Done');
-    return parseLabel(passes, { zooms });
+    const result = parseLabel(passes, { zooms });
+    // The phone's reader saw no calories here, so nothing can have two readers behind it.
+    if (apple) {
+      for (const c of result.columns) for (const f of ['kcal', 'fat', 'carbs', 'protein']) if (c[f].status === 'clear') c[f].status = 'check';
+      if (result.serving) result.serving.status = 'check';
+    }
+    return result;
   }
 
   function close() {
