@@ -5,6 +5,13 @@ import Capacitor
 import HealthKit
 
 extension NoNonsensePlugin {
+    /// A test can start from an empty phone.
+    func debugResetIfAsked() {
+        if ProcessInfo.processInfo.arguments.contains("-nncReset") {
+            try? FileManager.default.removeItem(at: stateStore.folder)
+        }
+    }
+
     func debugOpenStubPageIfAsked() {
         guard ProcessInfo.processInfo.arguments.contains("-nncStub") else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in

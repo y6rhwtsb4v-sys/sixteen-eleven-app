@@ -31,6 +31,7 @@ public class NoNonsensePlugin: CAPPlugin, CAPBridgedPlugin {
     override public func load() {
         TempFiles.removeOld()
         #if DEBUG
+        debugResetIfAsked()
         debugOpenStubPageIfAsked()
         #endif
     }
