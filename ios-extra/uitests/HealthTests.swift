@@ -136,8 +136,19 @@ final class HealthTests: NNCTestCase {
         let use = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Apple Watch and Health' OR label CONTAINS 'Use Apple Health'")).firstMatch
         XCTAssertTrue(use.waitForExistence(timeout: 20), "no Use Apple Health row")
         use.tap()
+        answerHealthSheet(of: app, allow: true, "screen", required: false)
+        // the sheet stays open and the row shows what was read
+        let read = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Active today, read at'")).firstMatch
+        let answered = read.waitForExistence(timeout: 30)
+        shot("health-row")
+        note("tree-health-row", app.debugDescription)
+        XCTAssertTrue(answered, "the Apple Health row shows no figure")
+        note("result-health-row", read.label)
+        app.webViews.buttons["Cancel"].firstMatch.tap()
         let figure = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Add burned calories'")).firstMatch
-        XCTAssertTrue(figure.waitForExistence(timeout: 30), "no burned figure on the day")
+        let shown = figure.waitForExistence(timeout: 30)
+        if !shown { shot("health-no-figure"); note("tree-health-no-figure", app.debugDescription) }
+        XCTAssertTrue(shown, "no burned figure on the day")
         sleep(3)
         let first = number(figure.label)
         shot("health-day-before")

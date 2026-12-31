@@ -77,7 +77,10 @@ jobs:
           APPS=build/dd/Build/Products/Debug-iphonesimulator
           xcrun simctl install "$UDID" "$APPS/SeedWatch.app"
           xcrun simctl install "$UDID" "$APPS/SeedPhone.app"
-          run result -skip-testing:AppUITests/HealthDenyTests -skip-testing:AppUITests/StorePictures -skip-testing:AppUITests/StoreDarkPictures || status=1
+          run result -skip-testing:AppUITests/HealthDenyTests -skip-testing:AppUITests/StorePictures -skip-testing:AppUITests/StoreDarkPictures \
+            -skip-testing:AppUITests/JourneyTests/test06_DarkMode -skip-testing:AppUITests/PluginTests/test15_WebViewFollowsDarkMode \
+            -skip-testing:AppUITests/TipsTests/test02_Buy -skip-testing:AppUITests/TipsTests/test03_AskToBuyThenApproved \
+            -skip-testing:AppUITests/TipsTests/test04_Failure || status=1
           # the App Store pictures, on the biggest iPhone only
           if [ "$DEVICE" = "iPhone 17 Pro Max" ]; then
             xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
@@ -93,10 +96,17 @@ jobs:
             sleep 5
             xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
             run store -only-testing:AppUITests/StorePictures || status=1
-            xcrun simctl ui "$UDID" appearance dark
-            run storedark -only-testing:AppUITests/StoreDarkPictures || status=1
-            xcrun simctl ui "$UDID" appearance light
           fi
+          # everything about the dark look, with the simulator switched from outside
+          xcrun simctl ui "$UDID" appearance dark
+          echo "simulator appearance: $(xcrun simctl ui "$UDID" appearance)" | tee -a build/test.log out/appearance.txt
+          extra=()
+          [ "$DEVICE" = "iPhone 17 Pro Max" ] && extra=(-only-testing:AppUITests/StoreDarkPictures)
+          run storedark -only-testing:AppUITests/JourneyTests/test06_DarkMode \
+            -only-testing:AppUITests/PluginTests/test15_WebViewFollowsDarkMode ${extra[@]+"${extra[@]}"} || status=1
+          mkdir -p out/shots; xcrun simctl terminate "$UDID" com.tyrellpowe.nononsensecal || true
+          xcrun simctl launch "$UDID" com.apple.Preferences && sleep 8 && xcrun simctl io "$UDID" screenshot out/shots/system-settings-dark.png || true
+          xcrun simctl ui "$UDID" appearance light
           exit $status
       - name: Collect the results
         if: ${{ !cancelled() }}

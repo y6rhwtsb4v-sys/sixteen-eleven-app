@@ -132,11 +132,14 @@ final class JourneyTests: NNCTestCase {
         shot("picker")
         // the picker says its pictures cannot be hit, so tap the place
         picture.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let subtract = button("label CONTAINS %@", "Subtract ")
+        let subtract = button("label CONTAINS %@", "Subtract 639")
         let right = button("label CONTAINS %@", "right")
         _ = first([subtract, right], timeout: 90)
         shot("is-this-right")
         note("tree-reading", app.debugDescription)
+        // the picture says neither "whole day" nor "workout", so the app asks
+        let wholeDay = button("label == %@", "My whole day")
+        if wholeDay.waitForExistence(timeout: 10) { wholeDay.tap() }
         if right.exists { right.tap() }
         expect(subtract, "the Subtract key", timeout: 90)
         subtract.tap()
@@ -165,8 +168,7 @@ final class JourneyTests: NNCTestCase {
     }
 
     func test06_DarkMode() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        // the workflow switches the simulator to dark before this one runs
         open(fresh: true)
         shot("dark-first-run")
         setGoal()
