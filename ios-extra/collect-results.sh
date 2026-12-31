@@ -5,7 +5,7 @@
 set -u
 UDID=$1
 mkdir -p out/shots out/data
-for name in deny result; do
+for name in deny result store; do
   R=build/$name.xcresult
   [ -d "$R" ] || continue
   xcrun xcresulttool get test-results summary --path "$R" > "out/summary-$name.json" 2>/dev/null || true
@@ -15,6 +15,15 @@ for name in deny result; do
 done
 DATA=$(xcrun simctl get_app_container "$UDID" com.tyrellpowe.nononsensecal data 2>/dev/null || true)
 if [ -n "$DATA" ] && [ -d "$DATA/Documents/nnc-test" ]; then cp "$DATA"/Documents/nnc-test/* out/data/ 2>/dev/null || true; fi
+# the App Store takes no pictures with transparency
+if ls out/store*/*.png >/dev/null 2>&1; then
+  python3 -m venv build/venv && build/venv/bin/pip install -q pillow && build/venv/bin/python -c "
+import glob
+from PIL import Image
+for f in glob.glob('out/store*/*.png'):
+    Image.open(f).convert('RGB').save(f)
+" || echo "store pictures still have an alpha channel" > out/notes/store-alpha.txt
+fi
 for f in out/shots/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" >/dev/null 2>&1; done
 if [ -f build/test.log ]; then
   grep -E "error:|XCTAssert|XCTFail|warning: .*NoNonsense|Test Case .*(passed|failed)|\*\* |Executed " build/test.log | grep -v "^ *$" | tail -120 > out/log-useful.txt

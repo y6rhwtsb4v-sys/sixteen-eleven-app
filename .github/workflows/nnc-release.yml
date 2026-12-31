@@ -1,13 +1,13 @@
-# The signed build. Runs only on tags:
-#   nnc-v1.0.0          build, check the .ipa, upload to TestFlight (if the app record exists)
-#   nnc-v1.0.0-check    build and check only
-#   nnc-v1.0.0-team     make the internal "Team" TestFlight group (Account Holder only)
-#   nnc-v1.0.0-listing  upload listing text and screenshots (never submits for review)
+# The signed build. Runs only on pushes to these branches:
+#   nnc-release-v1.0.0          build, check the .ipa, upload to TestFlight (if the app record exists)
+#   nnc-release-v1.0.0-check    build and check only
+#   nnc-release-v1.0.0-team     make the internal "Team" TestFlight group (Account Holder only)
+#   nnc-release-v1.0.0-listing  upload listing text and screenshots (never submits for review)
 # The .ipa is deliberately not kept as a download: this repository is public.
 name: NNC release
 on:
   push:
-    tags: ['nnc-v*']
+    branches: ['nnc-release-v*']
 permissions:
   contents: write
 concurrency:
@@ -30,13 +30,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Work out what the tag asks for
+      - name: Work out what the branch name asks for
         run: |
-          rest=${GITHUB_REF_NAME#nnc-v}
+          rest=${GITHUB_REF_NAME#nnc-release-v}
           version=${rest%%-*}
           kind=build; [ "$rest" != "$version" ] && kind=${rest#*-}
-          echo "$version" | grep -qE '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "not a version tag"; exit 1; }
-          case "$kind" in build|check|team|listing) ;; *) echo "unknown tag ending"; exit 1 ;; esac
+          echo "$version" | grep -qE '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || { echo "not a version branch"; exit 1; }
+          case "$kind" in build|check|team|listing) ;; *) echo "unknown branch ending"; exit 1 ;; esac
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
           echo "KIND=$kind" >> "$GITHUB_ENV"
       - name: Build, sign, check and upload
@@ -63,7 +63,7 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |
           mkdir -p out
-          printf 'tag: %s\nrun: %s\nresult: %s\n' "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" "$JOB_STATUS" > out/run.txt
+          printf 'branch: %s\nrun: %s\nresult: %s\n' "$GITHUB_REF_NAME" "$GITHUB_RUN_NUMBER" "$JOB_STATUS" > out/run.txt
           if [ "$JOB_STATUS" != success ] && [ -f build/run.log ]; then
             # the last lines, with anything that looks like an account value taken out
             python3 -I scripts/clean-log.py build/run.log > out/log-tail.txt

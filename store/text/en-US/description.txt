@@ -1,29 +1,19 @@
-{APP_NAME} works with Apple Watch through Apple Health. Allow it once, and the calories you burn are read through Apple Health and added to what you have left. It only reads; it never writes to Apple Health.
+One big number: what you can still eat today. Eat, and it shrinks. Move, and it grows back.
 
-One number: calories left today. Your goal, plus what you burned, minus what you ate.
+Apple Watch does the second part. Allow Apple Health, and the active calories your watch records are added back to your day by themselves. No watch? Type the number, or pick a screenshot of the app that has it. {APP_NAME} reads the screenshot on your iPhone, shows you the piece it read, and asks if it's right.
 
-ADD FOOD
-• Type a number: 320, or 320 burrito.
-• Search thousands of USDA foods that are on your phone.
-• Type or dictate a whole meal: 2 eggs, toast with butter and a coffee.
-• Scan a barcode (looked up at Open Food Facts) or a nutrition label.
-• Save meals, copy a meal from another day, add recent foods with one tap.
+Logging food takes seconds:
+• Type "320 burrito". Done.
+• Or a whole meal: "2 eggs, toast with butter and a coffee". Speak it with the keyboard's microphone if you like.
+• Scan a barcode, or take a picture of the nutrition label.
+• Search 8,789 foods from the USDA list, no connection needed.
+• Save your own foods and meals and log them again with one tap.
 
-WHAT YOU BURN
-• Through Apple Health, from Apple Watch or anything else that writes there.
-• Or pick a screenshot of a fitness app: the number is read on your iPhone.
-• Or type it.
-• Count all of it, some of it, or none.
+There are goals for calories and, if you want them, for protein, carbs and fat. There are weigh-ins, your last seven days, and an estimate of what you really burn once there is enough to go on.
 
-YOUR NUMBERS
-• Set your own goal, or have it worked out from published equations.
-• Protein, carbs and fat, with goals in grams.
-• The last seven days, and a weight trend.
-• With enough weigh-ins and food logs, an estimate of what you really burn, shown as a range.
+Every number shows where it came from. If the app isn't sure, it says so and asks. It doesn't make numbers up.
 
-NOTHING EXTRA
-• No ads, no subscription, no in-app purchases, no account.
-• Your log stays on your iPhone. Save a backup or a spreadsheet whenever you like.
-• No numbers made up: each one is yours, read from your picture, from a named source, or worked out from those. A reading that isn't certain asks you to check it.
+No ads. No account. No subscription. Nothing to buy. Your log stays on your iPhone, and you can save it as a file whenever you like.
 
-Calorie figures are estimates, not medical advice. Check with a doctor before making medical decisions. Not for pregnancy or breastfeeding.
+Good to know:
+Apple Health is read, never written to. Barcodes and brand searches are looked up at Open Food Facts, over the internet. Calorie figures are estimates, not medical advice. Check with a doctor before making medical decisions.

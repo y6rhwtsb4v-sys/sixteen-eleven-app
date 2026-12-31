@@ -2,7 +2,7 @@ No account or sign-in. Everything is available at once; there are no purchases.
 
 To try it: type a daily goal on the first screen, tap "+ Food", type 320 and add it. "- Burned" offers a screenshot (read on the device with Apple's Vision framework), Apple Health, or typing.
 
-Apple Health: read only (active and resting energy, workouts, body weight), and only after the person asks to connect it. The app never writes to HealthKit and stores nothing in iCloud. Apple Watch data arrives only through Apple Health; there is no watch app.
+Apple Health: read only (active and resting energy, workouts, body weight), and only after the person asks to connect it. The app never writes to HealthKit. It uses no iCloud services. Apple Watch data arrives only through Apple Health; there is no watch app.
 
 Camera: barcodes, nutrition labels. Photos are chosen with the system picker, so no photo library permission is asked.
 
