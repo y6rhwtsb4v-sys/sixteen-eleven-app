@@ -3,7 +3,7 @@ import { h, fmt, fmtValue, typedNumber } from './dom.js';
 import { row, bigKey, field, numberField, textButton, choices, plusButton } from './parts.js';
 import { readPicture } from './work.js';
 import { amountPage, brandModel, usdaModel, stepper, marked, portionSub } from './amount.js';
-import { lookupBarcode, suggestFoods, LABELS, normalPortion } from './logic.js';
+import { lookupBarcode, suggestFoods, normalPortion } from './logic.js';
 import { foodIndex } from './foodlist.js';
 import { native, barcodes, fileUrl } from '../native.js';
 import { readBarcodes } from '../barcode.js';
@@ -255,20 +255,17 @@ export function createScan(app) {
         ctx.body.append(h('p', { class: 'note', role: 'status' }, 'Looking at the photo.'));
         if (asked) return;
         asked = true;
-        const done = (found, unlisted = null) => { seen = { found, unlisted }; if (!sheet.closed && sheet.body.querySelector('img.food')) sheet.refresh(); };
-        Promise.all([native.classify({ path }), foodIndex()]).then(([r, index]) => {
-          const found = suggestFoods(r.labels, index).slice(0, 5);
-          // The likeliest food word may be one the list has nothing for. That is worth saying.
-          const top = [...(r.labels || [])].sort((a, b) => b.c - a.c).find(l => LABELS.has(l.id) && l.c >= 0.02);
-          const word = top && LABELS.get(top.id).name;
-          done(found, word && !suggestFoods([top], index).length ? word : null);
-        }).catch(() => done([]));
+        const done = found => { seen = found; if (!sheet.closed && sheet.body.querySelector('img.food')) sheet.refresh(); };
+        Promise.all([native.classify({ path }), foodIndex()])
+          .then(([r, index]) => suggestFoods(r.labels, index).slice(0, 5)).catch(() => []).then(done);
         return;
       }
-      const { found, unlisted } = seen;
-      if (unlisted) ctx.body.append(h('p', { class: 'para' }, `Looks like ${unlisted.toLowerCase()}. It isn't in the list.`), typed(sheet, mealOf, unlisted));
-      else if (!found.length) ctx.body.append(h('p', { class: 'para' }, "I can't tell what this is."));
-      for (const group of found) {
+      // A word the list has no honest food for (salad, sushi) comes with a field for its calories instead.
+      const listed = seen.some(g => g.foods.length);
+      if (seen[0]?.typeCalories) ctx.body.append(h('p', { class: 'para' }, `Looks like ${seen[0].name.toLowerCase()}. It isn't in the list.`));
+      else if (!seen.length) ctx.body.append(h('p', { class: 'para' }, "I can't tell what this is."));
+      for (const group of seen) {
+        if (group.typeCalories) { ctx.body.append(typed(sheet, mealOf, group.name)); continue; }
         const food = group.foods[0];
         const p = normalPortion(food);
         ctx.body.append(row({
@@ -276,7 +273,7 @@ export function createScan(app) {
           onclick: () => sheet.push(amountPage({ model: usdaModel(food), meal: mealOf, onAdd: logger(sheet, mealOf) })),
         }));
       }
-      if (found.length) ctx.body.append(row({ title: 'None of these', cls: 'action', onclick: () => search(sheet) }));
+      if (listed) ctx.body.append(row({ title: 'None of these', cls: 'action', onclick: () => search(sheet) }));
       else ctx.foot.append(bigKey(null, 'Search or type a number', () => search(sheet)));
     };
   }
