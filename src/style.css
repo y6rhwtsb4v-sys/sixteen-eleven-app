@@ -39,7 +39,7 @@ h1, h2, h3 { font-size: inherit; }
 .day { display: flex; flex-direction: column; }
 .block { flex: none; background: var(--block); color: var(--on);
   padding: max(var(--sat), 8px) calc(var(--edge) + var(--sar)) 14px calc(var(--edge) + var(--sal)); }
-html.over .block { background: var(--red); --on-2: #ffe3df; --on-rule: #e8786b; }
+html.over .block { background: var(--red); --on-2: #ffe8e5; --on-rule: #e8786b; }
 .top { display: flex; align-items: center; min-height: 44px; margin: 0 -10px 8px; }
 .ib { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
 .ib:disabled { opacity: .35; }
