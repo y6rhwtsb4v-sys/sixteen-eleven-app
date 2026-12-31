@@ -254,7 +254,7 @@ export function parseNumber(text) {
 const level = (o, slope) => { const dy = slope * (o.x0 + o.x1) / 2; return { ...o, y0: o.y0 - dy, y1: o.y1 - dy }; };
 const untilt = (b, slope) => level(b, -slope);
 
-function analyzePass(words, slope = 0) {
+function analyzePass(words, slope = 0, two = false) {
   const usable = words.filter(w => w.text.trim() && (/\d/.test(w.text) || w.conf >= 25))
     .map(w => level({ ...w, symbols: (w.symbols || []).map(s => level(s, slope)) }, slope));
   const tokens = usable.flatMap(tokensOfWord);
@@ -343,7 +343,7 @@ function analyzePass(words, slope = 0) {
     const said = inSentence(n);
     n.label = said || { kind: 'never', text: '', how: 'phrase', box: box(n.phrase), score: 100 };
   }
-  const titles = pairLabels(numbers, phrases);
+  const titles = pairLabels(numbers, phrases, two);
 
   const text = lines.join('\n');
   const mentions = tokens.some(t => t.type === 'text' && /^(kcal|kj)$/.test(unitOf(t.text) || ''));
@@ -356,7 +356,29 @@ function analyzePass(words, slope = 0) {
 }
 
 // Match each still unlabelled number with at most one label phrase, best overall fit first.
-function pairLabels(numbers, phrases) {
+// "Total calories" with "burned" on the line under it is one label.
+const LABEL_TAIL = /^(burned|burnt|burn|calories|energy|expended)$/;
+function joinTwoLineLabels(phrases) {
+  const words = p => p.tokens.map(t => t.text).join(' ');
+  const textOnly = p => !p.tokens.some(t => t.type === 'num');
+  const out = [...phrases];
+  for (const low of phrases) {
+    if (!textOnly(low) || !LABEL_TAIL.test(normalizeText(words(low)))) continue;
+    const h = hOf(low);
+    const top = out.find(p => p !== low && textOnly(p) && classifyLabel(words(p)) && low.y0 - p.y1 < 0.8 * h && low.y0 - p.y0 > 0.5 * h
+      && Math.min(Math.abs(p.x0 - low.x0), Math.abs(p.x0 + p.x1 - low.x0 - low.x1) / 2) < h && hOf(p) < 1.4 * h && h < 1.4 * hOf(p));
+    if (!top) continue;
+    out.splice(out.indexOf(low), 1);
+    out[out.indexOf(top)] = { ...top, ...union(top, low), tokens: [...top.tokens, ...low.tokens] };
+  }
+  return out;
+}
+
+// Label and number on one row: their middles level, however far apart they sit.
+const level1 = (a, b) => Math.abs(a.y0 + a.y1 - b.y0 - b.y1) / 2 < 0.45 * Math.max(hOf(a), hOf(b));
+
+function pairLabels(numbers, found, two = false) {
+  const phrases = two ? joinTwoLineLabels(found) : found;
   const labels = phrases.filter(p => !p.tokens.some(t => t.type === 'num'))
     .map(p => {
       const text = p.tokens.map(t => t.text).join(' ');
@@ -376,10 +398,11 @@ function pairLabels(numbers, phrases) {
       const L = l.phrase;
       let score = null;
       const lh = hOf(L), nh = hOf(n.box);
-      if (L.row === np.row && L.x1 <= np.x0) {
-        const between = phrases.some(p => p !== L && p !== np && p.row === np.row && p.x0 >= L.x1 && p.x1 <= np.x0);
+      const sameRow = L.row === np.row || (two && level1(L, n.box));
+      if (sameRow && L.x1 <= np.x0) {
+        const between = phrases.some(p => p !== L && p !== np && p !== found[found.indexOf(np)] && (p.row === np.row || (two && level1(p, n.box))) && p.x0 >= L.x1 && p.x1 <= np.x0 && !(two && p.tokens === np.tokens));
         if (!between) score = 70 - Math.min(20, (np.x0 - L.x1) / 200);
-      } else if (L.row !== np.row) {
+      } else if (!sameRow) {
         const tol = 1.0 * Math.max(lh, Math.min(nh, 2 * lh));
         const g = n.group;
         const aligned = Math.min(Math.abs(L.x0 - g.x0), Math.abs((L.x0 + L.x1) / 2 - (g.x0 + g.x1) / 2), Math.abs(L.x1 - g.x1));
@@ -562,7 +585,8 @@ function oneReadingPerStretch(readings, others) {
 }
 
 export function parseFitness(passes, { now = new Date() } = {}) {
-  const done = passes.map(p => analyzePass(p.words, p.slope || 0));
+  const two = passes.some(p => p.two);
+  const done = passes.map(p => analyzePass(p.words, p.slope || 0, two));
   const allLines = done.flatMap(p => p.lines);
   const allText = allLines.join('\n');
   const mentions = done.some(p => p.mentions) || /calor/i.test(allText);
@@ -635,6 +659,13 @@ export function parseFitness(passes, { now = new Date() } = {}) {
     else if (!ruledOut) others.push(item);
   }
   oneReadingPerStretch(readings, others);
+  // Parts of a date or a time of day are never offered, however they were split into words.
+  if (two) {
+    const when = passes.flatMap(p => p.when || []);
+    const dated = item => when.some(w => overlap(w, item.digits) > 0.3)
+      || (when.length && item.value >= 2015 && item.value <= 2040 && !/[,.]/.test(item.rawText.match(new RegExp(`\\S*${String(item.value).slice(-3)}`))?.[0] || '') && !/k?cal/i.test(item.rawText));
+    for (const list of [readings, others]) for (let i = list.length - 1; i >= 0; i--) if (dated(list[i])) list.splice(i, 1);
+  }
   const byPosition = (a, b) => a.box.y0 - b.box.y0 || a.box.x0 - b.box.x0;
   readings.sort(byPosition);
   // A detail page titled "Active Energy" whose only figure says "TOTAL" means the total of that, not of the day.
@@ -709,6 +740,23 @@ export function decideTwo(value, zoomReads) {
   };
 }
 
+// The last look, at the whole stretch of ink the number stands in. It must show this figure and no longer
+// one. reads.unit: the phone's reader saw a "g" on it, which the close reader may take for a digit.
+export function wholeAgrees(reads, value) {
+  if (!reads) return true;
+  const want = String(value);
+  let yes = false;
+  for (const r of reads) {
+    const found = String(r.text).replace(/\s+/g, '').replace(want === '0' ? /^[Oo]/ : /(?!)/, '0').match(/\d(?:[\d.,]*\d)?/);
+    if (!found) continue;
+    const got = String(parseNumber(found[0])?.value ?? found[0].replace(/[.,]/g, ''));
+    if (got === want || (reads.unit && !reads.extra && got.startsWith(want) && /^[0289]$/.test(got.slice(want.length)))) yes = true;
+    else if (got.replace('.', '').length > want.replace('.', '').length && got.replace('.', '').includes(want.replace('.', ''))) return false;
+    else if (got.includes('.') !== want.includes('.') && got.replace('.', '') === want.replace('.', '')) return false;
+  }
+  return yes;
+}
+
 const withKcal = r => ({ ...r, kcal: r.value === null || !r.unit ? null : r.unit === 'kJ' ? kjToKcal(r.value) : Math.round(r.value) });
 
 // Active + resting should equal total.
@@ -747,7 +795,8 @@ export function verifyReadings(parsed, zooms, { two = false } = {}) {
     if (two && d.status === 'clear') {
       const doubt = item.suspect ? 'it is not written like a whole number of calories' : broken ? 'part of this number was hard to read'
         : zooms[i].inkBeside ? 'there is something right beside it that was not read' : crowded ? 'another number sits right beside it'
-          : zooms[i].gap ? 'there is a space in the middle of it' : null;
+          : zooms[i].gap ? 'there is a space in the middle of it'
+            : !wholeAgrees(zooms[i].whole, d.value) ? 'the second reader sees more here than this number' : null;
       if (doubt) { d.status = 'check'; rest.why = doubt; }
     }
     if (d.status === 'clear' && (fragment || faint || ambiguous || lone)) {
@@ -780,6 +829,10 @@ export function verifyReadings(parsed, zooms, { two = false } = {}) {
     if (same.length > 1) for (const r of same) { r.status = 'check'; r.alternatives = [...new Set([...r.alternatives, ...same.filter(o => o !== r).map(o => o.value)])]; }
   }
   applySumRule(readings, { confirm: !two });
+  // Two unnamed figures may be two views of one thing and would be counted twice: the person has to say.
+  if (two && readings.filter(r => r.kind === 'plain').length > 1) {
+    for (const r of readings) if (r.kind === 'plain') { r.status = 'check'; r.why = 'there is more than one calorie figure without a name. Say what each one is'; }
+  }
   if (readings.some(r => !r.unit)) for (const r of readings) if (!r.unit) r.status = 'check';
   return askAboutBigWorkout({ ...parsed, readings, others });
 }

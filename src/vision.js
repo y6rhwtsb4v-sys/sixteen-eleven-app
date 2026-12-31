@@ -91,6 +91,52 @@ function placeChars(ink, box, text) {
   return chars.map((ch, i) => ({ text: ch, x0: b.x0 + spans[i][0], x1: b.x0 + spans[i][1], y0: b.y0, y1: b.y1 }));
 }
 
+const MONTHS = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+const WHEN = new RegExp([
+  `\\b${MONTHS} ?\\d{1,2}(?:st|nd|rd|th)?\\b(?!,\\d{3})(?:,? ?20\\d\\d\\b)?`, // Dec 30, 2026
+  `\\b\\d{1,2}(?:st|nd|rd|th)? ${MONTHS}(?![a-z])(?:,? ?20\\d\\d\\b)?`, // 30 December 2026
+  `\\b${MONTHS},? ?20\\d\\d\\b`, // December 2026
+  '\\b\\d{1,4}([/.-])\\d{1,2}\\1\\d{2,4}\\b', // 12/30/2026
+  '\\b\\d{1,2}(?::\\d\\d)? ?(?:[ap]\\.?m\\.?)? ?[-–—] ?\\d{1,2}(?::\\d\\d)? ?[ap]\\.?m\\b', // 7 - 9 PM
+  '\\b\\d{1,2}:\\d\\d(?::\\d\\d)?', // 8:12
+].join('|'), 'gi');
+
+// The words of a line that belong to a date or a time.
+function datedWords(texts) {
+  const line = texts.join(' ');
+  const spans = [...line.matchAll(WHEN)].map(m => [m.index, m.index + m[0].length]);
+  let at = 0;
+  return texts.map(t => {
+    const from = at, to = at + t.length;
+    at = to + 1;
+    return spans.some(([a, b]) => from < b && to > a) && !/k?cal|kj/i.test(t);
+  });
+}
+
+// How far the picture leans. Apple's words carry no slope, so it is taken from the lean that puts the most
+// words that are far apart (a label and its number) level with each other.
+function leanOf(words) {
+  const list = words.map(w => ({ x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2, h: w.y1 - w.y0, x0: w.x0, x1: w.x1 }));
+  const score = s => {
+    let total = 0;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = 0; j < list.length; j++) {
+        const a = list[i], b = list[j], h = Math.min(a.h, b.h);
+        if (b.x0 - a.x1 < h) continue;
+        const off = Math.abs(b.y - a.y - s * (b.x - a.x)) / h;
+        if (off < 0.3) total += 1 - off / 0.3;
+      }
+    }
+    return total;
+  };
+  const flat = score(0);
+  let best = 0, top = flat;
+  for (let s = 0.005; s <= 0.0901; s += 0.0025) {
+    for (const v of [s, -s]) { const got = score(v); if (got > top + 0.05) { top = got; best = v; } }
+  }
+  return Math.abs(best) > 0.012 && top > flat * 1.15 + 0.3 ? best : 0;
+}
+
 export const hasVision = v => !!v && Array.isArray(v.lines) && v.lines.length > 0;
 
 /**
@@ -104,7 +150,7 @@ export function visionPass(vision, canvas, size, scale) {
   const ink = inkMap(canvas);
   const toCanvas = ([x, y, w, h]) => ({ x0: x * kx / fx, y0: y * ky / fy, x1: (x + w) * kx / fx, y1: (y + h) * ky / fy });
   const toImage = b => ({ x0: b.x0 * fx, y0: b.y0 * fy, x1: b.x1 * fx, y1: b.y1 * fy });
-  const words = [], slopes = [];
+  const words = [], when = [], lines = [];
   for (const line of vision.lines) {
     const list = Array.isArray(line.w) && line.w.length ? line.w : [{ t: line.t, b: line.b }];
     const conf = Math.round((Number(line.c) || 0) * 100);
@@ -118,13 +164,37 @@ export function visionPass(vision, canvas, size, scale) {
       const symbols = /\d/.test(text) ? placeChars(ink, box, text).map(s => ({ text: s.text, conf, ...toImage(s) })) : [];
       made.push({ text, conf, ...toImage(box), symbols });
     }
+    datedWords(made.map(w => w.text)).forEach((is, i) => { if (is) when.push(made[i]); });
     words.push(...made);
-    const a = made[0], z = made[made.length - 1];
-    if (a && z && z.x1 - a.x0 > 4 * (a.y1 - a.y0)) slopes.push(((z.y0 + z.y1) - (a.y0 + a.y1)) / ((z.x0 + z.x1) - (a.x0 + a.x1)));
+    if (made.length) {
+      lines.push({
+        text: made.map(w => w.text).join(' '),
+        x0: Math.min(...made.map(w => w.x0)), y0: Math.min(...made.map(w => w.y0)),
+        x1: Math.max(...made.map(w => w.x1)), y1: Math.max(...made.map(w => w.y1)),
+      });
+    }
   }
-  slopes.sort((a, b) => a - b);
-  const mid = slopes.length ? slopes[slopes.length >> 1] : 0;
-  return { words, canvas, fx, fy, psm: 0, scale, slope: Math.abs(mid) > 0.012 && Math.abs(mid) < 0.15 ? mid : 0 };
+  return { words, when, lines, size, canvas, fx, fy, psm: 0, scale, slope: leanOf(words), two: true };
+}
+
+// The stretch of ink a number stands in: everything on either side of it up to a real space. "51" read
+// where "512/600" is printed gives back the whole "512/600". Boxes in original pixels.
+export function wholeWord(pass, digits) {
+  const ink = inkMap(pass.canvas);
+  const b = clampBox(ink, { x0: digits.x0 / pass.fx, y0: digits.y0 / pass.fy, x1: digits.x1 / pass.fx, y1: digits.y1 / pass.fy });
+  const h = b.y1 - b.y0, gap = Math.max(2, h * 0.45), reach = h * 6;
+  const inked = x => {
+    let n = 0;
+    for (let y = b.y0; y < b.y1; y++) if (ink.at(x, y)) n++;
+    // a card edge or table rule carries on past the line, unlike the stem of a "1"
+    const past = y => y >= 0 && y < ink.h && ink.at(x, y);
+    const rule = n >= h * 0.95 && past(b.y0 - Math.ceil(h * 0.3)) && past(b.y1 + Math.ceil(h * 0.3));
+    return n > 0 && !rule;
+  };
+  let x0 = b.x0, x1 = b.x1;
+  for (let x = b.x0 - 1, empty = 0; x >= 0 && b.x0 - x < reach && empty < gap; x--) if (inked(x)) { x0 = x; empty = 0; } else empty++;
+  for (let x = b.x1, empty = 0; x < ink.w && x - b.x1 < reach && empty < gap; x++) if (inked(x)) { x1 = x + 1; empty = 0; } else empty++;
+  return { x0: x0 * pass.fx, y0: digits.y0, x1: x1 * pass.fx, y1: digits.y1 };
 }
 
 // Is there a space inside what was taken for one number? (Two numbers run together.) Box in original pixels.

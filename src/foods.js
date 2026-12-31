@@ -28,6 +28,7 @@ const PLANT_MILK = /^(oat|hemp|pea|cashew|almond|rice|soy|soya|coconut)$/;
 export const NO_MATCH = 'Nothing in the USDA list matches that. Try fewer words, scan the label, or type it in.';
 
 export function stem(w) {
+  if (/^(cookie|brownie|smoothie|veggie|gummie)s$/.test(w)) return w.slice(0, -1);
   if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
   if (w.length > 4 && w.endsWith('oes')) return w.slice(0, -2);
   if (w.length > 4 && /(ch|sh|ss|x)es$/.test(w)) return w.slice(0, -2);
@@ -53,7 +54,7 @@ export function buildIndex(data) {
     if (words.includes('soymilk')) words.push('soy', 'milk');
     const group = data.groups[g];
     let score = -name.length / 8;
-    if (/\b[A-Z][A-Z'&]{2,}/.test(name.replace(/\b(USDA|NFS|UHT)\b/g, ''))) score -= 25; // brand names are written in capitals
+    if (/\b(?:Mc)?[A-Z][A-Z'&]{2,}/.test(name.replace(/\b(USDA|NFS|UHT)\b/g, ''))) score -= 40; // brand names are written in capitals
     if (group === 'Baby Foods') score -= 40;
     if (group === 'Restaurant Foods') score -= 10;
     if (group === 'American Indian/Alaska Native Foods') score -= 30;
@@ -146,7 +147,12 @@ export function normalPortion(food) {
   const known = BY_ID.get(food.id);
   if (known) {
     if (known.normal === '100') return { ...HUNDRED };
-    const p = findPortion(food, known.normal);
+    const many = /^(\d+(?:\.\d+)?)\*(.+)$/.exec(known.normal);
+    const p = findPortion(food, many ? many[2] : known.normal);
+    if (p && many) {
+      const one = onePiece(p), n = Number(many[1]), name = one.label.replace(/^1 /, '');
+      return { label: `${n} ${name}${n > 1 && name === 'piece' ? 's' : ''}`, grams: Math.round(one.grams * n * 10) / 10 };
+    }
     if (p) return asPortion(p);
   }
   const usable = food.portions.filter(([, d]) => !NEVER.test(d));
@@ -159,7 +165,7 @@ export function normalPortion(food) {
   const slices = /^(Bread|Pizza)\b|luncheon|, sliced/i.test(food.name) || g === 'Sausages and Luncheon Meats' ? first(/^slice(?!, (thin|very))/) : null;
   const one = eggs || slices || first(/^medium/, /^serving medium/, /^(sandwich|item|burrito|each|taco|bar|cookie|bagel|muffin|piece|patty|link|fillet|frankfurter|croissant, medium|pancake|waffle|tortilla|roll|doughnut)\b/);
   if (one) return one;
-  const sub = usable.find(([, d]) => /^6 inch sub/i.test(d));
+  const sub = usable.find(([a, d]) => `${a} ${d}`.toLowerCase().startsWith('6 inch sub'));
   if (sub) return asPortion(sub);
   const glass = g === 'Beverages' && usable.find(([a, d]) => a >= 8 && a <= 16 && /^fl oz/i.test(d));
   if (glass) return asPortion(glass);

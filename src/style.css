@@ -272,3 +272,6 @@ img.crop.whole { object-fit: contain; }
 .first .small { color: var(--on-2); font-size: .9rem; margin-top: 12px; }
 .banner { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
 
+.row.normal .k { color: var(--ink-2); font-weight: 400; }
+.row.own .name, .row.own .k { font-weight: 800; }
+.crop.food { height: 104px; width: auto; object-fit: contain; }

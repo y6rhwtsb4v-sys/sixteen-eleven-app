@@ -1,0 +1,57 @@
+{
+  "identifier": "5E1A7C20",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6500000001",
+      "localizations": [
+        {
+          "description": "An optional tip. It unlocks nothing.",
+          "displayName": "A banana",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.tyrellpowe.nononsensecal.tip.banana",
+      "referenceName": "A banana",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6500000002",
+      "localizations": [
+        {
+          "description": "An optional tip. It unlocks nothing.",
+          "displayName": "A coffee",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.tyrellpowe.nononsensecal.tip.coffee",
+      "referenceName": "A coffee",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6500000003",
+      "localizations": [
+        {
+          "description": "An optional tip. It unlocks nothing.",
+          "displayName": "A burrito",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.tyrellpowe.nononsensecal.tip.burrito",
+      "referenceName": "A burrito",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

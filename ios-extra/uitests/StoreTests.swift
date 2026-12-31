@@ -1,4 +1,6 @@
 import XCTest
+import StoreKit
+import StoreKitTest
 
 /// The pictures for the App Store: the real app with an example day put in through the stub page.
 /// Run on the biggest iPhone only, with the status bar set to 9:41.
@@ -55,11 +57,13 @@ class StorePictures: NNCTestCase {
         let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Screenshot'"))
         XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 40), "no pictures in the picker")
         sleep(3)
-        let newestFirst = photos.allElementsBoundByIndex.filter { $0.isHittable }.sorted {
+        // the picker says its pictures cannot be hit, so go by where they are
+        let screen = app.frame
+        let newestFirst = photos.allElementsBoundByIndex.filter { screen.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }.sorted {
             (Int($0.frame.minY), Int($0.frame.minX)) < (Int($1.frame.minY), Int($1.frame.minX))
         }
         XCTAssertTrue(newestFirst.count > fromNewest)
-        newestFirst[fromNewest].tap()
+        newestFirst[fromNewest].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     func test01_DayMorning() {
@@ -127,7 +131,7 @@ class StorePictures: NNCTestCase {
     }
 
     func test08_Week() {
-        day("storeEvening")
+        day("storeWeek")
         tap(app.webViews.buttons["Progress"])
         XCTAssertTrue(app.webViews.staticTexts["Last 7 days"].waitForExistence(timeout: 30))
         picture("08-week")
@@ -140,11 +144,38 @@ class StorePictures: NNCTestCase {
         picture("09-burned")
     }
 
+    func test11_TipSheet() throws {
+        let store = try SKTestSession(configurationFileNamed: "Tips")
+        store.resetToDefaultState()
+        store.disableDialogs = true
+        store.storefront = "USA"
+        store.locale = Locale(identifier: "en_US")
+        day("storeEvening")
+        tap(app.webViews.buttons["Settings"])
+        tap(button("label CONTAINS %@", "Tip sum"))
+        let priced = button("label CONTAINS %@", "4.99")
+        XCTAssertTrue(priced.waitForExistence(timeout: 40), "no prices from the test store")
+        picture("tip-sheet")
+    }
+
+    /// Only when there is a photograph of food to choose.
+    func test12_FoodPhoto() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["NNC_FOOD"] == "1", "no food photograph to use")
+        day("storeEvening")
+        tap(app.webViews.buttons["Food"].firstMatch)
+        tap(button("label CONTAINS %@", "Photo of your food"))
+        tap(button("label CONTAINS %@", "Choose from your photos"))
+        choose(2) // it arrived before the label and the screenshot
+        XCTAssertTrue(app.webViews.staticTexts["What is it?"].waitForExistence(timeout: 30))
+        sleep(12)
+        picture("food-photo")
+    }
+
     func test10_FirstRunHealth() {
         launch(["-nncReset"])
         for digit in ["2", "0", "0", "0"] { tap(app.webViews.buttons[digit].firstMatch) }
         tap(app.webViews.buttons["Use 2,000 a day"])
-        XCTAssertTrue(app.webViews.buttons["Not now"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.webViews.buttons.matching(NSPredicate(format: "label == 'Not now' OR label ENDSWITH 'type it myself'")).firstMatch.waitForExistence(timeout: 30))
         picture("10-first-run-health")
     }
 }

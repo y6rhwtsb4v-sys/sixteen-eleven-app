@@ -420,7 +420,7 @@ await journey('watch: first run offers it, and Use connects', { state: state({},
 });
 await journey('watch: not now', { state: state({}, { seenFirstRun: false, goal: null }), init: health }, async t => {
   await t.tap('Skip');
-  await t.tap('Not now');
+  await t.tap("I'll type it myself");
   is((await t.saved()).settings.health.burn, false, 'left off');
   is((await reads(t)).length, 0, 'nothing read');
 });
@@ -478,6 +478,97 @@ await journey('watch: turned off keeps numbers and reads no more', { state: on()
 await journey('watch: work it out already knows', { state: state({}, { health: { burn: true, weight: false } }), init: health }, async t => {
   await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Work it out for me/, t.sheet());
   is(await t.sheet().getByRole('radio', { name: /All my active/ }).getAttribute('aria-checked'), 'true', 'chosen');
+});
+
+// 2026-12-30 is a Wednesday.
+await journey('a different goal by weekday', { state: state({ '2026-12-29': { foods: [food('Stew', 'dinner', 500)], burn: null, workouts: [] } }) }, async t => {
+  await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Different on some days/, t.sheet());
+  await t.tap(/^Wednesday/, t.sheet());
+  await t.page.getByLabel('Calories on Wednesdays').fill('900'); await t.tick();
+  is(await t.key().isDisabled(), true, 'same lower limit');
+  await t.page.getByLabel('Calories on Wednesdays').fill('2500'); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.sheet().locator('.row.own').innerText(), /Wednesday\s+2,500/, 'own number bold');
+  is(await t.sheet().locator('.row.normal').count(), 6, 'the others quiet');
+  await t.tap('Done', t.sheet());
+  is(await t.day(), '2,500 calories left today', 'Wednesday');
+  await t.tap('Previous day');
+  is(await t.day(), '1,500 calories under goal', 'Tuesday keeps the normal goal');
+  await t.tap('Next day'); await t.tap('Progress');
+  is(await t.sheet().innerText(), /1,500 left over the day you logged/, 'week sums by date');
+  await t.tap('Done', t.sheet());
+  await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Different on some days/, t.sheet()); await t.tap(/^Wednesday/, t.sheet());
+  await t.tap('Clear', t.sheet()); await t.tap('Done', t.sheet());
+  is(await t.day(), '2,000 calories left today', 'cleared');
+});
+
+// ---------- tips, through a pretend store (the prices are made up here and nowhere else) ----------
+const store = tips => `window.__shop = { result: 'done', bought: [], late: null };
+window.__nncPhone = {
+  tips: () => ${tips},
+  tip: ({ id }) => { window.__shop.bought.push(id); return { result: window.__shop.result }; },
+  onTipDone: fn => { window.__shop.late = fn; return () => { window.__shop.late = null; }; },
+};`;
+const three = "['banana', 'coffee', 'burrito'].map((k, i) => ({ id: 'com.tyrellpowe.nononsensecal.tip.' + k, price: ['A$1.49', 'A$4.49', 'A$11.99'][i] }))";
+const openTips = async t => { await t.tap('Settings'); await t.tap(/^Tip sum/, t.sheet()); };
+await journey('tips: prices, cancel, fail, thanks', { state: state(), init: store(three) }, async t => {
+  await openTips(t);
+  is(await t.sheet().innerText(), /A tip unlocks nothing[\s\S]*A coffee\s+A\$4\.49/, 'store prices');
+  const choose = async result => { await t.page.evaluate(r => { window.__shop.result = r; }, result); await t.tap(/A coffee/, t.sheet()); return t.sheet().innerText(); };
+  is(await choose('cancelled'), /A tip unlocks nothing/, 'cancel changes nothing');
+  is(await choose('failed'), /didn't answer\. Nothing was charged/, 'failed');
+  is(await choose('done'), /Thank you\. Really\./, 'thanks');
+  is(await t.page.evaluate(() => window.__shop.bought.at(-1)), 'com.tyrellpowe.nononsensecal.tip.coffee', 'the right product');
+});
+await journey('tips: waiting for approval, then done', { state: state(), init: store(three) }, async t => {
+  await openTips(t);
+  await t.page.evaluate(() => { window.__shop.result = 'pending'; });
+  await t.tap(/A banana/, t.sheet());
+  is(await t.sheet().innerText(), /Waiting for approval\. Thank you already\./, 'pending');
+  await t.page.evaluate(() => window.__shop.late({})); await t.tick();
+  is(await t.sheet().innerText(), /Thank you\. Really\./, 'approved');
+});
+await journey('tips: loading', { state: state(), init: store('new Promise(() => {})') }, async t => {
+  await openTips(t);
+  is(await t.sheet().getByRole('button', { name: /A banana|A coffee|A burrito/ }).count(), 0, 'not tappable');
+  is(await t.sheet().innerText(), /A burrito/, 'rows shown');
+});
+await journey('tips: the store does not answer', { state: state(), init: store('[]') }, async t => {
+  await openTips(t);
+  is(await t.sheet().innerText(), /isn't answering right now/, 'says so');
+});
+
+// ---------- a photo of food, with a pretend classifier ----------
+const eye = labels => `window.__nncClassify = () => ({ labels: ${JSON.stringify(labels)} });
+const pic = document.createElement('canvas'); pic.width = pic.height = 40;
+window.__nncPhone = { takePhoto: () => ({ path: pic.toDataURL(), w: 40, h: 40 }) };`;
+const snap = async t => { await t.add(); await t.tap(/^Photo of your food/, t.sheet()); await t.tap('Take a photo', t.sheet()); await t.page.locator('dialog[open] img.food ~ .row, dialog[open] img.food ~ .para').first().waitFor(); };
+await journey('photo of food: five names at most, then a portion', { state: state(), init: eye(['banana', 'apple', 'bread', 'egg', 'cheese', 'rice', 'pizza'].map((id, i) => ({ id, c: 0.9 - i / 10 }))) }, async t => {
+  await snap(t);
+  is(await t.sheet().locator('.sheet-body .row').count(), 6, 'five foods and None of these');
+  is((await t.saved()).days[TODAY]?.foods.length ?? 0, 0, 'nothing logged by itself');
+  await t.sheet().locator('.sheet-body .row .hit').first().click(); await t.tick();
+  await t.key().click(); await t.tick();
+  const logged = (await t.saved()).days[TODAY].foods;
+  is(logged[0].name, /Banana/i, 'the chosen food');
+  is(JSON.stringify(await t.saved()).includes('data:image'), false, 'no picture kept');
+});
+await journey('photo of food: none of these', { state: state(), init: eye([{ id: 'banana', c: 0.8 }]) }, async t => {
+  await snap(t); await t.tap(/None of these/, t.sheet());
+  is(await t.sheet().locator('input.search').inputValue(), '', 'empty search');
+});
+await journey('photo of food: a word the list lacks', { state: state(), init: eye([{ id: 'sushi', c: 0.8 }]) }, async t => {
+  await snap(t);
+  is(await t.sheet().innerText(), /Looks like sushi\. It isn't in the list\./, 'says so');
+  await t.page.getByLabel('Calories for Sushi').fill('350');
+  await t.tap(/^Add Sushi/, t.sheet());
+  is((await t.saved()).days[TODAY].foods[0].name, 'Sushi', 'typed with the name');
+});
+await journey('photo of food: nothing recognised', { state: state(), init: eye([{ id: 'table', c: 0.9 }]) }, async t => {
+  await snap(t);
+  is(await t.sheet().innerText(), /I can't tell what this is\./, 'says so');
+  await t.tap('Search or type a number', t.sheet());
+  is(await t.sheet().locator('input.search').count(), 1, 'back at the field');
 });
 
 await browser.close();

@@ -6,14 +6,15 @@ Logging food takes seconds:
 • Type "320 burrito". Done.
 • Or a whole meal: "2 eggs, toast with butter and a coffee". Speak it with the keyboard's microphone if you like.
 • Scan a barcode, or take a picture of the nutrition label.
+• Take a picture of your food. {APP_NAME} suggests what it is, on your iPhone, and you say how much.
 • Search 8,789 foods from the USDA list, no connection needed.
 • Save your own foods and meals and log them again with one tap.
 
-There are goals for calories and, if you want them, for protein, carbs and fat. There are weigh-ins, your last seven days, and an estimate of what you really burn once there is enough to go on.
+There are goals for calories, different by weekday if you like, and for protein, carbs and fat if you want them. There are weigh-ins, your last seven days, and an estimate of what you really burn once there is enough to go on.
 
 Every number shows where it came from. If the app isn't sure, it says so and asks. It doesn't make numbers up.
 
-No ads. No account. No subscription. Nothing to buy. Your log stays on your iPhone, and you can save it as a file whenever you like.
+No ads. No account. No subscription. Nothing is locked. There is a tip jar in Settings, and it unlocks nothing. Your log stays on your iPhone, and you can save it as a file whenever you like.
 
 Good to know:
 Apple Health is read, never written to. Barcodes and brand searches are looked up at Open Food Facts, over the internet. Calorie figures are estimates, not medical advice. Check with a doctor before making medical decisions.

@@ -103,7 +103,7 @@ export function createFirstRun(app) {
         h('p', { class: 'left' }, `${APP_NAME} can read what it burned from Apple Health and do the subtracting.`),
         h('p', { class: 'small' }, 'It only reads, and it stays on this iPhone.'),
         h('span', { class: 'sp' }),
-        h('div', { class: 'ends' }, textButton('Not now', done))),
+        h('div', { class: 'ends' }, textButton("I'll type it myself", done))),
       h('div', { class: 'keys' }, bigKey(null, 'Use Apple Health', connect, { paper: true })));
     dialog.querySelector('.first').focus({ preventScroll: true });
   }

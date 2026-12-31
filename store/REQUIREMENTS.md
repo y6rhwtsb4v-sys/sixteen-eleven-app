@@ -35,11 +35,8 @@ Read from Apple's pages on 30 December 2026. "Owner" marks what only the account
 - Expected result: **9+** (the rating that lists health and wellness topics).
 
 ## App Privacy answers (Owner) ([definitions](https://developer.apple.com/support/app-privacy-on-the-app-store))
-Proposed answer: **Data Not Collected**.
-- The log, photos and Apple Health figures stay on the iPhone. Data processed only on the device is not "collected".
-- When a person scans a barcode or taps "Search brands online", the barcode number or the search words go to Open Food Facts to answer that request. Apple does not count data as collected when it is not kept longer than needed to answer.
-- **To confirm before ticking:** this answer rests on Open Food Facts not keeping those requests in a way tied to a person. We cannot see their servers. Read their [privacy page](https://world.openfoodfacts.org/privacy); if they keep search words with IP addresses for longer, declare "Search History", not linked to identity, not used for tracking.
-- No tracking, so no tracking permission prompt.
+Answer: **Search History**, purpose App Functionality, not linked to identity, not used for tracking; nothing else.
+The reason: Open Food Facts keeps its visit logs for up to three years. `PrivacyInfo.xcprivacy` declares the same.
 
 ## Regulated medical device (Owner)
 - Needed because the category is Health & Fitness, for the US, UK and EEA: [news](https://developer.apple.com/news/?id=nyqbfz1y), [steps](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status).

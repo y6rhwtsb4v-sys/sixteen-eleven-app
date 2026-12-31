@@ -131,6 +131,16 @@ final class PluginTests: NNCTestCase {
         XCTAssertTrue(label.contains("1170x2532 png"), label)
     }
 
+    func test15_WebViewFollowsDarkMode() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        sleep(2)
+        open()
+        tap("appearance")
+        let label = result("appearance", timeout: 30)
+        XCTAssertTrue(label.contains("PASS dark"), label)
+    }
+
     func test14_ScreenshotFilterAndCancel() {
         open()
         tap("pickShots")

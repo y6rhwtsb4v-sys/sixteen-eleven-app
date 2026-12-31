@@ -40,7 +40,7 @@ function chart(points, unit, from, to) {
 function weekRows(app, go) {
   const goal = app.state.settings.goal;
   const w = calc.week(app.state.days, app.state.settings, todayKey());
-  const top = Math.max(goal || 0, ...w.rows.map(r => r.solid + r.off), 1) * 1.1;
+  const top = Math.max(goal || 0, ...w.rows.map(r => r.goal || 0), ...w.rows.map(r => r.solid + r.off), 1) * 1.1;
   const pct = v => (v / top * 100).toFixed(2) + '%';
   const rows = w.rows.map(r => {
     let middle;
@@ -49,8 +49,8 @@ function weekRows(app, go) {
       const solid = h('i', { class: r.over ? 'over' : '' }), off = h('u');
       solid.style.width = pct(r.solid);
       off.style.width = pct(r.off);
-      const line = goal ? h('b') : null;
-      if (line) line.style.left = pct(goal);
+      const line = r.goal ? h('b') : null;
+      if (line) line.style.left = pct(r.goal);
       middle = h('span', { class: 'days-bar', 'aria-hidden': 'true' }, solid, off, line);
     }
     const said = r.logged ? `${longDate(r.key)}: ${fmt(r.net)} counted${r.off ? `, ${fmt(r.off)} burned off` : ''}${r.over ? ', over goal' : ''}` : `${longDate(r.key)}: nothing logged`;

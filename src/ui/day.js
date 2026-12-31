@@ -51,7 +51,7 @@ export function createDay(app, screens) {
   function drawBlock(animate) {
     const key = app.sel, today = key === todayKey();
     const day = app.day(), settings = app.state.settings;
-    const s = calc.summarize(day, settings);
+    const s = calc.summarize(day, settings, key);
     dateText.textContent = titleOf(key);
     picker.value = key;
     picker.max = todayKey();
@@ -169,7 +169,7 @@ export function createDay(app, screens) {
   let justTimer = null;
 
   function drawList() {
-    const day = app.day(), s = calc.summarize(day, app.state.settings);
+    const day = app.day(), s = calc.summarize(day, app.state.settings, app.sel);
     const groups = store.MEALS.map(([id, name]) => {
       const foods = day.foods.filter(f => f.meal === id);
       return foods.length ? mealGroup(id, name, foods) : null;

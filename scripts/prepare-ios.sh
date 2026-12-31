@@ -47,7 +47,7 @@ put() { # key type value
 put CFBundleDisplayName string "$HOME_NAME"
 put NNCAppName string "$APP_NAME"
 put ITSAppUsesNonExemptEncryption bool false
-put NSCameraUsageDescription string "Used to scan barcodes and nutrition labels."
+put NSCameraUsageDescription string "Used to scan barcodes and nutrition labels, and to suggest foods from a picture."
 put NSHealthShareUsageDescription string "$APP_NAME reads calories burned, workouts and body weight so you do not have to type them. They stay on this iPhone."
 put NSHealthUpdateUsageDescription string "$APP_NAME does not add or change anything in Apple Health."
 put UIStatusBarStyle string UIStatusBarStyleLightContent

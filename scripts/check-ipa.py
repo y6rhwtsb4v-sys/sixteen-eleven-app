@@ -38,8 +38,14 @@ check('profile includes HealthKit', profile.get('Entitlements', {}).get('com.app
 check('App Store profile (no device list)', bool(profile) and 'ProvisionedDevices' not in profile
       and not profile.get('ProvisionsAllDevices', False))
 privacy = plist(os.path.join(app, 'PrivacyInfo.xcprivacy'))
-check('privacy manifest: no tracking, nothing collected',
-      privacy.get('NSPrivacyTracking') is False and privacy.get('NSPrivacyCollectedDataTypes') == [])
+# Open Food Facts keeps logs of what is searched for, so that one thing is declared, and nothing else
+search_history = {'NSPrivacyCollectedDataType': 'NSPrivacyCollectedDataTypeSearchHistory',
+                  'NSPrivacyCollectedDataTypeLinked': False, 'NSPrivacyCollectedDataTypeTracking': False,
+                  'NSPrivacyCollectedDataTypePurposes': ['NSPrivacyCollectedDataTypePurposeAppFunctionality']}
+check('privacy manifest: no tracking, only search history (not linked, app functionality)',
+      privacy.get('NSPrivacyTracking') is False and privacy.get('NSPrivacyCollectedDataTypes') == [search_history])
+check('no StoreKit test file in the app',
+      not any(f.endswith('.storekit') for _, _, files in os.walk(app) for f in files))
 check('web app present', os.path.exists(os.path.join(app, 'public/index.html')))
 
 markers = [b'debugDump', b'debugStateInfo', b'debugCorruptState', b'-nncLocalJson', b'-nncStub', b'-nncReset']

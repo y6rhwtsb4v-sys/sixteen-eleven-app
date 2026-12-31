@@ -143,10 +143,10 @@ export function readingPage(app, img, result, hash) {
       let text = problem;
       if (!p.problem) {
         const target = day || app.sel;
-        const before = summarize(app.day(target), app.state.settings);
+        const before = summarize(app.day(target), app.state.settings, target);
         const after = cleanDay(app.day(target));
         p.apply(after);
-        const s = summarize(after, app.state.settings);
+        const s = summarize(after, app.state.settings, target);
         const delta = s.counted - before.counted;
         const adds = !Object.keys(p.burn).length;
         label = delta === 0 ? 'Save' : delta > 0 && (before.burned === null || adds) ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`;

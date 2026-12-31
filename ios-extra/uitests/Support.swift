@@ -55,6 +55,9 @@ class NNCTestCase: XCTestCase {
             if button == nil { note("tree-health-\(name)", host.debugDescription) }
             XCTAssertNotNil(button, "no Don't Allow button")
             button?.tap()
+            // iOS then says the switches can be turned on later in the Health app
+            first([host.alerts.buttons["OK"], service.alerts.buttons["OK"],
+                   host.buttons["OK"], service.buttons["OK"]], timeout: 10)?.tap()
         }
     }
 

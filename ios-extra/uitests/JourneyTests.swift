@@ -62,7 +62,9 @@ final class JourneyTests: NNCTestCase {
         says("How many calories a day?")
         for digit in ["1", "8", "0", "0"] { tap(digit) }
         tap("Use 1,800 a day")
-        tap("Not now") // the Apple Health step
+        let notNow = app.webViews.buttons.matching(NSPredicate(format: "label == 'Not now' OR label ENDSWITH 'type it myself'")).firstMatch
+        expect(notNow, "the Apple Health step")
+        notNow.tap()
         says("1,800 calories left today")
     }
 
@@ -128,7 +130,8 @@ final class JourneyTests: NNCTestCase {
         expect(picture, "a screenshot in the picker (the screenshots filter is on)", timeout: 40)
         sleep(2)
         shot("picker")
-        picture.tap()
+        // the picker says its pictures cannot be hit, so tap the place
+        picture.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let subtract = button("label CONTAINS %@", "Subtract ")
         let right = button("label CONTAINS %@", "right")
         _ = first([subtract, right], timeout: 90)

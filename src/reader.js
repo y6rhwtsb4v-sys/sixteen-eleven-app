@@ -1,8 +1,9 @@
 // Reading text in a picture, on this device. Two full passes, then every number is read again up close.
 import { getAsset, base64FromBytes } from './assets.js';
 import { prep, baseScale, sizeOf, zoomCrop } from './image.js';
-import { parseFitness, verifyReadings } from './parse-fitness.js';
-import { hasVision, visionPass, gapInside, inkTarget } from './vision.js';
+import { parseFitness, verifyReadings, classifyLabel, zoomValue } from './parse-fitness.js';
+import { kjToKcal } from './calc.js';
+import { hasVision, visionPass, gapInside, inkTarget, wholeWord } from './vision.js';
 import { parseLabel } from './parse-label.js';
 
 export const TOO_OLD = 'This browser is too old to read images. Update it, or type the numbers in.';
@@ -85,14 +86,14 @@ export function createReader() {
   }
 
   // Read only the digits of one number at three sizes. `target.crop` is in original pixels.
-  async function zoomRead(pass, target, signal, whitelist = DIGITS) {
+  async function zoomRead(pass, target, signal, whitelist = DIGITS, heights = CROP_HEIGHTS) {
     const c = target.crop;
     const box = { x0: c.x0 / pass.fx, y0: c.y0 / pass.fy, x1: c.x1 / pass.fx, y1: c.y1 / pass.fy };
     const textHeight = box.y1 - box.y0;
     const pad = textHeight * 0.3;
     const padLeft = Math.min(pad, c.roomLeft / pass.fx), padRight = Math.min(pad, c.roomRight / pass.fx);
     const out = [];
-    for (const height of CROP_HEIGHTS) {
+    for (const height of heights) {
       const data = await recognize(zoomCrop(pass.canvas, box, height, textHeight, padLeft, padRight), 7, whitelist, signal);
       out.push({ text: (data.text || '').trim(), conf: data.confidence });
     }
@@ -154,13 +155,69 @@ export function createReader() {
     return count;
   }
 
+  // The whole stretch of ink around a number, so that a part of it left out by both boxes shows up.
+  async function wholeRead(pass, digits, signal) {
+    const box = wholeWord(pass, digits);
+    return zoomRead(pass, { crop: { ...box, roomLeft: 0, roomRight: 0 } }, signal, '', CROP_HEIGHTS.slice(1));
+  }
+
+  // Do all the close-ups that read anything give one and the same figure? Only then is the whole look needed.
+  const oneFigure = reads => new Set(reads.map(r => zoomValue(r.text)).filter(v => v !== null)).size === 1;
+
+  // A calorie name with no number read beside it: look at the places a number would be. What turns up has
+  // only been seen by one reader, so it is offered to be checked.
+  async function lookBeside(pass, parsed, signal) {
+    const found = [];
+    const taken = [...parsed.readings, ...parsed.others];
+    const meets = (a, b) => Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) && Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0);
+    let looked = 0;
+    for (const line of pass.lines) {
+      const c = classifyLabel(line.text);
+      if (!c || ['other', 'never'].includes(c.kind) || c.needs || looked >= 3) continue;
+      if (!/calor|energy|burn/i.test(line.text) || line.text.split(' ').length > 4 || /\d{2}/.test(line.text)) continue;
+      const kind = c.kind === 'burned' ? (parsed.scope === 'day' ? 'total' : 'plain') : c.kind;
+      if (parsed.readings.some(r => r.kind === kind || (r.labelBox && meets(r.labelBox, line)))) continue;
+      looked++;
+      const h = line.y1 - line.y0, W = pass.size.w, H = pass.size.h;
+      const beside = { x0: line.x1 + h * 0.3, y0: line.y0 - h * 0.8, x1: W, y1: line.y1 + h * 0.8 };
+      const under = { x0: line.x0 - h, y0: line.y1, x1: line.x0 + Math.max(8 * h, line.x1 - line.x0), y1: line.y1 + h * 4 };
+      const over = { ...under, y0: line.y0 - h * 4, y1: line.y0 };
+      for (const region of [beside, under, over]) {
+        const x0 = Math.max(0, region.x0) / pass.fx, y0 = Math.max(0, region.y0) / pass.fy;
+        const w = Math.min(W, region.x1) / pass.fx - x0, hh = Math.min(H, region.y1) / pass.fy - y0;
+        if (w < 8 || hh < 8) continue;
+        const cut = document.createElement('canvas');
+        cut.width = Math.round(w);
+        cut.height = Math.round(hh);
+        cut.getContext('2d').drawImage(pass.canvas, x0, y0, w, hh, 0, 0, cut.width, cut.height);
+        const data = await recognize(cut, 11, '', signal);
+        const words = (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).flatMap(l => l.words);
+        const hit = words.map(word => {
+          const m = word.text.match(/^(\d{1,2},\d{3}|\d{2,5})(k?cal|kj)?$/i);
+          const b = word.bbox;
+          return m && { value: Number(m[1].replace(',', '')), unit: /kj/i.test(m[2] || '') ? 'kJ' : 'kcal', box: { x0: (x0 + b.x0) * pass.fx, y0: (y0 + b.y0) * pass.fy, x1: (x0 + b.x1) * pass.fx, y1: (y0 + b.y1) * pass.fy } };
+        }).find(n => n && n.value <= 20000 && !(n.value >= 2015 && n.value <= 2040) && ![...taken, ...found].some(t => meets(t.box, n.box)) && !pass.when.some(d => meets(d, n.box)));
+        if (!hit) continue;
+        found.push({
+          kind, unit: hit.unit, goal: null, box: hit.box, labelBox: { x0: line.x0, y0: line.y0, x1: line.x1, y1: line.y1 }, rawText: `${line.text} ${hit.value}`,
+          value: hit.value, kcal: hit.unit === 'kJ' ? kjToKcal(hit.value) : hit.value, status: 'check', alternatives: [], agree: 0, reads: 1,
+          why: 'only the second reader found this number, so check it against the picture',
+        });
+        break;
+      }
+    }
+    return found;
+  }
+
   // The phone's reader found the words; this reader looks again at each calorie number, up close.
   async function checkNumbers(pass, parsed, { signal, onProgress, from }) {
     const zooms = [];
     for (let i = 0; i < parsed.readings.length; i++) {
       onProgress(from + (0.98 - from) * (i / parsed.readings.length), 'Checking each number');
       const t = inkTarget(pass, parsed.readings[i]);
-      zooms.push({ reads: await zoomRead(pass, t, signal), inkBeside: inkBeside(pass, t), glyphs: glyphCount(pass, t), gap: gapInside(pass, t.digits) });
+      const reads = await zoomRead(pass, t, signal);
+      const whole = oneFigure(reads) ? await wholeRead(pass, t.digits, signal) : null;
+      zooms.push({ reads, whole, inkBeside: inkBeside(pass, t), glyphs: glyphCount(pass, t), gap: gapInside(pass, t.digits) });
     }
     // Other numbers are only offered for the person to pick, and are never marked certain.
     for (let i = 0; i < parsed.others.length; i++) zooms.push({ reads: [], inkBeside: false, glyphs: 0 });
@@ -179,8 +236,20 @@ export function createReader() {
       const parsed = parseFitness([apple], { now });
       if (parsed.readings.length) {
         const zooms = await checkNumbers(apple, parsed, { signal, onProgress, from: 0.4 });
+        const result = verifyReadings(parsed, zooms, { two: true });
+        result.readings.push(...await lookBeside(apple, result, signal));
+        // Where the screen names active, resting or total, a figure whose own name was lost may be any of them.
+        const day = k => k === 'active' || k === 'resting' || k === 'total';
+        const named = result.readings.some(r => day(r.kind)) || apple.lines.some(l => { const c = classifyLabel(l.text); return c && !c.needs && day(c.kind); });
+        if (named) {
+          for (const r of result.readings) {
+            if (r.kind !== 'plain' || r.status !== 'clear') continue;
+            r.status = 'check';
+            r.why = 'the name beside this number was not read. Say what it is';
+          }
+        }
         onProgress(1, 'Done');
-        return verifyReadings(parsed, zooms, { two: true });
+        return result;
       }
     }
     onProgress(0.2, 'Reading the image');
@@ -228,12 +297,16 @@ export function createReader() {
       onProgress(from + (0.99 - from) * (i / targets.length), 'Checking each number');
       const { key, box, anyText, word } = targets[i];
       const h = box.y1 - box.y0;
-      let crop = { ...box, roomLeft: h * 0.15, roomRight: h * (anyText ? 0.2 : 0.05) };
+      let crop = { ...box, roomLeft: h * 0.15, roomRight: h * (anyText ? 0.2 : word ? 0.05 : 0.05) };
       if (two) crop = inkTarget(pass, { digits: box, crop }).crop;
       zooms[key] = await zoomRead(pass, { crop }, signal, anyText || word ? '' : DIGITS);
       if (word) {
         zooms[key].unit = /g$/i.test(word);
         zooms[key].extra = glyphCount(pass, { crop }) > word.replace(/[.,'\u2019]/g, '').length;
+      }
+      if (two && !anyText) {
+        const at = targets[i].digits || box;
+        zooms[key].whole = Object.assign(await wholeRead(pass, inkTarget(pass, { digits: at, crop: at }).digits, signal), { unit: zooms[key].unit, extra: zooms[key].extra });
       }
     }
     return zooms;

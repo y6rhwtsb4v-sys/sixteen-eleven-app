@@ -82,10 +82,10 @@ export function createBurned(app) {
       conversion.textContent = unit === 'kJ' && kcal() !== null ? `${value.input.value} kJ \u00f7 4.184 = ${fmt(kcal())} cal` : '';
       const ready = chosen && kcal() !== null;
       if (!ready) { key.set('Subtract', true); sum.textContent = kcal() === null ? 'Type the calories.' : 'Say what the number is.'; return; }
-      const before = summarize(app.day(), app.state.settings);
+      const before = summarize(app.day(), app.state.settings, app.sel);
       const after = cleanDay(app.day());
       apply(after);
-      const s = summarize(after, app.state.settings);
+      const s = summarize(after, app.state.settings, app.sel);
       const delta = s.counted - before.counted;
       key.set(delta === 0 ? 'Save' : delta > 0 && (before.burned === null || chosen === 'workout') ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`, false);
       sum.textContent = s.burned === null || delta === 0 ? "This is saved. It doesn't change what you can eat."
