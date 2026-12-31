@@ -12,7 +12,13 @@ for test in json.load(open(os.path.join(src, 'manifest.json'))):
         # "screen-launch_0_UUID.png" -> "screen-launch"
         name, ext = os.path.splitext(name)
         name = re.sub(r'_\d+_[0-9A-F-]{36}$', '', name)
-        if name.startswith('screen-'):
+        if name.startswith(('screen-store-', 'screen-storedark-')):
+            # App Store pictures keep their full size, in their own folders
+            kind, picture = name[7:].split('-', 1)
+            folder = os.path.join(out, 'store' if kind == 'store' else 'store-dark')
+            os.makedirs(folder, exist_ok=True)
+            shutil.copy(path, os.path.join(folder, picture + '.png'))
+        elif name.startswith('screen-'):
             shutil.copy(path, os.path.join(out, 'shots', f'{who}__{name[7:]}{ext or ".png"}'))
         elif name.startswith(('result-', 'tree-')):
             shutil.copy(path, os.path.join(out, 'notes', f'{who}__{name}.txt'))

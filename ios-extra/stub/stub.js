@@ -186,6 +186,66 @@
     },
   };
 
+  // ---------- the example days for the App Store pictures ----------
+  // USDA Standard Reference figures for one serving, exactly as the app itself would log them.
+  const usda = (ref, name, serving, qty, kcal, p, c, f) => ({ name, serving, qty, kcal, p, c, f, src: { type: 'usda', ref } });
+  const EGGS = usda('01129', 'Egg, whole, cooked, hard-boiled', 'large, 50 g', 2, 77.5, 6.29, 0.56, 5.31);
+  const TOAST = usda('18070', 'Bread, white, commercially prepared, toasted', 'slice, 22 g', 1, 63.8, 1.98, 11.99, 0.88);
+  const BUTTER = usda('01001', 'Butter, salted', 'tbsp, 14.2 g', 1, 101.81, 0.12, 0.01, 11.52);
+  const COFFEE = usda('14209', 'Beverages, coffee, brewed, prepared with tap water', 'cup (8 fl oz), 237 g', 1, 2.37, 0.28, 0, 0.05);
+  const BURRITO = usda('21063', 'Fast foods, burrito, with beans and beef', 'item, 241 g', 1, 460.31, 27.76, 47.04, 18);
+  const SPAGHETTI = usda('36630', 'Restaurant, Italian, spaghetti with meat sauce', 'serving, 554 g', 1, 670.34, 32.08, 90.86, 19.89);
+  const BANANA = usda('09040', 'Bananas, raw', 'medium, 118 g', 1, 105.02, 1.29, 26.95, 0.39);
+  const YOGURT = usda('01256', 'Yogurt, Greek, plain, nonfat', 'container, 170 g', 1, 100.3, 17.32, 6.12, 0.66);
+  const BAGEL = usda('18001', 'Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)', 'bagel, 99 g', 1, 261.36, 10.45, 51.86, 1.31);
+  const SALMON = usda('15237', 'Fish, salmon, Atlantic, farmed, cooked, dry heat', '3 oz, 85 g', 2, 175.1, 18.79, 0, 10.5);
+  const RICE = usda('20045', 'Rice, white, long-grain, regular, enriched, cooked', 'cup, 158 g', 1, 205.4, 4.25, 44.51, 0.44);
+  const PIZZA = usda('21299', 'Fast Food, Pizza Chain, 14" pizza, cheese topping, regular crust', 'slice, 107 g', 2, 284.62, 12.19, 35.66, 10.37);
+  const at = (back, hour, minute = 0) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(hour, minute, 0, 0); return d.getTime(); };
+  let ids = 0;
+  const logged = (meal, back, hour, list) => list.map(f => ({ id: `ex${++ids}`, meal, ...f, t: at(back, hour, ids % 50) }));
+  function example({ today: foods = false, watch = false }) {
+    // "Log again" offers what was eaten at this time of day on earlier days
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    const now = h < 10.5 ? 'breakfast' : h < 15 ? 'lunch' : h >= 17 && h < 21.5 ? 'dinner' : 'snacks';
+    const days = {};
+    const past = [
+      [[BURRITO], [SALMON, RICE], [BANANA, YOGURT], 310],
+      [[BAGEL], [SPAGHETTI], [YOGURT, BANANA], null],
+      [[BURRITO], [PIZZA], [], 420],
+      [[BAGEL, BANANA], [SALMON, RICE], [YOGURT], 260],
+      [[BURRITO], [SPAGHETTI], [BANANA], null],
+      [[BAGEL], [PIZZA], [YOGURT], 380],
+    ];
+    past.forEach(([lunch, dinner, extra, burned], i) => {
+      const back = i + 1;
+      days[today(-back)] = {
+        foods: [...logged(back < 3 ? now : 'breakfast', back, 8, [EGGS, TOAST, COFFEE]), ...logged('lunch', back, 12, lunch),
+          ...logged('dinner', back, 19, dinner), ...logged('snacks', back, 16, extra)],
+        burn: burned ? { active: { v: burned, src: 'health', edited: false, t: at(back, 21) }, resting: null, total: null } : null,
+        workouts: [],
+      };
+    });
+    if (foods) {
+      days[today()] = {
+        foods: [...logged('breakfast', 0, 8, [EGGS, TOAST, BUTTER, COFFEE]), ...logged('lunch', 0, 12, [BURRITO]), ...logged('dinner', 0, 19, [SPAGHETTI])],
+        burn: watch ? { active: { v: 512, src: 'health', edited: false, t: at(0, 9, 30) }, resting: null, total: null } : null,
+        workouts: [],
+      };
+    }
+    const weights = {};
+    [[29, 84.1], [27, 84.3], [25, 83.8], [23, 83.9], [21, 83.5], [19, 83.7], [16, 83.2], [14, 83.3], [12, 82.9], [10, 83.1], [8, 82.7], [5, 82.8], [3, 82.4], [1, 82.3]]
+      .forEach(([back, kg]) => { weights[today(-back)] = { kg, src: 'typed', t: at(back, 7) }; });
+    return { version: 3, settings: { goal: 2000, seenFirstRun: true }, days, weights, meals: [] };
+  }
+  const store = (name, what) => async () => {
+    await P().saveState({ json: JSON.stringify(example(what)) });
+    say(name, true);
+  };
+  steps.storeMorning = store('storeMorning', {});
+  steps.storeEvening = store('storeEvening', { today: true });
+  steps.storeWatch = store('storeWatch', { today: true, watch: true });
+
   const box = document.getElementById('buttons');
   for (const [name, fn] of Object.entries(steps)) {
     const b = document.createElement('button');

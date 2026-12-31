@@ -40,3 +40,14 @@ xmp = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.or
 text = PngInfo()
 text.add_itxt('XML:com.adobe.xmp', xmp)
 shot.save(os.path.join(out, 'screenshot_marked.png'), exif=exif.tobytes(), pnginfo=text)
+
+# 3: a plain light screenshot for the App Store picture of reading one: one row, our own drawing
+plain = Image.new('RGB', (1170, 2532), (242, 242, 247))
+d = ImageDraw.Draw(plain)
+d.text((80, 300), 'Today', font=font(90), fill=(20, 20, 20))
+d.rounded_rectangle((60, 480, 1110, 700), radius=40, fill=(255, 255, 255))
+d.text((110, 558), 'Active Calories', font=font(64), fill=(20, 20, 20))
+d.text((910, 558), '512', font=font(64), fill=(20, 20, 20))
+mark = Image.Exif()
+mark.get_ifd(0x8769)[0x9286] = b'ASCII\x00\x00\x00Screenshot'
+plain.save(os.path.join(out, 'store_active.png'), exif=mark.tobytes(), pnginfo=text)
