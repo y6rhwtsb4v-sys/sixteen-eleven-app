@@ -1,0 +1,188 @@
+{
+ "h01_day_over_goal": {
+  "active": 733,
+  "total": 2681,
+  "scope": "day",
+  "date": "2026-12-27",
+  "mustNot": [
+   650,
+   62,
+   30,
+   11,
+   12
+  ]
+ },
+ "h02_workout_rows": {
+  "active": 318,
+  "total": 402,
+  "scope": "workout",
+  "mustNot": [
+   131,
+   52,
+   156
+  ]
+ },
+ "h03_three_cols": {
+  "active": 846,
+  "resting": 1967,
+  "total": 2813,
+  "scope": "day",
+  "mustNot": [
+   14302,
+   10000
+  ]
+ },
+ "h04_activity_breakdown": {
+  "active": 498,
+  "resting": 113,
+  "total": 611,
+  "scope": "workout",
+  "mustNot": [
+   740,
+   139
+  ],
+  "date": "2026-12-26"
+ },
+ "h05_ride_grid": {
+  "plain": 1024,
+  "scope": "workout",
+  "mustNot": [
+   512,
+   27,
+   188
+  ]
+ },
+ "h06_tiles_cal": {
+  "total": 3018,
+  "scope": "day",
+  "mustNot": [
+   12410,
+   52
+  ]
+ },
+ "h07_phone_health": {
+  "active": 389,
+  "total": 2207,
+  "scope": "day",
+  "mustNot": [
+   74,
+   9377
+  ]
+ },
+ "h08_bike_output": {
+  "plain": 407,
+  "scope": "workout",
+  "mustNot": [
+   312,
+   173
+  ]
+ },
+ "h09_console": {
+  "plain": 356,
+  "scope": "any",
+  "mustNot": [
+   31
+  ]
+ },
+ "h10_energy_expended": {
+  "total": 2486,
+  "scope": "day",
+  "mustNot": [
+   64,
+   38
+  ],
+  "date": "2026-12-29"
+ },
+ "h11_strain": {
+  "anyOf": [
+   {
+    "total": 2764
+   },
+   {
+    "plain": 2764
+   }
+  ],
+  "scope": "any",
+  "mustNot": [
+   71,
+   168,
+   14
+  ]
+ },
+ "h12_month": {
+  "range": true
+ },
+ "h13_health_chart": {
+  "active": 604,
+  "scope": "any",
+  "mustNot": [
+   150,
+   100,
+   50
+  ]
+ },
+ "h14_sentence": {
+  "plain": 287,
+  "scope": "any",
+  "mustNot": [
+   45
+  ]
+ },
+ "h15_chat": {
+  "none": true,
+  "mustNot": [
+   7,
+   30,
+   2026,
+   555
+  ]
+ },
+ "h16_watch": {
+  "active": 455,
+  "scope": "any",
+  "mustNot": [
+   1902,
+   72
+  ]
+ },
+ "h17_bmr_rows": {
+  "resting": 1688,
+  "scope": "any",
+  "optional": {
+   "total": 2345,
+   "active": [
+    245,
+    412,
+    657
+   ]
+  },
+  "mustNot": []
+ },
+ "h18_list_workouts": {
+  "plainSet": [
+   412,
+   96,
+   187
+  ],
+  "scope": "any",
+  "mustNot": []
+ },
+ "h19_tiny": {
+  "active": 371,
+  "total": 1998,
+  "scope": "day",
+  "mustNot": [
+   500,
+   6044
+  ]
+ },
+ "h20_kj_total": {
+  "activeKJ": 1870,
+  "active": 447,
+  "totalKJ": 9420,
+  "total": 2251,
+  "scope": "day",
+  "mustNot": [],
+  "date": "2026-12-29"
+ }
+}

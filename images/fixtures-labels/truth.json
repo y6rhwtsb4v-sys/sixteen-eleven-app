@@ -1,0 +1,9 @@
+{
+  "_readme": "Known answers. X.png and X_photo.jpg share the answer X. mustNot = on the label but must never be used as the calories.",
+  "us_label":     { "columns": [ { "per": "serving", "kcal": 230, "fat": 8, "carbs": 37, "protein": 3 } ], "servingText": "2/3 cup (55g)", "servingAmount": 55, "servingUnit": "g" },
+  "us_label2":    { "columns": [ { "per": "serving", "kcal": 190, "fat": 16, "carbs": 7, "protein": 7 } ], "servingText": "2 Tbsp (32g)", "servingAmount": 32, "servingUnit": "g" },
+  "us_label3":    { "columns": [ { "per": "serving", "kcal": 0, "fat": 0, "carbs": 0, "protein": 0 } ], "servingText": "1 can (355mL)", "servingAmount": 355, "servingUnit": "mL" },
+  "us_label4":    { "columns": [ { "per": "serving", "kcal": 110, "fat": 0.5, "carbs": 20, "protein": 12 } ], "servingText": "1 container (150g)", "servingAmount": 150, "servingUnit": "g" },
+  "old_us_label": { "columns": [ { "per": "serving", "kcal": 250, "fat": 12, "carbs": 31, "protein": 5 } ], "servingText": "1 cup (228g)", "servingAmount": 228, "servingUnit": "g", "mustNot": [110] },
+  "eu_table":     { "columns": [ { "per": "100g", "kcal": 539, "fat": 30.9, "carbs": 57.5, "protein": 6.3 }, { "per": "serving", "kcal": 162, "fat": 9.3, "carbs": 17.3, "protein": 1.9 } ], "mustNot": [2252, 676] }
+}

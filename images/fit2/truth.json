@@ -1,0 +1,111 @@
+{
+ "j01_sentence2": {
+  "plain": 512,
+  "scope": "any",
+  "mustNot": [
+   38,
+   4
+  ],
+  "rangeOk": true
+ },
+ "j02_resting_title": {
+  "resting": 1421,
+  "scope": "any",
+  "mustNot": [
+   80,
+   60,
+   40,
+   20
+  ],
+  "date": "2026-12-29"
+ },
+ "j03_active_title_other_font": {
+  "active": 938,
+  "scope": "any",
+  "mustNot": []
+ },
+ "j04_strain2": {
+  "anyOf": [
+   {
+    "total": 3112
+   },
+   {
+    "plain": 3112
+   }
+  ],
+  "scope": "any",
+  "noWorkout": true,
+  "mustNot": [
+   66,
+   181,
+   17
+  ]
+ },
+ "j05_week_table": {
+  "range": true,
+  "orNone": true
+ },
+ "j06_repeat_digits": {
+  "active": 1111,
+  "total": 2777,
+  "scope": "day",
+  "mustNot": [
+   7
+  ],
+  "date": "2026-12-29"
+ },
+ "j07_dark_diary": {
+  "active": 1086,
+  "scope": "any",
+  "mustNot": [
+   2200,
+   1734,
+   1552
+  ]
+ },
+ "j08_elliptical": {
+  "plain": 243,
+  "scope": "any",
+  "mustNot": [
+   128,
+   12,
+   24
+  ]
+ },
+ "j09_thin_font": {
+  "active": 69,
+  "total": 1690,
+  "scope": "day",
+  "mustNot": [
+   960,
+   250
+  ]
+ },
+ "j10_all_cards": {
+  "active": 596,
+  "resting": 1604,
+  "total": 2200,
+  "scope": "day",
+  "mustNot": [
+   8088,
+   2000
+  ],
+  "date": "2026-12-29"
+ },
+ "j11_run_app": {
+  "plain": 688,
+  "scope": "workout",
+  "mustNot": [
+   8,
+   164,
+   6
+  ]
+ },
+ "j12_low_contrast": {
+  "active": 457,
+  "scope": "any",
+  "mustNot": [
+   600
+  ]
+ }
+}

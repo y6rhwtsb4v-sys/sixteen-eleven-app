@@ -1,0 +1,31 @@
+# No Nonsense Cal: a look at what GitHub's Macs offer, and what Apple's own
+# text recognition makes of the test images. Touches nothing of the Bible app
+# and uses no secrets.
+name: NNC probe
+on:
+  push:
+    branches: ['nnc-probe']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: What this Mac has
+        run: |
+          mkdir -p out
+          { sw_vers; uname -m; echo; ls -d /Applications/Xcode*.app; echo; xcodebuild -version; echo; xcrun simctl list runtimes; echo; xcrun simctl list devices available; echo; ruby -v; gem list 2>/dev/null | grep -E "^(xcodeproj|fastlane|cocoapods) " || true; node -v; } > out/machine.txt 2>&1
+          cat out/machine.txt
+      - name: Read the test images with Vision
+        run: |
+          swiftc -O tools/vision-dump.swift -o vision-dump
+          ./vision-dump images out/vision | tee out/vision.txt
+      - name: Hand the results back on their own branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd out && git init -q -b nnc-results-probe . && git add -A
+          git -c user.name="NNC build" -c user.email="noreply@github.com" -c commit.gpgsign=false commit -qm "Probe results from run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/nnc-results-probe
