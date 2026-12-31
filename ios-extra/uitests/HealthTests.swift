@@ -134,7 +134,7 @@ final class HealthTests: NNCTestCase {
         XCTAssertGreaterThan(first, 0, "nothing from Health on the screen: \(figure.label)")
         XCUIDevice.shared.press(.home)
         seed("seedwatch", "active:40:66:68")
-        let risen = expectation(for: NSPredicate { _, _ in self.number(figure.label) == first + 40 }, evaluatedWith: nil)
+        let risen = expectation(for: NSPredicate { _, _ in self.number(figure.label) == first + 40 }, evaluatedWith: NSNull())
         let outcome = XCTWaiter().wait(for: [risen], timeout: 30)
         shot("health-day-after")
         note("result-refresh", "\(first) -> \(figure.label)")
