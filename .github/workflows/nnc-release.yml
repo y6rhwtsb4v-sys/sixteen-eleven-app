@@ -1,7 +1,7 @@
 # The signed build. Runs only on tags:
 #   nnc-v1.0.0          build, check the .ipa, upload to TestFlight (if the app record exists)
 #   nnc-v1.0.0-check    build and check only
-#   nnc-v1.0.0-team     make the internal "Team" TestFlight group
+#   nnc-v1.0.0-team     make the internal "Team" TestFlight group (Account Holder only)
 #   nnc-v1.0.0-listing  upload listing text and screenshots (never submits for review)
 # The .ipa is deliberately not kept as a download: this repository is public.
 name: NNC release
