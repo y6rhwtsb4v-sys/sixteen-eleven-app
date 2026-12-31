@@ -45,7 +45,7 @@ export function createSettings(app, screens) {
   }
 
   function macrosPage(ctx) {
-    ctx.title('Protein, carbs and fat');
+    ctx.title('Macro goals');
     const fields = [['p', 'Protein, grams a day'], ['c', 'Carbs, grams a day'], ['f', 'Fat, grams a day']].map(([k, label]) => [k, numberField(label, { inputmode: 'numeric', value: settings().macros[k] ?? '', placeholder: 'No goal' })]);
     const error = h('p', { class: 'err', role: 'alert' });
     const save = () => {
@@ -178,7 +178,7 @@ export function createSettings(app, screens) {
     const version = h('p', { class: 'note' }, APP_NAME);
     ctx.body.append(
       item('Daily goal', s.goal ? fmt(s.goal) : 'None', goalPage),
-      item('Protein, carbs and fat goals', set ? `${m.p ?? '\u2013'} / ${m.c ?? '\u2013'} / ${m.f ?? '\u2013'} g` : 'None', macrosPage),
+      item('Macro goals', set ? `${m.p ?? '\u2013'} / ${m.c ?? '\u2013'} / ${m.f ?? '\u2013'} g` : 'None', macrosPage),
       item('Burned calories to count', COUNT_TEXT[s.count], countPage),
       item('Apple Health', s.health.burn || s.health.weight ? 'On' : 'Off', healthPage),
       item('Save a backup', null, { run: () => backup(ctx) }, s.lastBackup ? `Last saved ${shortDate(keyOf(new Date(s.lastBackup)))}` : 'None saved yet'),

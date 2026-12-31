@@ -1,5 +1,5 @@
 // "What did you burn?": a screenshot, Apple Health, or a typed number.
-import { h, fmt, typedNumber } from './dom.js';
+import { h, fmt, typedNumber, sumText } from './dom.js';
 import { row, bigKey, field, numberField, choices } from './parts.js';
 import { openSheet } from './sheet.js';
 import { readPicture } from './work.js';
@@ -89,8 +89,7 @@ export function createBurned(app) {
       const delta = s.counted - before.counted;
       key.set(delta === 0 ? 'Save' : delta > 0 && (before.burned === null || chosen === 'workout') ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`, false);
       sum.textContent = s.burned === null || delta === 0 ? "This is saved. It doesn't change what you can eat."
-        : s.left === null ? `${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned = ${fmt(s.net)}.`
-          : `${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned leaves ${s.left >= 0 ? `${fmt(s.left)}.` : `you ${fmt(-s.left)} over.`}`;
+        : sumText(s);
     }
     function save() {
       if (!chosen || kcal() === null) return;

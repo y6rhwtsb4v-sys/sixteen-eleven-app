@@ -74,7 +74,7 @@ export const SCREENS = [
   ['log-weight', { state: month() }, async t => { await t.btn('Progress'); await t.sheetBtn('Log weight'); }],
   ['settings', { state: month() }, settings()],
   ['goal', { state: month() }, settings(/Daily goal/)],
-  ['macro-goals', { state: month() }, settings(/Protein, carbs and fat goals/)],
+  ['macro-goals', { state: month() }, settings(/Macro goals/)],
   ['burned-count', { state: month() }, settings(/Burned calories to count/)],
   ['apple-health', { state: month() }, settings(/Apple Health/)],
   ['erase', { state: month() }, settings(/Erase everything/)],
