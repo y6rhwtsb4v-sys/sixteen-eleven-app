@@ -129,11 +129,11 @@ final class HealthTests: NNCTestCase {
         let skip = app.webViews.buttons["Skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 30), "no first run")
         skip.tap()
-        let notNow = app.webViews.buttons["Not now"]
+        let notNow = app.webViews.buttons.matching(NSPredicate(format: "label == 'Not now' OR label ENDSWITH 'type it myself'")).firstMatch
         XCTAssertTrue(notNow.waitForExistence(timeout: 30), "no Apple Health step")
         notNow.tap()
         app.webViews.buttons["Burned"].firstMatch.tap()
-        let use = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Use Apple Health'")).firstMatch
+        let use = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Apple Watch and Health' OR label CONTAINS 'Use Apple Health'")).firstMatch
         XCTAssertTrue(use.waitForExistence(timeout: 20), "no Use Apple Health row")
         use.tap()
         let figure = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Add burned calories'")).firstMatch
@@ -164,12 +164,6 @@ final class HealthDenyTests: NNCTestCase {
         app.webViews.buttons["healthAsk"].tap()
         answerHealthSheet(of: app, allow: false, "deny")
         let asked = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'RESULT healthAsk '")).firstMatch
-        if !asked.waitForExistence(timeout: 30) {
-            shot("deny-unanswered")
-            note("tree-deny-unanswered", app.debugDescription)
-            note("result-deny-retry", "answered the sheet again")
-            answerHealthSheet(of: app, allow: false, "deny-again", required: false)
-        }
         XCTAssertTrue(asked.waitForExistence(timeout: 30), "healthRequest never answered")
         note("result-deny-ask", asked.label)
         XCTAssertTrue(asked.label.hasPrefix("RESULT healthAsk PASS"), asked.label)

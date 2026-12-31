@@ -84,7 +84,10 @@ jobs:
             xcrun simctl addmedia "$UDID" fixtures/labels/us_label.png
             sleep 5
             xcrun simctl addmedia "$UDID" ios-extra/test-media/store_active.png
-            run store -only-testing:AppUITests/StorePictures -only-testing:AppUITests/StoreDarkPictures || status=1
+            run store -only-testing:AppUITests/StorePictures || status=1
+            xcrun simctl ui "$UDID" appearance dark
+            run storedark -only-testing:AppUITests/StoreDarkPictures || status=1
+            xcrun simctl ui "$UDID" appearance light
           fi
           exit $status
       - name: Collect the results

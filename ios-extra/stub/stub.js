@@ -94,6 +94,10 @@
       const b = await fails(() => P().readText({}));
       say('missingFile', !!a && !!b);
     },
+    async appearance() {
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      say('appearance', dark, dark ? 'dark' : 'light');
+    },
     async haptic() {
       for (const kind of ['light', 'success', 'warning']) await P().haptic({ kind });
       say('haptic', true);
@@ -204,23 +208,24 @@
   const at = (back, hour, minute = 0) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(hour, minute, 0, 0); return d.getTime(); };
   let ids = 0;
   const logged = (meal, back, hour, list) => list.map(f => ({ id: `ex${++ids}`, meal, ...f, t: at(back, hour, ids % 50) }));
-  function example({ today: foods = false, watch = false }) {
+  function example({ today: foods = false, watch = false, week = false }) {
     // "Log again" offers what was eaten at this time of day on earlier days
     const h = new Date().getHours() + new Date().getMinutes() / 60;
     const now = h < 10.5 ? 'breakfast' : h < 15 ? 'lunch' : h >= 17 && h < 21.5 ? 'dinner' : 'snacks';
     const days = {};
     const past = [
-      [[BURRITO], [SALMON, RICE], [BANANA, YOGURT], 310],
-      [[BAGEL], [SPAGHETTI], [YOGURT, BANANA], null],
-      [[BURRITO], [PIZZA], [], 420],
-      [[BAGEL, BANANA], [SALMON, RICE], [YOGURT], 260],
-      [[BURRITO], [SPAGHETTI], [BANANA], null],
-      [[BAGEL], [PIZZA], [YOGURT], 380],
+      [[BURRITO], [SALMON, RICE], [YOGURT, BAGEL, PIZZA], 390],
+      [[BAGEL], [SPAGHETTI], [YOGURT, PIZZA, BAGEL], 300],
+      [[BURRITO], [PIZZA], [SPAGHETTI, BAGEL], 500],
+      [[BAGEL], [SALMON, RICE], [YOGURT, SPAGHETTI, BAGEL], 330],
+      [[BURRITO], [SPAGHETTI], [PIZZA, RICE, BAGEL], 360],
+      [[BAGEL], [PIZZA], [SPAGHETTI, BURRITO], 480],
     ];
     past.forEach(([lunch, dinner, extra, burned], i) => {
       const back = i + 1;
       days[today(-back)] = {
-        foods: [...logged(back < 3 ? now : 'breakfast', back, 8, [EGGS, TOAST, COFFEE]), ...logged('lunch', back, 12, lunch),
+        foods: [...logged(back < 3 ? now : 'breakfast', back, 8, [EGGS, TOAST, COFFEE]),
+          ...logged(back < 3 ? now : 'snacks', back, 10, [BANANA]), ...logged('lunch', back, 12, lunch),
           ...logged('dinner', back, 19, dinner), ...logged('snacks', back, 16, extra)],
         burn: burned ? { active: { v: burned, src: 'health', edited: false, t: at(back, 21) }, resting: null, total: null } : null,
         workouts: [],
@@ -232,10 +237,15 @@
         burn: watch ? { active: { v: 512, src: 'health', edited: false, t: at(0, 9, 30) }, resting: null, total: null } : null,
         workouts: [],
       };
+      // the week picture shows a whole day, with its burning
+      if (week) {
+        days[today()].foods.push(...logged('snacks', 0, 20, [PIZZA, BANANA]));
+        days[today()].burn = { active: { v: 300, src: 'health', edited: false, t: at(0, 9, 30) }, resting: null, total: null };
+      }
     }
     const weights = {};
-    [[29, 84.1], [27, 84.3], [25, 83.8], [23, 83.9], [21, 83.5], [19, 83.7], [16, 83.2], [14, 83.3], [12, 82.9], [10, 83.1], [8, 82.7], [5, 82.8], [3, 82.4], [1, 82.3]]
-      .forEach(([back, kg]) => { weights[today(-back)] = { kg, src: 'typed', t: at(back, 7) }; });
+    [[29, 182.3], [27, 183.0], [25, 181.8], [23, 182.6], [21, 183.4], [19, 182.0], [16, 181.4], [14, 182.8], [12, 182.2], [10, 181.2], [8, 182.9], [5, 181.9], [3, 182.7], [1, 182.3]]
+      .forEach(([back, kg]) => { weights[today(-back)] = { kg: Math.round(kg * 453.59237) / 1000, src: 'typed', t: at(back, 7) }; });
     return { version: 3, settings: { goal: 2000, seenFirstRun: true }, days, weights, meals: [] };
   }
   const store = (name, what) => async () => {
@@ -245,6 +255,7 @@
   steps.storeMorning = store('storeMorning', {});
   steps.storeEvening = store('storeEvening', { today: true });
   steps.storeWatch = store('storeWatch', { today: true, watch: true });
+  steps.storeWeek = store('storeWeek', { today: true, week: true });
 
   const box = document.getElementById('buttons');
   for (const [name, fn] of Object.entries(steps)) {

@@ -5,7 +5,7 @@
 set -u
 UDID=$1
 mkdir -p out/shots out/data
-for name in deny result store; do
+for name in deny result store storedark; do
   R=build/$name.xcresult
   [ -d "$R" ] || continue
   xcrun xcresulttool get test-results summary --path "$R" > "out/summary-$name.json" 2>/dev/null || true
