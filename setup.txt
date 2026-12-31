@@ -1,0 +1,10 @@
+app_id_existed_before: no
+app_id_created_now: yes
+app_id_registered: yes
+app_id_name_matches: yes
+app_id_platform: UNIVERSAL
+healthkit_was_already_on: no
+healthkit_on: yes
+app_record_exists: no
+agreement_errors_seen: no
+all_steps_ok: yes
