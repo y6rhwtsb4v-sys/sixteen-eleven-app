@@ -2,7 +2,7 @@
 export function watchKeyboard() {
   const root = document.documentElement;
   const vv = window.visualViewport;
-  let native = 0, full = window.innerHeight;
+  let native = 0, full = window.innerHeight, width = window.innerWidth;
   const apply = () => {
     const fromView = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
     // The app's web view may or may not shrink itself; only add what it has not already given up.
@@ -14,7 +14,11 @@ export function watchKeyboard() {
   };
   vv?.addEventListener('resize', apply);
   vv?.addEventListener('scroll', apply);
-  window.addEventListener('resize', () => { if (!native) full = window.innerHeight; apply(); });
+  // The web view may shrink before it says the keyboard is coming: remember the tallest it has been.
+  window.addEventListener('resize', () => {
+    if (window.innerWidth !== width) { width = window.innerWidth; full = window.innerHeight; } else full = Math.max(full, window.innerHeight);
+    apply();
+  });
   window.addEventListener('keyboardWillShow', ev => { native = ev.keyboardHeight || 0; apply(); });
   window.addEventListener('keyboardWillHide', () => { native = 0; apply(); });
   apply();
