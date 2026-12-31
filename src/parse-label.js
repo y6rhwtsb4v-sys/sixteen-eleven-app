@@ -1,6 +1,6 @@
 // Reads a nutrition label from the words found on it. Pure: words in, values out.
 // A value nobody read stays empty. The arithmetic is only ever used to choose between readings.
-import { normalizeText, union, zoomValue } from './parse-fitness.js';
+import { normalizeText, union, zoomValue, wholeAgrees } from './parse-fitness.js';
 import { kjToKcal } from './calc.js';
 
 export const MACROS = ['fat', 'carbs', 'protein'];
@@ -221,17 +221,20 @@ function zoomAgrees(reads, value, field) {
 export function sameReading(reads, value, field) {
   let yes = 0;
   for (const r of reads || []) {
-    const text = String(r.text).replace(/\s+/g, '').replace(/^[.,]+|[.,]+$/g, '');
+    let text = String(r.text).replace(/\s+/g, '').replace(/^[.,]+|[.,]+$/g, '');
+    // "0g" is printed on many labels, and its zero is as often read as a letter O
+    if (value === 0 && reads.unit) text = text.replace(/^[Oo](?=g?$)/, '0');
     if (!text) continue;
     const m = text.match(field === 'kcal' ? /^(\d+(?:[.,]\d+)?)$/ : /^(\d+(?:[.,]\d+)?)g?$/);
     let same = !!m && Number(m[1].replace(',', '.')) === value;
-    if (!same && reads.unit && !reads.extra && /^\d+([.,]\d+)?[89]$/.test(text)) {
-      same = Number(text.slice(0, -1).replace(',', '.')) === value;
+    const bare = text.replace(/g$/, '');
+    if (!same && reads.unit && !reads.extra && /^\d+([.,]\d+)?[89]$/.test(bare)) {
+      same = Number(bare.slice(0, -1).replace(',', '.')) === value;
     }
     if (!same) return false;
     yes++;
   }
-  return yes >= 2 && !reads?.extra;
+  return yes >= 2 && !reads?.extra && wholeAgrees(reads.whole, value);
 }
 
 /**
@@ -256,7 +259,7 @@ export function parseLabel(passes, { zooms = {}, two = false } = {}) {
         const key = col.per + ':' + field;
         fields[field].box = boxOf(list, two);
         const w = list[0].w;
-        targets.push(two && field !== 'kcal' ? { key, box: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }, word: w.text } : { key, box: fields[field].box });
+        targets.push(two && field !== 'kcal' ? { key, box: { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }, word: w.text, digits: fields[field].box } : { key, box: fields[field].box });
         // the whole line, name included, to show beside the number
         const line = reads.map(r => r.lines[ci][field]).find(Boolean);
         fields[field].context = line ? union(line, fields[field].box) : fields[field].box;
