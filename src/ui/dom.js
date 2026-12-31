@@ -83,3 +83,10 @@ export function typedNumber(text) {
 
 let uid = 0;
 export const nextId = prefix => `${prefix}-${++uid}`;
+
+// The day's sum in words, in the order of the Day screen: goal, plus burned, less eaten.
+export function sumText(s) {
+  if (s.left === null) return `${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned = ${fmt(s.net)}.`;
+  const result = s.left >= 0 ? `leaves ${fmt(s.left)}.` : `leaves you ${fmt(-s.left)} over.`;
+  return `${fmt(s.goal)} + ${fmt(s.counted)} burned \u2212 ${fmt(s.eaten)} eaten ${result}`;
+}

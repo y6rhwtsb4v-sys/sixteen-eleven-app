@@ -47,7 +47,12 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl addmedia "$UDID" ios-extra/test-media/big_rotated.jpg ios-extra/test-media/screenshot_marked.png fixtures/fitness/*.png
+          # The picker lists pictures in the order they arrived; the tests take the last two.
+          xcrun simctl addmedia "$UDID" fixtures/fitness/*.png
+          sleep 5
+          xcrun simctl addmedia "$UDID" ios-extra/test-media/screenshot_marked.png
+          sleep 5
+          xcrun simctl addmedia "$UDID" ios-extra/test-media/big_rotated.jpg
       - name: Build
         run: |
           set -o pipefail

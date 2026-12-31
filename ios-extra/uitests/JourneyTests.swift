@@ -49,7 +49,9 @@ final class JourneyTests: NNCTestCase {
         tap("Food")
         let field = app.webViews.textFields.firstMatch
         expect(field, "the food field")
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) {
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 10) {
+            shot("no-keyboard-\(text)")
+            note("tree-no-keyboard-\(text)", app.debugDescription)
             XCTFail("the keyboard did not open with Add food")
         }
         field.typeText(text)

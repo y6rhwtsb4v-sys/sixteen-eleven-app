@@ -103,31 +103,36 @@ final class PluginTests: NNCTestCase {
 
     // MARK: - the system photo picker
 
-    /// A picture in the picker's grid. The picker runs in its own process but shows up in the app's tree.
-    private func pictures(_ containing: String) -> XCUIElement {
-        app.images.matching(NSPredicate(format: "(label BEGINSWITH 'Photo' OR label BEGINSWITH 'Screenshot') AND label CONTAINS %@", containing)).firstMatch
-    }
-
-    private func pick(_ containing: String, _ name: String) -> String {
+    /// The picker runs in its own process but shows up in the app's tree. The simulator ignores the dates
+    /// inside a picture, so pictures are found by their place: the newest is last. `fromEnd` 0 is that one.
+    private func pick(_ fromEnd: Int, _ name: String) -> String {
         open()
         tap("pick")
-        let picture = pictures(containing)
-        let found = picture.waitForExistence(timeout: 40)
+        let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Screenshot'"))
+        XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 40), "no pictures in the picker")
         sleep(2)
+        for _ in 0..<6 { app.swipeUp(velocity: .fast) }
+        sleep(3)
         shot("picker-\(name)")
         note("tree-picker-\(name)", app.debugDescription)
-        XCTAssertTrue(found, "no picture matching \(containing) in the picker")
-        picture.tap()
+        let inOrder = photos.allElementsBoundByIndex.filter { $0.isHittable }.sorted {
+            (Int($0.frame.minY), Int($0.frame.minX)) < (Int($1.frame.minY), Int($1.frame.minX))
+        }
+        guard inOrder.count > fromEnd else {
+            XCTFail("the picker shows only \(inOrder.count) pictures")
+            return ""
+        }
+        inOrder[inOrder.count - 1 - fromEnd].tap()
         return result("pick", timeout: 90)
     }
 
     func test12_PickABigSidewaysPhoto() {
-        let label = pick("March 15", "big")
+        let label = pick(0, "big")
         XCTAssertTrue(label.contains("2250x3000 jpg"), "expected upright 2250x3000: \(label)")
     }
 
     func test13_PickAScreenshotFile() {
-        let label = pick("May 20", "png")
+        let label = pick(1, "png")
         XCTAssertTrue(label.contains("1170x2532 png"), label)
     }
 

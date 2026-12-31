@@ -49,7 +49,7 @@ async function journey(name, options, run) {
     console.log('ok   ', name);
   } catch (e) {
     failed.push(name);
-    console.log('FAIL ', name, '\n      ', e.message.split('\n').slice(0, 4).join('\n       '));
+    console.log('FAIL ', name, '\n      ', e.message.split('\n').slice(0, Number(process.env.LINES_OF_ERROR || 4)).join('\n       '));
     await page.screenshot({ path: `/tmp/flow-${failed.length}.png` }).catch(() => {});
   }
   await app.context.close();
@@ -151,6 +151,13 @@ await journey('over the goal and back', { state: one([food('Big dinner', 'dinner
   is(await t.page.locator('html.over').count(), 0, 'not red');
 });
 
+await journey('the sum with no goal', { state: one([food('Dinner', 'dinner', 1650)], { goal: null }) }, async t => {
+  await t.burned(); await t.tap('Type a number', t.sheet());
+  await t.sheet().getByRole('radio', { name: 'Active, whole day' }).click();
+  await t.page.getByLabel('Calories', { exact: true }).fill('263'); await t.tick();
+  is(await t.sheet().locator('.sum-line').innerText(), '1,650 eaten \u2212 263 burned = 1,387.', 'no goal in the sum');
+});
+
 await journey('burned in kJ and a workout already inside the day', { state: one([food('Lunch', 'lunch', 600)]) }, async t => {
   await t.burned(); await t.tap('Type a number', t.sheet());
   await t.sheet().getByRole('radio', { name: 'Active, whole day' }).click();
@@ -192,7 +199,7 @@ await journey('copy a meal and save a meal', { state: state({ '2026-12-29': { fo
 });
 
 await journey('macro goals', { state: evening() }, async t => {
-  await t.tap('Settings'); await t.tap(/Protein, carbs and fat goals/, t.sheet());
+  await t.tap('Settings'); await t.tap(/Macro goals/, t.sheet());
   await t.page.getByLabel('Protein, grams a day').fill('120');
   await t.key().click(); await t.tick();
   await t.tap('Done', t.sheet());
@@ -314,7 +321,7 @@ await journey('screenshot from another day asks which day', { state: dinner() },
 await journey('screenshot of one workout, and change the number', { state: dinner() }, async t => {
   await read(t, 'dark_workout_grid.png');
   is(await t.sheet().innerText(), /active, one workout/, 'caption follows the scope');
-  is(await t.sheet().innerText(), /eaten \u2212 263 burned leaves/, 'sum above the key');
+  is(await t.sheet().innerText(), /2,000 \+ 263 burned \u2212 1,650 eaten leaves 613\./, 'sum above the key');
   await settle(t);
   is(await t.key().innerText(), /Subtract 263/, 'key');
   await t.tap(/^Change 263/, t.sheet());

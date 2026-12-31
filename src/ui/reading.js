@@ -1,7 +1,7 @@
 // "Is this right?": what was read from a screenshot, each number beside its piece of the picture.
 // All the careful questions live here: whole day or one workout, a very large workout, a week view,
 // the same picture twice, cal or kJ, plain "Calories", and a picture from another day.
-import { h, fmt, fmtValue, typedNumber } from './dom.js';
+import { h, fmt, fmtValue, typedNumber, sumText } from './dom.js';
 import { bigKey, numberField, textButton, choices } from './parts.js';
 import { setNumber, loadFace } from '../number.js';
 import { evidenceCrop, sizeOf } from '../image.js';
@@ -152,8 +152,7 @@ export function readingPage(app, img, result, hash) {
         label = delta === 0 ? 'Save' : delta > 0 && (before.burned === null || adds) ? `Subtract ${fmt(delta)}` : `Change burned to ${fmt(s.counted)}`;
         const parts = [];
         if (s.burned === null) parts.push(s.left === null ? 'This is saved, but not subtracted.' : s.left >= 0 ? `Nothing is subtracted, so ${fmt(s.left)} are still left.` : `Nothing is subtracted, so you stay ${fmt(-s.left)} over.`);
-        else if (s.left === null) parts.push(`${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned = ${fmt(s.net)}.`);
-        else parts.push(`${fmt(s.eaten)} eaten \u2212 ${fmt(s.counted)} burned ${s.left >= 0 ? `leaves ${fmt(s.left)}.` : `leaves you ${fmt(-s.left)} over.`}`);
+        else parts.push(sumText(s));
         if (s.burned !== null && s.count !== 1) parts.push(`${fmt(s.burned)} burned, counted at ${s.count * 100}%.`);
         if (p.workouts.length && s.dayActive !== null) parts.push('The workout is already inside your whole-day number, so it is not added again.');
         text = problem || parts.join(' ');

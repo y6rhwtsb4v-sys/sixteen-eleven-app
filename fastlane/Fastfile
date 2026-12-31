@@ -99,7 +99,7 @@ platform :ios do
     outcome("upload: ok, version #{ENV['APP_VERSION']} build #{ENV['BUILD_NUMBER']} sent to TestFlight")
   end
 
-  desc 'Internal "Team" TestFlight group: people on the App Store Connect account only. No public link, no review.'
+  desc 'Internal "Team" TestFlight group with the Account Holder only. No public link, no review.'
   lane :team do
     connect
     app = app_record
@@ -115,9 +115,11 @@ platform :ios do
       team = app.get_beta_groups.find { |g| g.name == 'Team' }
     end
     UI.user_error!('A group called Team exists but is not internal; nothing was changed') unless team.is_internal_group
+    # only the Account Holder: nobody else on the account gets a TestFlight email from this
+    holders = Spaceship::ConnectAPI::User.all.select { |u| Array(u.roles).include?('ACCOUNT_HOLDER') }
     added = 0
     refused = 0
-    Spaceship::ConnectAPI::User.all.each do |u|
+    holders.each do |u|
       email = u.email || u.username
       next if email.to_s.empty?
       begin
@@ -129,7 +131,9 @@ platform :ios do
         refused += 1 # usually: already a tester
       end
     end
-    outcome("team group: ok (internal). added #{added}, not added (usually already there) #{refused}")
+    outcome("team group: ok (internal). account holders found #{holders.size}, added #{added}, " \
+            "not added (usually already there) #{refused}")
+    UI.user_error!('No Account Holder was found, so nobody is in the group') if holders.empty?
   end
 
   desc 'Upload the listing text and screenshots. Never submits for review, never releases.'
