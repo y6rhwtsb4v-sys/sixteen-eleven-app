@@ -6,15 +6,9 @@ import StoreKitTest
 /// Run on the biggest iPhone only, with the status bar set to 9:41.
 class StorePictures: NNCTestCase {
     var folder: String { "store" }
-    var appearance: XCUIDevice.Appearance { .light }
 
     override func setUp() {
         continueAfterFailure = false
-        XCUIDevice.shared.appearance = appearance
-    }
-
-    override func tearDown() {
-        XCUIDevice.shared.appearance = .light
     }
 
     private func picture(_ name: String) {
@@ -180,8 +174,7 @@ class StorePictures: NNCTestCase {
     }
 }
 
-/// The same set in dark mode.
+/// The same set in dark mode: the workflow switches the simulator to dark before these run.
 final class StoreDarkPictures: StorePictures {
     override var folder: String { "storedark" }
-    override var appearance: XCUIDevice.Appearance { .dark }
 }

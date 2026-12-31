@@ -132,12 +132,11 @@ final class PluginTests: NNCTestCase {
     }
 
     func test15_WebViewFollowsDarkMode() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        sleep(2)
+        // the workflow switches the simulator to dark before this one runs
         open()
         tap("appearance")
         let label = result("appearance", timeout: 30)
+        shot("appearance")
         XCTAssertTrue(label.contains("PASS dark"), label)
     }
 
