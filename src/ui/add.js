@@ -2,16 +2,15 @@
 import { h, clear, fmt, icon, plural, typedNumber } from './dom.js';
 import { row, plusButton, tabs, textButton, servingText } from './parts.js';
 import { openSheet } from './sheet.js';
-import { amountPage, usdaModel, loggedModel, brandModel, marked } from './amount.js';
+import { amountPage, usdaModel, loggedModel, brandModel, marked, portionSub } from './amount.js';
 import { foodIndex, indexNow } from './foodlist.js';
-import { parseEntry, normalPortion, searchBrands, PHOTO_READY, OFF_CREDIT } from './logic.js';
+import { parseEntry, normalPortion, searchBrands, OFF_CREDIT } from './logic.js';
 import * as foods from '../foods.js';
 import { mealForNow, recentFoods, lineKcal, eatenOf } from '../calc.js';
 import { MEALS } from '../store.js';
 import { todayKey, shortDate } from '../dates.js';
 import { native, canClassify } from '../native.js';
 
-const portionSub = p => (/\d\s*g\b/.test(p.label) ? p.label : `${p.label}, ${p.grams} g`);
 
 export function createAdd(app, screens) {
   return function open({ meal = mealForNow() } = {}) {
@@ -48,7 +47,7 @@ export function createAdd(app, screens) {
       function empty() {
         const out = [];
         out.push(row({ lead: 'scan', title: 'Scan a label or barcode', onclick: () => screens.scan(ctx.sheet, mealOf), cls: 'action' }));
-        if (canClassify() && PHOTO_READY()) out.push(row({ lead: 'camera', title: 'Photo of a meal', onclick: () => screens.photo(ctx.sheet, mealOf), cls: 'action' }));
+        if (canClassify()) out.push(row({ lead: 'camera', title: 'Photo of your food', sub: 'Suggests what it is. You say how much.', onclick: () => screens.photo(ctx.sheet, mealOf), cls: 'action' }));
         for (const m of app.state.meals) {
           const kcal = eatenOf(m.foods);
           out.push(row({

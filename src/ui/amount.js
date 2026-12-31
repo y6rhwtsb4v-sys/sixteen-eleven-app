@@ -190,3 +190,6 @@ export function marked(name, query) {
   if (!found.some(Boolean)) return name;
   return h('span', null, parts.map((part, i) => h('span', { class: found[i] ? 'hit-word' : 'rest' }, part)));
 }
+
+// "1 large, 50 g": the usual portion, with its weight unless the words already say it.
+export const portionSub = p => (/\d\s*g\b/.test(p.label) ? p.label : `${p.label}, ${p.grams} g`);

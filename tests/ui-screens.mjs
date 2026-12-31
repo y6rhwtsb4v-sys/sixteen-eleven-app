@@ -13,6 +13,10 @@ export function month() {
 
 const withDays = () => { const s = month(); s.settings.goalDays = { 0: 2400, 6: 2400 }; return s; };
 const shop = result => `window.__nncPhone = { tips: () => ['banana', 'coffee', 'burrito'].map((k, i) => ({ id: 'com.tyrellpowe.nononsensecal.tip.' + k, price: ['$0.99', '$2.99', '$7.99'][i] })), tip: () => ({ result: '${result}' }) };`;
+const camera = ids => `window.__nncClassify = () => ({ labels: ${JSON.stringify(ids.map((id, i) => ({ id, c: 0.9 - i / 10 })))} });
+const pic = document.createElement('canvas'); pic.width = 400; pic.height = 300; const g = pic.getContext('2d'); g.fillStyle = '#c96'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#653'; g.beginPath(); g.arc(200, 150, 90, 0, 7); g.fill();
+window.__nncPhone = { takePhoto: () => ({ path: pic.toDataURL(), w: 400, h: 300 }) };`;
+const snap = async t => { await add(t); await t.sheetBtn(/^Photo of your food/); await t.sheetBtn('Take a photo'); await t.page.locator('dialog[open] img.food ~ .row, dialog[open] img.food ~ .para').first().waitFor(); };
 const dinner = () => state({ [TODAY]: { foods: [food('Dinner', 'dinner', 1650)], burn: null, workouts: [] } });
 const product = { status: 1, product: { code: '3017620422003', product_name: 'Hazelnut spread', brands: 'Acme', serving_size: '15 g', serving_quantity: 15, nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
 const phone = `window.__nncPhone = { healthAvailable: () => ({ available: true }) };`;
@@ -88,6 +92,9 @@ export const SCREENS = [
   ['tip', { state: month(), init: shop('done') }, settings(/^Tip sum/)],
   ['tip-thanks', { state: month(), init: shop('done') }, async t => { await settings(/^Tip sum/)(t); await t.sheetBtn(/A coffee/); }],
   ['tip-no-store', { state: month() }, settings(/^Tip sum/)],
+  ['food-photo', { state: state(), init: camera(['banana', 'apple', 'bread', 'egg', 'cheese', 'rice']) }, snap],
+  ['food-photo-none', { state: state(), init: camera(['table']) }, snap],
+  ['food-photo-unlisted', { state: state(), init: camera(['sushi']) }, snap],
   ['licences', { state: month() }, settings(/^Licenses/)],
 ];
 

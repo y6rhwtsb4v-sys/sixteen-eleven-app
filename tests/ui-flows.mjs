@@ -538,6 +538,39 @@ await journey('tips: the store does not answer', { state: state(), init: store('
   is(await t.sheet().innerText(), /isn't answering right now/, 'says so');
 });
 
+// ---------- a photo of food, with a pretend classifier ----------
+const eye = labels => `window.__nncClassify = () => ({ labels: ${JSON.stringify(labels)} });
+const pic = document.createElement('canvas'); pic.width = pic.height = 40;
+window.__nncPhone = { takePhoto: () => ({ path: pic.toDataURL(), w: 40, h: 40 }) };`;
+const snap = async t => { await t.add(); await t.tap(/^Photo of your food/, t.sheet()); await t.tap('Take a photo', t.sheet()); await t.page.locator('dialog[open] img.food ~ .row, dialog[open] img.food ~ .para').first().waitFor(); };
+await journey('photo of food: five names at most, then a portion', { state: state(), init: eye(['banana', 'apple', 'bread', 'egg', 'cheese', 'rice', 'pizza'].map((id, i) => ({ id, c: 0.9 - i / 10 }))) }, async t => {
+  await snap(t);
+  is(await t.sheet().locator('.sheet-body .row').count(), 6, 'five foods and None of these');
+  is((await t.saved()).days[TODAY]?.foods.length ?? 0, 0, 'nothing logged by itself');
+  await t.sheet().locator('.sheet-body .row .hit').first().click(); await t.tick();
+  await t.key().click(); await t.tick();
+  const logged = (await t.saved()).days[TODAY].foods;
+  is(logged[0].name, /Banana/i, 'the chosen food');
+  is(JSON.stringify(await t.saved()).includes('data:image'), false, 'no picture kept');
+});
+await journey('photo of food: none of these', { state: state(), init: eye([{ id: 'banana', c: 0.8 }]) }, async t => {
+  await snap(t); await t.tap(/None of these/, t.sheet());
+  is(await t.sheet().locator('input.search').inputValue(), '', 'empty search');
+});
+await journey('photo of food: a word the list lacks', { state: state(), init: eye([{ id: 'sushi', c: 0.8 }]) }, async t => {
+  await snap(t);
+  is(await t.sheet().innerText(), /Looks like sushi\. It isn't in the list\./, 'says so');
+  await t.page.getByLabel('Calories for Sushi').fill('350');
+  await t.tap(/^Add Sushi/, t.sheet());
+  is((await t.saved()).days[TODAY].foods[0].name, 'Sushi', 'typed with the name');
+});
+await journey('photo of food: nothing recognised', { state: state(), init: eye([{ id: 'table', c: 0.9 }]) }, async t => {
+  await snap(t);
+  is(await t.sheet().innerText(), /I can't tell what this is\./, 'says so');
+  await t.tap('Search or type a number', t.sheet());
+  is(await t.sheet().locator('input.search').count(), 1, 'back at the field');
+});
+
 await browser.close();
 server.close();
 console.log(`\n${passed} checks passed, ${failed.length} journeys failed${failed.length ? ': ' + failed.join('; ') : ''}`);

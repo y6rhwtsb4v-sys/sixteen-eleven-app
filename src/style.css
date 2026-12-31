@@ -274,3 +274,4 @@ img.crop.whole { object-fit: contain; }
 
 .row.normal .k { color: var(--ink-2); font-weight: 400; }
 .row.own .name, .row.own .k { font-weight: 800; }
+.crop.food { height: 104px; width: auto; object-fit: contain; }

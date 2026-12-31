@@ -1,9 +1,9 @@
 // A barcode, a nutrition label or a photo of a meal.
 import { h, fmt, fmtValue, typedNumber } from './dom.js';
-import { row, bigKey, field, numberField, textButton, choices } from './parts.js';
+import { row, bigKey, field, numberField, textButton, choices, plusButton } from './parts.js';
 import { readPicture } from './work.js';
-import { amountPage, brandModel, usdaModel, stepper, marked } from './amount.js';
-import { lookupBarcode, suggestFoods } from './logic.js';
+import { amountPage, brandModel, usdaModel, stepper, marked, portionSub } from './amount.js';
+import { lookupBarcode, suggestFoods, LABELS, normalPortion } from './logic.js';
 import { foodIndex } from './foodlist.js';
 import { native, barcodes, fileUrl } from '../native.js';
 import { readBarcodes } from '../barcode.js';
@@ -206,43 +206,78 @@ export function createScan(app) {
     };
   }
 
-  // ---------- a photo of a meal ----------
+  // ---------- a photo of food: names to choose from, never an amount or a total ----------
   function photo(sheet, mealOf) {
+    let trouble = '';
     sheet.push(ctx => {
-      ctx.title('Photo of a meal');
+      ctx.title('Photo of your food');
       const get = take => async () => {
-        const got = await (take ? native.takePhoto() : native.pickImage({ screenshots: false }));
-        if (!sheet.closed && got?.path) sheet.push(named(got.path, mealOf));
-        else if (!sheet.closed && got?.unavailable) sheet.push(noCamera(mealOf, got.unavailable));
+        let got;
+        try { got = await (take ? native.takePhoto() : native.pickImage({ screenshots: false })); }
+        catch { got = { unavailable: 'camera' }; }
+        if (sheet.closed) return;
+        if (got?.path) sheet.push(named(got.path, mealOf));
+        else if (got?.unavailable) {
+          trouble = got.unavailable === 'denied' ? 'The camera is off for this app. You can turn it on in Settings on your iPhone.' : "The camera isn't available.";
+          sheet.refresh();
+        }
       };
-      ctx.body.append(
-        row({ lead: 'camera', title: 'Take a photo', cls: 'action', onclick: get(true) }),
-        row({ lead: 'shot', title: 'Choose a photo', cls: 'action', onclick: get(false) }),
-        h('p', { class: 'note' }, 'This iPhone suggests what the food is. You pick the food and the portion; calories never come from the photo.'));
+      ctx.body.append(...[
+        trouble ? h('p', { role: 'alert' }, trouble) : null,
+        row({ lead: 'shot', title: 'Choose from your photos', cls: 'action', onclick: get(false) }),
+        h('p', { class: 'note' }, 'This iPhone suggests what the food is. You pick the food and the portion; calories never come from the photo.'),
+      ].filter(Boolean));
+      ctx.foot.append(bigKey(null, 'Take a photo', get(true)));
     });
   }
+
+  // Back to the empty search field, where food and numbers can both be typed.
+  const search = sheet => { sheet.pop(2); sheet.dialog.querySelector('input.search')?.focus({ preventScroll: true }); };
+
+  function typed(sheet, mealOf, name) {
+    const value = h('input', { class: 'kcal-in', type: 'text', inputmode: 'numeric', enterkeyhint: 'done', placeholder: 'Calories', 'aria-label': `Calories for ${name}`, autocomplete: 'off' });
+    const go = () => {
+      const n = Math.round(typedNumber(value.value) ?? 0);
+      if (n > 0 && n <= 20000) logger(sheet, mealOf)({ name, serving: '', qty: 1, kcal: n, p: null, c: null, f: null, src: { type: 'typed', ref: '' } });
+      else value.focus();
+    };
+    value.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+    return row({ title: `Add \u201c${name}\u201d`, after: [value, plusButton(`Add ${name} with these calories`, go, { done: false })] });
+  }
+
   function named(path, mealOf) {
-    let found = null;
+    let seen = null, asked = false;
     return ctx => {
       ctx.title('What is it?');
-      ctx.body.append(h('img', { class: 'crop whole', src: fileUrl(path), alt: 'Your photo' }));
-      if (!found) {
+      ctx.body.append(h('img', { class: 'crop food', src: fileUrl(path), alt: 'Your photo' }));
+      const sheet = ctx.sheet;
+      if (!seen) {
         ctx.body.append(h('p', { class: 'note', role: 'status' }, 'Looking at the photo.'));
-        const sheet = ctx.sheet;
-        Promise.all([native.classify({ path }), foodIndex()]).then(([r, index]) => { found = suggestFoods(r.labels, index); if (!sheet.closed) sheet.refresh(); })
-          .catch(() => { found = []; if (!sheet.closed) sheet.refresh(); });
+        if (asked) return;
+        asked = true;
+        const done = (found, unlisted = null) => { seen = { found, unlisted }; if (!sheet.closed && sheet.body.querySelector('img.food')) sheet.refresh(); };
+        Promise.all([native.classify({ path }), foodIndex()]).then(([r, index]) => {
+          const found = suggestFoods(r.labels, index).slice(0, 5);
+          // The likeliest food word may be one the list has nothing for. That is worth saying.
+          const top = [...(r.labels || [])].sort((a, b) => b.c - a.c).find(l => LABELS.has(l.id) && l.c >= 0.02);
+          const word = top && LABELS.get(top.id).name;
+          done(found, word && !suggestFoods([top], index).length ? word : null);
+        }).catch(() => done([]));
         return;
       }
-      if (!found.length) {
-        ctx.body.append(h('p', null, "Nothing in this photo could be named. Type the food instead."));
-        ctx.foot.append(bigKey(null, 'Type it', () => ctx.sheet.pop(2)));
-        return;
-      }
+      const { found, unlisted } = seen;
+      if (unlisted) ctx.body.append(h('p', { class: 'para' }, `Looks like ${unlisted.toLowerCase()}. It isn't in the list.`), typed(sheet, mealOf, unlisted));
+      else if (!found.length) ctx.body.append(h('p', { class: 'para' }, "I can't tell what this is."));
       for (const group of found) {
-        ctx.body.append(h('h3', { class: 'from' }, group.name), ...group.foods.slice(0, 4).map(f => row({
-          title: marked(f.name, group.name), chevron: true, onclick: () => ctx.sheet.push(amountPage({ model: usdaModel(f), meal: mealOf, onAdd: logger(ctx.sheet, mealOf) })),
-        })));
+        const food = group.foods[0];
+        const p = normalPortion(food);
+        ctx.body.append(row({
+          title: marked(food.name, group.name), sub: portionSub(p), value: fmt(food.kcal * p.grams / 100),
+          onclick: () => sheet.push(amountPage({ model: usdaModel(food), meal: mealOf, onAdd: logger(sheet, mealOf) })),
+        }));
       }
+      if (found.length) ctx.body.append(row({ title: 'None of these', cls: 'action', onclick: () => search(sheet) }));
+      else ctx.foot.append(bigKey(null, 'Search or type a number', () => search(sheet)));
     };
   }
 
