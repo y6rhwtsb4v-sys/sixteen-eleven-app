@@ -28,6 +28,36 @@ class NNCTestCase: XCTestCase {
         add(a)
     }
 
+    /// The Health permission sheet: switch everything on and allow, or refuse.
+    func answerHealthSheet(of host: XCUIApplication, allow: Bool, _ name: String, required: Bool = true) {
+        let service = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
+        let turnOn = first([
+            host.staticTexts["Turn On All"], host.buttons["Turn On All"],
+            service.staticTexts["Turn On All"], service.buttons["Turn On All"]
+        ], timeout: required ? 40 : 8)
+        if turnOn == nil {
+            if required {
+                shot("health-sheet-missing-\(name)")
+                note("tree-health-\(name)", host.debugDescription)
+                XCTFail("the Health permission sheet did not show")
+            }
+            return
+        }
+        shot("health-sheet-\(name)")
+        if allow {
+            turnOn?.tap()
+            let button = first([host.buttons["Allow"], service.buttons["Allow"]], timeout: 15)
+            XCTAssertNotNil(button, "no Allow button")
+            button?.tap()
+        } else {
+            let button = first([host.buttons["Don’t Allow"], host.buttons["Don't Allow"],
+                                service.buttons["Don’t Allow"], service.buttons["Don't Allow"]], timeout: 15)
+            if button == nil { note("tree-health-\(name)", host.debugDescription) }
+            XCTAssertNotNil(button, "no Don't Allow button")
+            button?.tap()
+        }
+    }
+
     /// The first of these that shows up within the time.
     func first(_ elements: [XCUIElement], timeout: TimeInterval) -> XCUIElement? {
         let end = Date().addingTimeInterval(timeout)

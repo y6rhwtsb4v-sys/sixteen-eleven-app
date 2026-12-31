@@ -54,6 +54,27 @@ if test == '1'
     s['TARGETED_DEVICE_FAMILY'] = '1'
   end
   (attributes[tests.uuid] ||= {})['TestTargetID'] = app.uuid
+
+  # two tiny apps that write samples, standing in for a watch and a phone (tests only)
+  seeds = project.main_group.new_group('Seeder', File.join(root, 'ios-extra/seeder'))
+  seed_source = seeds.new_file(File.join(root, 'ios-extra/seeder/Seeder.swift'))
+  { 'SeedWatch' => 'seedwatch', 'SeedPhone' => 'seedphone' }.each do |name, suffix|
+    seeder = project.new_target(:application, name, :ios, '16.0')
+    seeder.add_file_references([seed_source])
+    seeder.build_configurations.each do |c|
+      s = c.build_settings
+      s['PRODUCT_NAME'] = '$(TARGET_NAME)'
+      s['PRODUCT_BUNDLE_IDENTIFIER'] = "com.tyrellpowe.nononsensecal.#{suffix}"
+      s['GENERATE_INFOPLIST_FILE'] = 'YES'
+      s['INFOPLIST_KEY_NSHealthShareUsageDescription'] = 'Test data.'
+      s['INFOPLIST_KEY_NSHealthUpdateUsageDescription'] = 'Writes test data.'
+      s['INFOPLIST_KEY_UILaunchScreen_Generation'] = 'YES'
+      s['CODE_SIGN_ENTITLEMENTS'] = File.join(root, 'ios-extra/app/App.entitlements')
+      s['SWIFT_VERSION'] = '5.0'
+      s['TARGETED_DEVICE_FAMILY'] = '1'
+    end
+    tests.add_dependency(seeder)
+  end
   scheme.add_test_target(tests)
 end
 

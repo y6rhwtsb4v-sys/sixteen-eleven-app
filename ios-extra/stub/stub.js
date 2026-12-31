@@ -7,8 +7,8 @@
   const dump = async (name, data) => { try { await P().debugDump({ name, text: typeof data === 'string' ? data : JSON.stringify(data) }); } catch {} };
   const args = async () => (await P().info()).args || [];
   const fails = async (fn) => { try { await fn(); return null; } catch (e) { return e; } };
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  let lastPick = null;
+  const today = (shift = 0) => { const d = new Date(); d.setDate(d.getDate() + shift); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let lastPick = null, snapshots = 0;
 
   const FIXTURES = [
     'fitness/dark_rings.png', 'fitness/dark_summary_cards.png', 'fitness/light_activity_3col.png',
@@ -153,23 +153,21 @@
     async healthAsk() {
       const a = await P().healthAvailable();
       const r = await P().healthRequest({ burn: true, weight: true });
-      say('healthAsk', a.available === true && r.asked === true);
+      say('healthAsk', a.available === true && r.asked === true, `asked=${r.asked}`);
     },
     async healthEmpty() {
       const d = await P().healthDay({ day: '2001-01-01' });
       const w = await P().healthWeights({ from: '2001-01-01', to: '2001-01-31' });
       say('healthEmpty', d.active === null && d.resting === null && d.workouts.length === 0 && w.weights.length === 0, JSON.stringify(d));
     },
-    async healthSeed() {
-      const before = await P().healthDay({ day: today() });
-      await P().debugHealthSeed({ active: 321, resting: 1500, kg: 70.5 });
+    // what Health says about yesterday and today; the test does the sums
+    async healthSnapshot() {
       const d = await P().healthDay({ day: today() });
-      const w = (await P().healthWeights({ from: today(), to: today() })).weights;
-      await dump('health-report.json', { before, d, w });
-      const last = w[w.length - 1] || {};
-      const added = k => Math.round((d[k] || 0) - (before[k] || 0));
-      say('healthSeed', added('active') === 321 && added('resting') === 1500 && last.kg === 70.5 && last.day === today() && last.t > 0,
-        `active=${d.active} resting=${d.resting} kg=${last.kg}`);
+      const y = await P().healthDay({ day: today(-1) });
+      const w = (await P().healthWeights({ from: today(-1), to: today() })).weights;
+      await dump(`health-${++snapshots}.json`, { d, y, w });
+      say('healthSnapshot', true, `n=${snapshots} ` + JSON.stringify({ a: d.active, r: d.resting, ya: y.active,
+        wo: d.workouts.map(x => [x.name, x.kcal]), kg: w.map(x => x.kg) }));
     },
     async pick() {
       const r = await P().pickImage({ screenshots: false });

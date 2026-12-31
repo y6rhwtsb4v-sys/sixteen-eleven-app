@@ -101,38 +101,6 @@ final class PluginTests: NNCTestCase {
         result("share", timeout: 30)
     }
 
-    // MARK: - Apple Health
-
-    private func allowHealth(_ name: String) {
-        let health = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
-        let turnOn = first([
-            app.staticTexts["Turn On All"], app.buttons["Turn On All"],
-            health.staticTexts["Turn On All"], health.buttons["Turn On All"]
-        ], timeout: 40)
-        shot("health-sheet-\(name)")
-        if turnOn == nil { note("tree-health-\(name)", app.debugDescription) }
-        XCTAssertNotNil(turnOn, "the Health permission sheet did not show")
-        turnOn?.tap()
-        let allow = first([app.buttons["Allow"], health.buttons["Allow"]], timeout: 15)
-        XCTAssertNotNil(allow, "no Allow button")
-        allow?.tap()
-    }
-
-    func test10_HealthAsk() {
-        open()
-        tap("healthAsk")
-        allowHealth("read")
-        result("healthAsk", timeout: 30)
-        run("healthEmpty")
-    }
-
-    func test11_HealthReadsASample() {
-        open()
-        tap("healthSeed")
-        allowHealth("write")
-        result("healthSeed", timeout: 60)
-    }
-
     // MARK: - the system photo picker
 
     /// A picture in the picker's grid. The picker runs in its own process but shows up in the app's tree.
