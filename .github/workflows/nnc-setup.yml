@@ -1,0 +1,36 @@
+# Registers the App ID of No Nonsense Cal with Apple. Nothing else.
+name: NNC setup
+on:
+  push:
+    branches: ['nnc-setup']
+permissions:
+  contents: write
+concurrency:
+  group: nnc-setup
+  cancel-in-progress: false
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Register the App ID
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          mkdir -p out
+          pip install --quiet 'pyjwt[crypto]' requests > pip.log 2>&1 || { echo "could not install the Python packages" > out/setup.txt; exit 1; }
+          python register.py
+      - name: Hand the results back on their own branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out && cd out
+          [ -f setup.txt ] || echo "the script did not finish; no result" > setup.txt
+          git init -q -b nnc-results-setup . && git add -A
+          git -c user.name="NNC build" -c user.email="noreply@github.com" -c commit.gpgsign=false commit -qm "Setup results from run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}" HEAD:refs/heads/nnc-results-setup
