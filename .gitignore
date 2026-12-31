@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-test/
+build/
+ios/
+test-output/
+screenshots/
+AuthKey*.p8
+signing/
+ios-signing/
+*.mobileprovision
+*.cer
+*.p12
+*.pem
+.DS_Store
