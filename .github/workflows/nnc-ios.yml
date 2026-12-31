@@ -56,11 +56,24 @@ jobs:
       - name: Test
         run: |
           python3 ios-extra/testserver.py 8765 > build/server.log 2>&1 &
-          set -o pipefail
           export TEST_RUNNER_NNC_SHORT_NAME="$(node scripts/app-name.mjs short)"
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
-            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
-            -parallel-testing-enabled NO -resultBundlePath build/result.xcresult 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* |Executed "
+          UDID=${{ steps.sim.outputs.udid }}
+          run() { # result-bundle-name, extra xcodebuild arguments
+            local name=$1; shift
+            xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App \
+              -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd \
+              -parallel-testing-enabled NO -resultBundlePath "build/$name.xcresult" "$@" 2>&1 | tee -a build/test.log | grep -E "Test Case|error:|\*\* |Executed "
+            return ${PIPESTATUS[0]}
+          }
+          status=0
+          # "Don't Allow" first, on its own; removing the app afterwards forgets the answer
+          run deny -only-testing:AppUITests/HealthDenyTests || status=1
+          xcrun simctl uninstall "$UDID" com.tyrellpowe.nononsensecal || true
+          APPS=build/dd/Build/Products/Debug-iphonesimulator
+          xcrun simctl install "$UDID" "$APPS/SeedWatch.app"
+          xcrun simctl install "$UDID" "$APPS/SeedPhone.app"
+          run result -skip-testing:AppUITests/HealthDenyTests || status=1
+          exit $status
       - name: Collect the results
         if: ${{ !cancelled() }}
         run: |

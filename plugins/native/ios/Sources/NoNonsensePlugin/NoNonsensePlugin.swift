@@ -17,7 +17,7 @@ public class NoNonsensePlugin: CAPPlugin, CAPBridgedPlugin {
             "shareFile", "haptic", "info"
         ]
         #if DEBUG
-        names += ["debugHealthSeed", "debugDump", "debugCorruptState", "debugStateInfo"]
+        names += ["debugDump", "debugCorruptState", "debugStateInfo"]
         #endif
         return names.map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     }

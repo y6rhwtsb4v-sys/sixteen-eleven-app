@@ -32,11 +32,17 @@ final class HealthReader {
         return [.errorNoData, .errorAuthorizationNotDetermined, .errorAuthorizationDenied].contains(e.code)
     }
 
-    /// The day's total as Health itself counts it (watch and phone are not added twice); nil when there is no data.
+    /// The day's total as Health itself counts it: sources that overlap (watch and phone) are not added up,
+    /// and a sample that runs over midnight is shared between the two days. nil when there is no data.
     func total(_ type: HKQuantityType, _ from: Date, _ to: Date, _ done: @escaping (Result<Double?, Error>) -> Void) {
-        let predicate = HKQuery.predicateForSamples(withStart: from, end: to, options: .strictStartDate)
-        let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, stats, error in
+        var day = DateComponents()
+        day.day = 1
+        let query = HKStatisticsCollectionQuery(quantityType: type,
+                                                quantitySamplePredicate: HKQuery.predicateForSamples(withStart: from, end: to, options: []),
+                                                options: .cumulativeSum, anchorDate: from, intervalComponents: day)
+        query.initialResultsHandler = { _, results, error in
             if let error = error, !Self.isNothing(error) { return done(.failure(error)) }
+            let stats = results?.statistics().first { $0.startDate == from }
             done(.success(stats?.sumQuantity()?.doubleValue(for: .kilocalorie())))
         }
         store.execute(query)
