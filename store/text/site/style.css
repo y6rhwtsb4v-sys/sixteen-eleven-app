@@ -1,0 +1,11 @@
+  :root { --paper: #ffffff; --ink: #1029c9; --ink-2: #5567da; --rule: #cfd4f4; --block: #1029c9; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #080b1c; --ink: #cdd5ff; --ink-2: #939fe6; --rule: #262f5e; --block: #1c36de; } }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { background: var(--block); color: #fff; padding: 48px 20px 24px; }
+  header p { margin: 0; color: #c8d0fa; }
+  h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.15; }
+  main { max-width: 40rem; padding: 8px 20px 48px; }
+  h2 { font-size: 1.0625rem; margin: 28px 0 4px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  h2:first-child { border-top: 0; }
+  a { color: var(--ink); }
+  small { color: var(--ink-2); }

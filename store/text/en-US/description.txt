@@ -1,0 +1,29 @@
+{APP_NAME} works with Apple Watch through Apple Health. Allow it once, and the calories you burn are read through Apple Health and added to what you have left. It only reads; it never writes to Apple Health.
+
+One number: calories left today. Your goal, plus what you burned, minus what you ate.
+
+ADD FOOD
+• Type a number: 320, or 320 burrito.
+• Search thousands of USDA foods that are on your phone.
+• Type or dictate a whole meal: 2 eggs, toast with butter and a coffee.
+• Scan a barcode (looked up at Open Food Facts) or a nutrition label.
+• Save meals, copy a meal from another day, add recent foods with one tap.
+
+WHAT YOU BURN
+• Through Apple Health, from Apple Watch or anything else that writes there.
+• Or pick a screenshot of a fitness app: the number is read on your iPhone.
+• Or type it.
+• Count all of it, some of it, or none.
+
+YOUR NUMBERS
+• Set your own goal, or have it worked out from published equations.
+• Protein, carbs and fat, with goals in grams.
+• The last seven days, and a weight trend.
+• With enough weigh-ins and food logs, an estimate of what you really burn, shown as a range.
+
+NO NONSENSE
+• No ads, no subscription, no in-app purchases, no account.
+• Your log stays on your iPhone. Save a backup or a spreadsheet whenever you like.
+• No numbers made up: each one is yours, read from your picture, from a named source, or worked out from those. A reading that isn't certain asks you to check it.
+
+Calorie figures are estimates, not medical advice. Check with a doctor before making medical decisions. Not for pregnancy or breastfeeding.
