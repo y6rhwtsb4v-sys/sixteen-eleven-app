@@ -49,7 +49,7 @@ async function journey(name, options, run) {
     console.log('ok   ', name);
   } catch (e) {
     failed.push(name);
-    console.log('FAIL ', name, '\n      ', e.message.split('\n').slice(0, 4).join('\n       '));
+    console.log('FAIL ', name, '\n      ', e.message.split('\n').slice(0, Number(process.env.LINES_OF_ERROR || 4)).join('\n       '));
     await page.screenshot({ path: `/tmp/flow-${failed.length}.png` }).catch(() => {});
   }
   await app.context.close();
