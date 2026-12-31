@@ -114,7 +114,7 @@ dialog.closing::backdrop { opacity: .4; }
 .search-row { display: flex; align-items: center; gap: 12px; }
 .searchbox { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 54px; background: var(--wash); border: 2px solid var(--ink); border-radius: 10px; padding-left: 14px; }
 .searchbox input { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; font-size: max(16px, 1.18rem); outline: none; }
-.searchbox .clear { height: 50px; }
+.searchbox .clear { height: 50px; margin: 0; }
 .searchbox .clear .icon { width: 1.1rem; height: 1.1rem; }
 input::placeholder { color: var(--ink-2); opacity: 1; }
 .tabs { display: flex; flex-wrap: wrap; column-gap: 18px; }
@@ -271,4 +271,4 @@ img.crop.whole { object-fit: contain; }
 .line.offer b { text-decoration: underline; text-underline-offset: 3px; }
 .first .small { color: var(--on-2); font-size: .9rem; margin-top: 12px; }
 .banner { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.searchbox input { width: 0; }
+

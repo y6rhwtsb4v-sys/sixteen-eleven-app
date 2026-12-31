@@ -7,6 +7,11 @@ import { serve, chromium, openApp, state, food, val, evening, TODAY, root } from
 const server = await serve();
 const browser = await chromium.launch();
 const only = process.argv[2];
+// The same journeys on a small phone and with large text: WIDTH=320 HEIGHT=568 TEXT=1.35
+const SIZE = {
+  ...(process.env.WIDTH ? { width: Number(process.env.WIDTH), height: Number(process.env.HEIGHT || 568), safe: [20, 0] } : {}),
+  ...(process.env.TEXT ? { textSize: Number(process.env.TEXT), look: true } : {}),
+};
 let passed = 0;
 const failed = [];
 
@@ -18,7 +23,7 @@ const is = (got, want, what) => {
 
 async function journey(name, options, run) {
   if (only && !name.includes(only)) return;
-  const app = await openApp(browser, server.url, options);
+  const app = await openApp(browser, server.url, { ...options, ...SIZE });
   const { page } = app;
   page.setDefaultTimeout(8000);
   const tick = async (ms = 800) => { await page.clock.runFor(ms); await page.waitForTimeout(60); };
