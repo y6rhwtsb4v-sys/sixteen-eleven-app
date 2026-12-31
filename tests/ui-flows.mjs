@@ -420,7 +420,7 @@ await journey('watch: first run offers it, and Use connects', { state: state({},
 });
 await journey('watch: not now', { state: state({}, { seenFirstRun: false, goal: null }), init: health }, async t => {
   await t.tap('Skip');
-  await t.tap('Not now');
+  await t.tap("I'll type it myself");
   is((await t.saved()).settings.health.burn, false, 'left off');
   is((await reads(t)).length, 0, 'nothing read');
 });
@@ -478,6 +478,28 @@ await journey('watch: turned off keeps numbers and reads no more', { state: on()
 await journey('watch: work it out already knows', { state: state({}, { health: { burn: true, weight: false } }), init: health }, async t => {
   await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Work it out for me/, t.sheet());
   is(await t.sheet().getByRole('radio', { name: /All my active/ }).getAttribute('aria-checked'), 'true', 'chosen');
+});
+
+// 2026-12-30 is a Wednesday.
+await journey('a different goal by weekday', { state: state({ '2026-12-29': { foods: [food('Stew', 'dinner', 500)], burn: null, workouts: [] } }) }, async t => {
+  await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Different on some days/, t.sheet());
+  await t.tap(/^Wednesday/, t.sheet());
+  await t.page.getByLabel('Calories on Wednesdays').fill('900'); await t.tick();
+  is(await t.key().isDisabled(), true, 'same lower limit');
+  await t.page.getByLabel('Calories on Wednesdays').fill('2500'); await t.tick();
+  await t.key().click(); await t.tick();
+  is(await t.sheet().locator('.row.own').innerText(), /Wednesday\s+2,500/, 'own number bold');
+  is(await t.sheet().locator('.row.normal').count(), 6, 'the others quiet');
+  await t.tap('Done', t.sheet());
+  is(await t.day(), '2,500 calories left today', 'Wednesday');
+  await t.tap('Previous day');
+  is(await t.day(), '1,500 calories under goal', 'Tuesday keeps the normal goal');
+  await t.tap('Next day'); await t.tap('Progress');
+  is(await t.sheet().innerText(), /1,500 left over the day you logged/, 'week sums by date');
+  await t.tap('Done', t.sheet());
+  await t.tap('Settings'); await t.tap(/Daily goal/, t.sheet()); await t.tap(/Different on some days/, t.sheet()); await t.tap(/^Wednesday/, t.sheet());
+  await t.tap('Clear', t.sheet()); await t.tap('Done', t.sheet());
+  is(await t.day(), '2,000 calories left today', 'cleared');
 });
 
 await browser.close();

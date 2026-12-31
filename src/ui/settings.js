@@ -37,11 +37,61 @@ export function createSettings(app, screens) {
     const form = h('form', { novalidate: true }, goal.el);
     form.addEventListener('submit', ev => { ev.preventDefault(); save(); });
     goal.input.addEventListener('input', update);
+    const own = Object.keys(settings().goalDays).length;
     ctx.body.append(...[form, h('p', { class: 'note' }, 'Set it for a day without exercise. Burned calories are added on top.'), error,
+      settings().goal ? row({ title: 'Different on some days', sub: own ? `${plural(own, 'day')} with ${own === 1 ? 'its' : 'their'} own number` : null, chevron: true, cls: 'action', onclick: () => ctx.sheet.push(daysPage) }) : null,
       row({ title: 'Work it out for me', chevron: true, cls: 'action', onclick: () => ctx.sheet.push(screens.workItOut) }),
-      settings().goal ? textButton('Remove the goal', () => { settings().goal = null; app.commit(); ctx.sheet.pop(); }, { class: 'txt block-link' }) : null].filter(Boolean));
+      settings().goal ? textButton('Remove the goal', () => { settings().goal = null; settings().goalDays = {}; app.commit(); ctx.sheet.pop(); }, { class: 'txt block-link' }) : null].filter(Boolean));
     ctx.foot.append(key);
     update();
+  }
+
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function daysPage(ctx) {
+    ctx.title('Different on some days', { done: 'Done' });
+    ctx.body.append(...WEEKDAYS.map((name, d) => {
+      const own = settings().goalDays[d];
+      return row({
+        title: name, value: fmt(own ?? settings().goal), chevron: true, cls: own ? 'own' : 'normal',
+        label: `${name}, ${fmt(own ?? settings().goal)} calories, ${own ? 'its own goal' : 'the normal goal'}`,
+        onclick: () => ctx.sheet.push(dayPage(d)),
+      });
+    }), h('p', { class: 'note' }, 'Bold days have their own number. The others use your daily goal.'));
+  }
+
+  function dayPage(d) {
+    return ctx => {
+      const name = `${WEEKDAYS[d]}s`;
+      ctx.title(name);
+      const own = settings().goalDays[d];
+      const input = numberField(`Calories on ${name}`, { inputmode: 'numeric', value: own ?? '', placeholder: String(settings().goal) });
+      const error = h('p', { class: 'err', role: 'alert' });
+      const key = bigKey('=', '', save);
+      const empty = () => !input.input.value.trim();
+      function update() {
+        const r = checkGoal(input.input.value);
+        key.set(empty() ? `Use the usual ${fmt(settings().goal)}` : r.ok ? `Use ${fmt(r.value)} on ${name}` : 'Use this goal', !empty() && !r.ok);
+        error.textContent = empty() || r.ok || input.input.value.length < 4 && Number(input.input.value) < 1200 ? '' : r.message;
+      }
+      function keep(n) {
+        if (n === null) delete settings().goalDays[d];
+        else settings().goalDays[d] = n;
+        app.commit({ animate: true });
+        ctx.sheet.pop();
+      }
+      function save() {
+        if (empty()) return keep(null);
+        const r = checkGoal(input.input.value);
+        if (r.ok) keep(r.value); else error.textContent = r.message;
+      }
+      const form = h('form', { novalidate: true }, input.el);
+      form.addEventListener('submit', ev => { ev.preventDefault(); save(); });
+      input.input.addEventListener('input', update);
+      ctx.body.append(...[form, error, own ? textButton('Clear', () => keep(null), { class: 'txt block-link' }) : null].filter(Boolean));
+      ctx.foot.append(key);
+      update();
+    };
   }
 
   function macrosPage(ctx) {

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../src/store.js';
 import * as C from '../src/calc.js';
+const { goalFor, week } = C;
+const { cleanState, readBackup, makeBackup, makeCsv } = S;
 
 const food = (name, meal, kcal = 100, t = 1) => ({ id: name + t, meal, name, serving: '1', qty: 1, kcal, p: 1, c: null, f: 0, src: { type: 'typed', ref: '' }, t });
 const v2 = {
@@ -89,4 +91,21 @@ test('a backup is known by its marker, not by the name of the app', () => {
   assert.equal(file.format, 'calorie-log-backup');
   assert.equal(S.readBackup(JSON.stringify({ ...file, app: 'Anything' })).ok, true);
   assert.equal(S.readBackup(JSON.stringify({ ...file, format: undefined })).ok, false);
+});
+
+test('a goal by weekday: by date, with a normal goal, through backup and spreadsheet', () => {
+  // 2026-12-30 is a Wednesday (3).
+  const settings = { goal: 2000, goalDays: { 3: 2500 }, count: 1 };
+  assert.equal(goalFor(settings, '2026-12-30'), 2500);
+  assert.equal(goalFor(settings, '2026-12-29'), 2000);
+  assert.equal(goalFor({ ...settings, goal: null }, '2026-12-30'), null);
+  const food = { id: 'a', meal: 'lunch', name: 'x', serving: '', qty: 1, kcal: 500, p: null, c: null, f: null, src: { type: 'typed', ref: '' }, t: 1 };
+  const days = { '2026-12-30': { foods: [food], burn: null, workouts: [] }, '2026-12-29': { foods: [food], burn: null, workouts: [] } };
+  assert.equal(week(days, settings, '2026-12-30').left, 3500);
+  const state = cleanState({ version: 3, settings: { goal: 2000, goalDays: { 3: 2500, 4: 900, 9: 2000 } }, days: {} });
+  assert.deepEqual(state.settings.goalDays, { 3: 2500 });
+  assert.deepEqual(readBackup(makeBackup(state)).state.settings.goalDays, { 3: 2500 });
+  assert.match(makeCsv(state), /goal,Wednesday,,,,2500/);
+  assert.deepEqual(cleanState({ version: 3, settings: { goal: 2000 }, days: {} }).settings.goalDays, {});
+  assert.deepEqual(cleanState({ version: 3, settings: { goalDays: { 3: 2500 } }, days: {} }).settings.goalDays, {});
 });

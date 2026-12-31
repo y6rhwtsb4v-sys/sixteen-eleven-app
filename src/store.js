@@ -15,7 +15,7 @@ const SOURCES = ['usda', 'label', 'off', 'typed'];
 export const emptyState = () => ({
   version: VERSION,
   settings: {
-    goal: null, count: 1, macros: { p: null, c: null, f: null }, health: { burn: false, weight: false },
+    goal: null, goalDays: {}, count: 1, macros: { p: null, c: null, f: null }, health: { burn: false, weight: false },
     units: { weight: 'lb', height: 'ft' }, lastBackup: null, seenFirstRun: false,
   },
   days: {}, weights: {}, meals: [],
@@ -100,7 +100,12 @@ export function cleanState(raw) {
   if (!isObj(raw)) return out;
   const s = isObj(raw.settings) ? raw.settings : {};
   const goal = numOrNull(s.goal);
-  if (goal !== null && Number.isInteger(goal) && goal >= GOAL_MIN && goal <= GOAL_MAX) out.settings.goal = goal;
+  const isGoal = n => n !== null && Number.isInteger(n) && n >= GOAL_MIN && n <= GOAL_MAX;
+  if (isGoal(goal)) out.settings.goal = goal;
+  // Weekday goals only mean something beside a normal goal.
+  if (out.settings.goal !== null) {
+    for (let d = 0; d < 7; d++) { const n = numOrNull(s.goalDays?.[d]); if (isGoal(n)) out.settings.goalDays[d] = n; }
+  }
   if (COUNTS.includes(s.count)) out.settings.count = s.count;
   for (const k of ['p', 'c', 'f']) {
     const g = numOrNull(s.macros?.[k], 2000);
@@ -168,6 +173,7 @@ export function readBackup(textIn) {
   return { ok: true, state, dayCount: Object.keys(state.days).length, savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : null };
 }
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const csvCell = v => {
   let s = v === null || v === undefined ? '' : String(v);
   if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheets running it as a formula
@@ -189,6 +195,11 @@ export function makeCsv(state) {
   for (const date of Object.keys(state.weights || {}).sort()) {
     const w = state.weights[date];
     rows.push([date, 'weight', 'kg', '', '', null, null, null, null, null, w.src, Math.round(w.kg * 100) / 100]);
+  }
+  // Weekday goals have no date: the normal goal and each day's own number, when any differ.
+  const own = Object.entries(state.settings?.goalDays || {});
+  if (own.length) {
+    for (const [name, n] of [['every other day', state.settings.goal], ...own.map(([d, n]) => [WEEKDAYS[d], n])]) rows.push(['', 'goal', name, '', '', null, n, null, null, null, '']);
   }
   rows[0].push('weight kg');
   return rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';

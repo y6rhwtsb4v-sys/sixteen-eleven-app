@@ -51,13 +51,20 @@ export function burnedFor(day) {
   return (active ?? 0) + added.reduce((s, w) => s + Math.round(w.v), 0);
 }
 
-export function summarize(day, settings) {
+// The goal of one date: that weekday's own number where one is set (0 is Sunday), else the normal goal.
+export function goalFor(settings, key) {
+  const normal = settings?.goal ?? null;
+  if (normal === null || !key) return normal;
+  return settings.goalDays?.[new Date(`${key}T12:00:00`).getDay()] ?? normal;
+}
+
+export function summarize(day, settings, key) {
   const foods = day?.foods || [];
   const eaten = eatenOf(foods);
   const burned = burnedFor(day);
   const count = settings?.count ?? 1;
   const counted = Math.round((burned ?? 0) * count);
-  const goal = settings?.goal ?? null;
+  const goal = goalFor(settings, key);
   const net = eaten - counted;
   const total = dayTotal(day?.burn);
   return {
@@ -164,9 +171,9 @@ export function suggestAgain(days, today, meal, limit = 3) {
 export function week(days, settings, end) {
   const rows = Array.from({ length: 7 }, (_, i) => {
     const key = shift(end, -i), day = days[key];
-    const s = summarize(day, settings);
+    const s = summarize(day, settings, key);
     const logged = !!day?.foods.length;
-    return { key, logged, eaten: s.eaten, net: s.net, solid: Math.max(0, s.net), off: Math.min(s.counted, s.eaten), over: s.goal !== null && s.net > s.goal };
+    return { key, logged, eaten: s.eaten, net: s.net, solid: Math.max(0, s.net), off: Math.min(s.counted, s.eaten), goal: s.goal, over: s.goal !== null && s.net > s.goal };
   });
   const logged = rows.filter(r => r.logged);
   const sum = logged.reduce((a, r) => a + r.net, 0);
@@ -174,7 +181,7 @@ export function week(days, settings, end) {
     rows,
     logged: logged.length,
     average: logged.length ? Math.round(sum / logged.length) : null,
-    left: settings.goal !== null && logged.length ? settings.goal * logged.length - sum : null,
+    left: settings.goal !== null && logged.length ? logged.reduce((a, r) => a + r.goal, 0) - sum : null,
   };
 }
 
