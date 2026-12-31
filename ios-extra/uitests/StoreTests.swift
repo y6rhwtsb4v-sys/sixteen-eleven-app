@@ -110,7 +110,7 @@ class StorePictures: NNCTestCase {
         tap(app.webViews.buttons["Food"].firstMatch)
         tap(button("label CONTAINS %@", "Scan a label or barcode"))
         tap(button("label CONTAINS %@", "Choose a photo"))
-        choose(2) // the picker lists the screenshot, then the food photo, then the label
+        choose(1) // the label arrived just before the screenshot
         sleep(12)
         picture("06-label")
     }
@@ -159,7 +159,7 @@ class StorePictures: NNCTestCase {
         tap(app.webViews.buttons["Food"].firstMatch)
         tap(button("label CONTAINS %@", "Photo of your food"))
         tap(button("label CONTAINS %@", "Choose from your photos"))
-        choose(1) // see test06_Label
+        choose(2) // it arrived before the label and the screenshot
         XCTAssertTrue(app.webViews.staticTexts["What is it?"].waitForExistence(timeout: 30))
         sleep(12)
         picture("food-photo")
